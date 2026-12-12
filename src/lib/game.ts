@@ -31,8 +31,15 @@ export interface GameState {
   hinted: Record<string, boolean>
   deck: string[]
   score: number
+  /** Puntaje del oponente virtual (sube cuando se pasa el turno). */
+  opponentScore: number
   completedWordIds: number[]
   hintsUsed: number
+  /** Usos restantes (1 por partida, como las insignias de la interfaz). */
+  hintUses: number
+  wordHintUses: number
+  swapUses: number
+  plusUses: number
   selectedWordId: number | null
   selectedCell: { row: number; col: number } | null
   message: string
@@ -79,8 +86,13 @@ export function createGame(puzzle: Puzzle, generation: number): GameState {
     hinted: {},
     deck: drawDeck(puzzle, filled),
     score: 0,
+    opponentScore: 0,
     completedWordIds: [],
     hintsUsed: 0,
+    hintUses: 1,
+    wordHintUses: 1,
+    swapUses: 1,
+    plusUses: 1,
     selectedWordId: puzzle.words[0]?.id ?? null,
     selectedCell: null,
     message: 'Tocá una casilla y después una letra del mazo.',
@@ -158,9 +170,12 @@ export function placeLetter(state: GameState, row: number, col: number, letter: 
   return { state: next, ok: true, message }
 }
 
-/** Pista: revela una letra vacía de la palabra seleccionada (sin punto por esa letra). */
+/** Pista: revela una letra vacía de la palabra seleccionada (sin punto por esa letra). 1 uso por partida. */
 export function useHint(state: GameState): GameState {
   if (state.finished) return state
+  if ((state.hintUses ?? 1) <= 0) {
+    return { ...state, message: 'Ya usaste la pista de esta partida.' }
+  }
   const word = state.puzzle.words.find((w) => w.id === state.selectedWordId) ?? state.puzzle.words[0]
   if (!word) return state
   const empty = wordCells(word).find((c) => !state.filled[cellKey(c.row, c.col)])
@@ -183,11 +198,70 @@ export function useHint(state: GameState): GameState {
     score,
     completedWordIds,
     hintsUsed: state.hintsUsed + 1,
+    hintUses: (state.hintUses ?? 1) - 1,
     finished,
     deck: drawDeck(state.puzzle, filled),
     message: finished
       ? `¡Partida completa! Puntaje final: ${score}.`
       : `Pista: se reveló la letra ${empty.letter} en ${word.pokemon.displayName}.`,
+  }
+}
+
+/** Palabra: muestra la pista completa de la palabra seleccionada. 1 uso por partida. */
+export function useWordHint(state: GameState): GameState {
+  if (state.finished) return state
+  if ((state.wordHintUses ?? 1) <= 0) {
+    return { ...state, message: 'Ya usaste la pista de palabra de esta partida.' }
+  }
+  const word = state.puzzle.words.find((w) => w.id === state.selectedWordId) ?? state.puzzle.words[0]
+  if (!word) return state
+  return {
+    ...state,
+    wordHintUses: (state.wordHintUses ?? 1) - 1,
+    selectedWordId: word.id,
+    selectedCell: { row: word.row, col: word.col },
+    message: `Palabra ${word.number}: ${word.pokemon.description}`,
+  }
+}
+
+/** Pasar: se cede el turno; el oponente virtual suma 2 puntos y se renueva el mazo. */
+export function passTurn(state: GameState): GameState {
+  if (state.finished) return state
+  return {
+    ...state,
+    opponentScore: (state.opponentScore ?? 0) + 2,
+    deck: drawDeck(state.puzzle, state.filled),
+    message: 'Pasaste el turno. El oponente suma 2 puntos.',
+  }
+}
+
+/** Cambiar: renueva las letras del mazo. 1 uso por partida. */
+export function swapDeck(state: GameState): GameState {
+  if (state.finished) return state
+  if ((state.swapUses ?? 1) <= 0) {
+    return { ...state, message: 'Ya usaste Cambiar en esta partida.' }
+  }
+  return {
+    ...state,
+    swapUses: (state.swapUses ?? 1) - 1,
+    deck: drawDeck(state.puzzle, state.filled),
+    message: 'Mazo cambiado.',
+  }
+}
+
+/** Botón +: agrega una letra más al mazo. 1 uso por partida. */
+export function addLetterToDeck(state: GameState): GameState {
+  if (state.finished) return state
+  if ((state.plusUses ?? 1) <= 0) {
+    return { ...state, message: 'Ya usaste el + de esta partida.' }
+  }
+  const extra = shuffle(remainingLetters(state.puzzle, state.filled)).slice(0, 1)
+  if (extra.length === 0) return { ...state, message: 'No quedan letras por agregar.' }
+  return {
+    ...state,
+    plusUses: (state.plusUses ?? 1) - 1,
+    deck: [...state.deck, ...extra],
+    message: 'Se agregó una letra al mazo.',
   }
 }
 
@@ -205,7 +279,15 @@ export function loadGame(): GameState | null {
     if (!raw) return null
     const parsed = JSON.parse(raw) as GameState
     if (!parsed?.puzzle?.words?.length) return null
-    return parsed
+    // Partidas guardadas del MVP anterior no tienen estos campos.
+    return {
+      ...parsed,
+      opponentScore: parsed.opponentScore ?? 0,
+      hintUses: parsed.hintUses ?? 1,
+      wordHintUses: parsed.wordHintUses ?? 1,
+      swapUses: parsed.swapUses ?? 1,
+      plusUses: parsed.plusUses ?? 1,
+    }
   } catch {
     return null
   }

@@ -5,16 +5,20 @@ import CluesPanel from './components/CluesPanel'
 import HistoryPanel from './components/HistoryPanel'
 import GenerationSelector from './components/GenerationSelector'
 import { getPokemonByGeneration } from './lib/pokemon-data'
-import { generatePuzzle, wordCells, type Puzzle } from './lib/crossword'
+import { generatePuzzle, type Puzzle } from './lib/crossword'
 import {
+  addLetterToDeck,
   clearSave,
   createGame,
   loadGame,
   loadHistory,
+  passTurn,
   placeLetter,
   recordHistory,
   saveGame,
+  swapDeck,
   useHint,
+  useWordHint,
   wordsAt,
   type GameState,
   type HistoryEntry,
@@ -29,12 +33,60 @@ function shuffle<T>(items: T[]): T[] {
   return arr
 }
 
+function BackIcon() {
+  return (
+    <svg viewBox="0 0 24 24" className="h-8 w-8" fill="none" stroke="currentColor" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M15 5 L8 12 L15 19" />
+    </svg>
+  )
+}
+
+function GearIcon() {
+  return (
+    <svg viewBox="0 0 24 24" className="h-8 w-8" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <circle cx="12" cy="12" r="3.2" />
+      <path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5 5l2.1 2.1M16.9 16.9L19 19M19 5l-2.1 2.1M7.1 16.9L5 19" />
+    </svg>
+  )
+}
+
+function SwapIcon() {
+  return (
+    <svg viewBox="0 0 48 48" className="h-9 w-9" fill="none" stroke="currentColor" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <rect x="6" y="10" width="20" height="20" rx="4" fill="#f7e8c3" stroke="#d9b380" />
+      <rect x="22" y="20" width="20" height="20" rx="4" fill="#d1fae5" stroke="#6ee7b7" />
+      <text x="16" y="25" fontSize="13" fontWeight="900" fill="#1f2937" stroke="none" textAnchor="middle">A</text>
+      <text x="32" y="35" fontSize="13" fontWeight="900" fill="#065f46" stroke="none" textAnchor="middle">?</text>
+    </svg>
+  )
+}
+
+function WordHintIcon() {
+  return (
+    <svg viewBox="0 0 48 48" className="h-9 w-9" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <circle cx="21" cy="21" r="13" fill="#dbeafe" stroke="#2a75bb" />
+      <path d="M31 31 L42 42" stroke="#92400e" />
+      <text x="21" y="27" fontSize="15" fontWeight="900" fill="#2a75bb" stroke="none" textAnchor="middle">W</text>
+    </svg>
+  )
+}
+
+function BulbIcon() {
+  return (
+    <svg viewBox="0 0 48 48" className="h-9 w-9" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M24 6a12 12 0 0 0-6.5 22c1.5 1.2 2.5 2.6 2.5 4.5h8c0-1.9 1-3.3 2.5-4.5A12 12 0 0 0 24 6z" fill="#fde047" stroke="#d97706" />
+      <path d="M20 36h8M21 41h6" stroke="#92400e" />
+    </svg>
+  )
+}
+
 export default function App() {
   const [game, setGame] = useState<GameState | null>(() => loadGame())
   const [history, setHistory] = useState<HistoryEntry[]>(() => loadHistory())
   const [loading, setLoading] = useState(false)
-  const [dataSource, setDataSource] = useState<'local' | ''>('local')
   const [generation, setGeneration] = useState(1)
+  const [settingsOpen, setSettingsOpen] = useState(false)
+  const [hasSave, setHasSave] = useState(() => loadGame() !== null)
 
   useEffect(() => {
     if (game) saveGame(game)
@@ -45,17 +97,20 @@ export default function App() {
     return game.puzzle.words.find((w) => w.id === game.selectedWordId) ?? game.puzzle.words[0] ?? null
   }, [game])
 
+  // Nivel del tablero: cantidad de palabras - 1 (en la referencia es Nivel 4).
+  const level = game ? Math.max(1, Math.min(9, game.puzzle.words.length - 1)) : 4
+
   function newGame(gen: number) {
     setLoading(true)
     try {
       // MVP: solo Gen 1, con datos 100% locales (src/data/gen1.json).
       // Cero llamadas a PokéAPI al jugar: no hay red ni bloqueos.
-      // Los datos se leen SOLO a través de la capa pokemon-data.ts.
       const pool = shuffle(getPokemonByGeneration(1)).filter((p) => p.name.length >= 4)
       const puzzle: Puzzle = generatePuzzle(pool, 6)
       setGame(createGame(puzzle, gen))
       setGeneration(gen)
-      setDataSource('local')
+      setHasSave(true)
+      setSettingsOpen(false)
     } catch (err) {
       setGame((prev) =>
         prev ? { ...prev, message: 'No se pudo generar el crucigrama. Probá con Nueva partida.' } : prev,
@@ -85,164 +140,267 @@ export default function App() {
     if (result.state.finished && !game.finished) {
       setHistory(recordHistory(result.state))
       clearSave()
+      setHasSave(false)
     }
   }
 
-  function handleHint() {
-    if (!game) return
-    setGame(useHint(game))
-  }
-
-  function handleCheck() {
-    if (!game) return
-    const remaining = game.puzzle.words.filter((w) => !game.completedWordIds.includes(w.id))
-    setGame({
-      ...game,
-      message:
-        remaining.length === 0
-          ? `¡Partida completa! Puntaje final: ${game.score}.`
-          : `Te faltan ${remaining.length} palabra(s). Seguí con el mazo o pedí una pista.`,
-    })
-  }
-
-  function handleNewGame() {
-    clearSave()
-    void newGame(generation)
+  function handleExit() {
+    // Volver al inicio sin borrar el guardado: se puede continuar.
+    setGame(null)
+    setHasSave(loadGame() !== null)
+    setSettingsOpen(false)
   }
 
   return (
-    <div className="min-h-screen bg-slate-100 text-slate-800">
-      <header className="bg-poke-red text-white">
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-2 px-4 py-4">
-          <div>
-            <h1 className="text-2xl font-extrabold">Poke-Crucigrama</h1>
-            <p className="text-sm text-red-100">
-              Crucigrama por turnos con Pokémon · Gen 1 · Sin publicidad
-            </p>
-          </div>
-          <div className="rounded-lg bg-white px-3 py-2 text-center text-slate-800">
-            <div className="text-xs font-bold uppercase text-slate-500">Puntaje</div>
-            <div className="text-2xl font-extrabold">{game?.score ?? 0}</div>
-          </div>
-        </div>
-      </header>
+    <div className="relative min-h-screen bg-white text-slate-800">
+      <div className="mx-auto max-w-md px-3 pb-10 pt-2">
+        {/* Barra superior: atrás y ajustes. Sin monedas. */}
+        <header className="flex items-center justify-between py-2">
+          <button
+            type="button"
+            onClick={handleExit}
+            className="text-[#2a75bb] hover:text-blue-700"
+            aria-label="Volver al inicio"
+          >
+            <BackIcon />
+          </button>
+          <button
+            type="button"
+            onClick={() => setSettingsOpen((v) => !v)}
+            className="text-[#2a75bb] hover:text-blue-700"
+            aria-label="Ajustes"
+          >
+            <GearIcon />
+          </button>
+        </header>
 
-      <main className="mx-auto max-w-5xl space-y-4 px-4 py-6">
-        <p className="rounded-lg bg-yellow-100 px-3 py-2 text-sm text-yellow-900">
-          Fangame no oficial, hecho por fans y sin fines de lucro. No está
-          afiliado a Nintendo, Game Freak ni The Pokémon Company.
-        </p>
-
-        {!game && (
-          <section className="rounded-xl bg-white p-6 text-center shadow">
-            <h2 className="text-xl font-bold">¿Cómo se juega?</h2>
-            <p className="mx-auto mt-2 max-w-xl text-sm text-slate-600">
-              Completá el crucigrama con nombres de Pokémon de la Generación
-              1. Tocá una casilla, usá las letras del mazo de 5 y sumá 1 punto
-              por letra correcta. Al completar una palabra, ganás puntos extra
-              iguales a su longitud. Sin límite de tiempo y sin publicidad.
-            </p>
-            <div className="mx-auto mt-4 max-w-xs">
+        {settingsOpen && (
+          <section className="mb-3 rounded-xl border border-slate-200 bg-white p-4 shadow">
+            <h2 className="text-sm font-bold">Ajustes</h2>
+            <div className="mt-2">
               <GenerationSelector generation={generation} onSelect={setGeneration} disabled={loading} />
             </div>
+            <div className="mt-3 flex gap-2">
+              <button
+                type="button"
+                onClick={() => void newGame(generation)}
+                disabled={loading}
+                className="rounded-lg bg-poke-blue px-4 py-2 font-bold text-white disabled:opacity-50"
+              >
+                Nueva partida
+              </button>
+              <button
+                type="button"
+                onClick={() => setSettingsOpen(false)}
+                className="rounded-lg bg-slate-100 px-4 py-2 font-bold"
+              >
+                Cerrar
+              </button>
+            </div>
+            <p className="mt-2 text-xs text-slate-500">
+              Fangame no oficial, sin fines de lucro y sin publicidad.
+            </p>
+          </section>
+        )}
+
+        {!game && (
+          <main className="space-y-4 py-6 text-center">
+            <p className="text-xs font-extrabold uppercase tracking-widest text-[#2a75bb]">
+              Poké Cruci
+            </p>
+            <h1 className="text-3xl font-black">Poke-Crucigrama</h1>
+            <p className="mx-auto max-w-xs text-sm text-slate-600">
+              Crucigrama por turnos con Pokémon · Gen 1 · Sin publicidad.
+              Tocá una casilla, usá las letras del mazo de 5 y sumá 1 punto
+              por letra correcta. Al completar una palabra, ganás puntos
+              extra iguales a su longitud.
+            </p>
+            <div className="mx-auto max-w-xs text-left">
+              <GenerationSelector generation={generation} onSelect={setGeneration} disabled={loading} />
+            </div>
+            {hasSave && (
+              <button
+                type="button"
+                onClick={() => setGame(loadGame())}
+                className="w-full max-w-xs rounded-xl border-2 border-[#2a75bb] px-6 py-3 font-bold text-[#2a75bb]"
+              >
+                Continuar partida guardada
+              </button>
+            )}
             <button
               type="button"
               onClick={() => void newGame(generation)}
               disabled={loading}
-              className="mt-4 rounded-lg bg-poke-red px-6 py-3 font-bold text-white shadow hover:bg-red-700 disabled:opacity-50"
+              className="w-full max-w-xs rounded-xl bg-[#2a75bb] px-6 py-3 font-bold text-white shadow disabled:opacity-50"
             >
               {loading ? 'Generando crucigrama…' : 'Empezar partida'}
             </button>
-          </section>
+            <div className="text-left">
+              <HistoryPanel history={history} />
+            </div>
+            <p className="text-xs text-slate-500">
+              Fangame no oficial, hecho por fans y sin fines de lucro. No
+              está afiliado a Nintendo, Game Freak ni The Pokémon Company.
+            </p>
+          </main>
         )}
 
         {game && (
-          <>
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="rounded-full bg-white px-3 py-1 text-sm shadow">
-                Palabras: {game.completedWordIds.length}/{game.puzzle.words.length}
+          <main className="space-y-3">
+            {/* Marcador Tú vs Oponente. */}
+            <div className="flex items-center justify-center gap-3 text-lg">
+              <span className="font-medium text-slate-700">Tú</span>
+              <span className="min-w-16 rounded-xl border-2 border-[#2a75bb] bg-blue-50 px-3 py-1 text-center text-2xl font-black text-[#2a75bb]">
+                {game.score}
               </span>
-              <span className="rounded-full bg-white px-3 py-1 text-sm shadow">
-                Pistas usadas: {game.hintsUsed}
+              <span className="font-bold text-slate-400">vs</span>
+              <span className="min-w-16 rounded-xl border-2 border-slate-300 bg-slate-100 px-3 py-1 text-center text-2xl font-black text-slate-500">
+                {game.opponentScore ?? 0}
               </span>
-              <span className="rounded-full bg-white px-3 py-1 text-sm shadow">
-                Datos: {dataSource === 'local' ? 'Locales (sin llamadas a PokéAPI)' : 'Guardado'}
-              </span>
-              {game.finished && (
-                <span className="rounded-full bg-green-100 px-3 py-1 text-sm font-bold text-green-800">
-                  ¡Partida completa!
-                </span>
-              )}
+              <span className="font-medium text-slate-500">Oponente</span>
             </div>
 
-            <p role="status" className="rounded-lg bg-white px-3 py-2 text-sm shadow">
+            {/* Tablero con cinta de nivel, como en la referencia. */}
+            <div className="relative pt-3">
+              <div className="absolute -left-1 top-0 z-10 -rotate-2 shadow">
+                <div className="bg-[#2a75bb] px-2 py-0.5 text-xs font-extrabold text-white">
+                  Poké Cruci
+                </div>
+                <div className="bg-[#ffcb05] px-2 py-0.5 text-sm font-black text-slate-900">
+                  Nivel {level}
+                </div>
+              </div>
+              <CrosswordBoard game={game} puzzle={game.puzzle} onSelectCell={handleSelectCell} />
+            </div>
+
+            {/* Mazo de letras + botón +. */}
+            <LetterDeck
+              deck={game.deck}
+              onPick={(letter) => handlePickLetter(letter)}
+              disabled={game.finished || loading}
+              plusUses={game.plusUses ?? 1}
+              onAddLetter={() => setGame((prev) => (prev ? addLetterToDeck(prev) : prev))}
+            />
+
+            <p role="status" className="rounded-lg bg-slate-50 px-3 py-2 text-center text-sm text-slate-700">
               {game.message}
             </p>
 
-            <div className="grid gap-4 lg:grid-cols-[auto_1fr]">
-              <div className="space-y-4">
-                <CrosswordBoard game={game} puzzle={game.puzzle} onSelectCell={handleSelectCell} />
-                <LetterDeck deck={game.deck} onPick={(letter) => handlePickLetter(letter)} disabled={game.finished || loading} />
-                <div className="flex flex-wrap gap-2">
-                  <button
-                    type="button"
-                    onClick={handleHint}
-                    disabled={game.finished}
-                    className="rounded-lg bg-poke-yellow px-4 py-2 font-bold text-slate-900 shadow hover:bg-yellow-400 disabled:opacity-50"
-                  >
-                    Pista
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleCheck}
-                    className="rounded-lg bg-poke-blue px-4 py-2 font-bold text-white shadow hover:bg-blue-700"
-                  >
-                    Comprobar
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleNewGame}
-                    disabled={loading}
-                    className="rounded-lg bg-white px-4 py-2 font-bold shadow hover:bg-slate-200 disabled:opacity-50"
-                  >
-                    Nueva partida
-                  </button>
+            {/* Barra de acciones: Cambiar / Pasar / Palabra / Pista. */}
+            <div className="flex items-end justify-between gap-1 pt-1">
+              <button
+                type="button"
+                onClick={() => setGame((prev) => (prev ? swapDeck(prev) : prev))}
+                disabled={game.finished || (game.swapUses ?? 1) <= 0}
+                className="relative flex flex-col items-center gap-1 disabled:opacity-40"
+                aria-label="Cambiar letras del mazo"
+              >
+                <span className="relative">
+                  <SwapIcon />
+                  <span className="absolute -right-2 -top-2 flex h-5 w-5 items-center justify-center rounded-full bg-[#2a75bb] text-[11px] font-bold text-white">
+                    {game.swapUses ?? 1}
+                  </span>
+                </span>
+                <span className="text-xs font-medium text-slate-600">Cambiar</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setGame((prev) => (prev ? passTurn(prev) : prev))}
+                disabled={game.finished}
+                className="flex-1 rounded-full bg-[#2a75bb] px-6 py-3 text-xl font-bold text-white shadow-[0_4px_0_#1d4ed8] hover:bg-blue-600 active:translate-y-0.5 active:shadow-none disabled:opacity-50"
+              >
+                Pasar
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setGame((prev) => (prev ? useWordHint(prev) : prev))}
+                disabled={game.finished || (game.wordHintUses ?? 1) <= 0}
+                className="relative flex flex-col items-center gap-1 disabled:opacity-40"
+                aria-label="Pista de palabra"
+              >
+                <span className="relative">
+                  <WordHintIcon />
+                  <span className="absolute -right-2 -top-2 flex h-5 w-5 items-center justify-center rounded-full bg-[#2a75bb] text-[11px] font-bold text-white">
+                    {game.wordHintUses ?? 1}
+                  </span>
+                </span>
+                <span className="text-xs font-medium text-slate-600">Palabra</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setGame((prev) => (prev ? useHint(prev) : prev))}
+                disabled={game.finished || (game.hintUses ?? 1) <= 0}
+                className="relative flex flex-col items-center gap-1 disabled:opacity-40"
+                aria-label="Pista: revelar una letra"
+              >
+                <span className="relative">
+                  <BulbIcon />
+                  <span className="absolute -right-2 -top-2 flex h-5 w-5 items-center justify-center rounded-full bg-[#2a75bb] text-[11px] font-bold text-white">
+                    {game.hintUses ?? 1}
+                  </span>
+                </span>
+                <span className="text-xs font-medium text-slate-600">Pista</span>
+              </button>
+            </div>
+
+            {/* Palabra seleccionada. */}
+            {selectedWord && (
+              <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-3 shadow-sm">
+                <img
+                  src={selectedWord.pokemon.spriteUrl}
+                  alt={`Sprite de ${selectedWord.pokemon.displayName}`}
+                  width={72}
+                  height={72}
+                  loading="lazy"
+                  className="h-16 w-16 object-contain"
+                />
+                <div>
+                  <p className="text-xs font-bold text-slate-500">
+                    Palabra {selectedWord.number} · {selectedWord.direction === 'across' ? 'Horizontal' : 'Vertical'}
+                  </p>
+                  <p className="font-bold">
+                    {game.completedWordIds.includes(selectedWord.id)
+                      ? selectedWord.pokemon.displayName
+                      : '¿Quién es este Pokémon?'}
+                  </p>
+                  <p className="text-sm text-slate-600">{selectedWord.pokemon.description}</p>
                 </div>
               </div>
+            )}
 
-              <div className="space-y-4">
-                {selectedWord && (
-                  <div className="flex items-center gap-3 rounded-xl bg-white p-4 shadow">
-                    <img
-                      src={selectedWord.pokemon.spriteUrl}
-                      alt={`Sprite de ${selectedWord.pokemon.displayName}`}
-                      width={96}
-                      height={96}
-                      loading="lazy"
-                      className="h-24 w-24 object-contain"
-                    />
-                    <div>
-                      <p className="text-sm font-bold text-slate-500">
-                        Palabra {selectedWord.number} · {selectedWord.direction === 'across' ? 'Horizontal' : 'Vertical'}
-                      </p>
-                      <p className="font-bold">
-                        {game.completedWordIds.includes(selectedWord.id)
-                          ? selectedWord.pokemon.displayName
-                          : '¿Quién es este Pokémon?'}
-                      </p>
-                      <p className="text-sm text-slate-600">{selectedWord.pokemon.description}</p>
-                    </div>
-                  </div>
-                )}
-                <CluesPanel
-                  words={game.puzzle.words}
-                  completedWordIds={game.completedWordIds}
-                  selectedWordId={game.selectedWordId}
-                  onSelectWord={(id) => setGame({ ...game, selectedWordId: id })}
-                />
-                <HistoryPanel history={history} />
-              </div>
+            {game.finished && (
+              <p className="rounded-xl bg-green-100 px-3 py-2 text-center font-bold text-green-800">
+                ¡Partida completa! {game.score} vs {game.opponentScore ?? 0}
+              </p>
+            )}
+
+            <div className="flex flex-wrap items-center gap-2 text-xs">
+              <span className="rounded-full bg-white px-3 py-1 shadow">
+                Palabras: {game.completedWordIds.length}/{game.puzzle.words.length}
+              </span>
+              <span className="rounded-full bg-white px-3 py-1 shadow">
+                Datos locales (sin llamadas a PokéAPI)
+              </span>
+              <button
+                type="button"
+                onClick={() => void newGame(generation)}
+                disabled={loading}
+                className="rounded-full bg-white px-3 py-1 font-bold shadow disabled:opacity-50"
+              >
+                Nueva partida
+              </button>
             </div>
+
+            <CluesPanel
+              words={game.puzzle.words}
+              completedWordIds={game.completedWordIds}
+              selectedWordId={game.selectedWordId}
+              onSelectWord={(id) => setGame({ ...game, selectedWordId: id })}
+            />
+            <HistoryPanel history={history} />
 
             <details className="rounded-xl bg-white p-4 text-sm shadow">
               <summary className="cursor-pointer font-bold">Palabras de esta partida (para verificar)</summary>
@@ -254,25 +412,28 @@ export default function App() {
                   </li>
                 ))}
               </ul>
-              <p className="mt-2 text-xs text-slate-500">
-                Las respuestas se muestran acá solo para verificar el MVP; en
-                una versión futura se pueden ocultar hasta terminar.
-              </p>
             </details>
-          </>
+          </main>
         )}
+      </div>
 
-        {!game && <HistoryPanel history={history} />}
-      </main>
+      {/* Salir (X roja), como en la referencia. */}
+      {game && (
+        <button
+          type="button"
+          onClick={handleExit}
+          className="absolute bottom-0 left-0 rounded-tr-xl bg-red-500 px-3 py-2 text-lg font-black text-white"
+          aria-label="Salir de la partida"
+        >
+          ✕
+        </button>
+      )}
 
-      <footer className="mx-auto max-w-5xl px-4 pb-6 text-center text-xs text-slate-500">
+      <footer className="mx-auto max-w-md px-4 pb-8 pt-2 text-center text-xs text-slate-500">
         Poke-Crucigrama es un fangame no oficial, sin lucro y sin publicidad.
         Pokémon y sus personajes son marcas de Nintendo, Game Freak y The
-        Pokémon Company. Los datos son locales (generados una vez desde la
-        API pública PokéAPI, sin llamadas en vivo al jugar); los sprites se
-        cargan desde la URL pública de sprites de PokéAPI. La dinámica está
-        inspirada en Crossword Master, sin copiar su código, sus assets ni
-        su interfaz.
+        Pokémon Company. Interfaz propia inspirada en la de Crossword
+        Master, sin copiar su código ni sus assets.
       </footer>
     </div>
   )

@@ -2,7 +2,7 @@
  * crossword.ts — Generador de crucigramas simple (código propio).
  *
  * Estrategia: se eligen 5-7 palabras (nombres de Pokémon), se coloca
- * la primera en horizontal en el centro de una cuadrícula de 13x13 y
+ * la primera en horizontal en el centro de una cuadrícula de 10x10 y
  * las demás se cruzan donde compartan una letra, en dirección
  * perpendicular. Se reintenta varias veces y se queda el mejor intento
  * (más palabras colocadas). No se copia ningún generador del original:
@@ -34,7 +34,7 @@ export interface Puzzle {
   words: PlacedWord[]
 }
 
-export const GRID_SIZE = 13
+export const GRID_SIZE = 10
 
 function shuffle<T>(items: T[]): T[] {
   const arr = [...items]

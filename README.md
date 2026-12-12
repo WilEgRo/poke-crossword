@@ -16,12 +16,14 @@ sin fines de lucro, sin publicidad, sin login obligatorio y sin tracking.
    Solo entra la letra correcta.
 3. Cada letra correcta suma **1 punto**. Al completar una palabra,
    ganás puntos extra iguales a su longitud.
-4. El botón **Pista** revela una letra de la palabra seleccionada
-   (esa letra no suma punto, pero la palabra completada sí da su bonus).
-5. **Comprobar** te dice cuántas palabras te faltan. **Nueva partida**
-   genera otro crucigrama.
-6. No hay límite de tiempo. La partida se guarda sola en tu navegador
-   (localStorage) y el historial queda guardado en tu dispositivo.
+4. **Pista** (bombilla, 1 uso) revela una letra de la palabra
+   seleccionada. **Palabra** (lupa, 1 uso) muestra la pista completa
+   de la palabra seleccionada. **Cambiar** (1 uso) renueva el mazo y
+   el **+** (1 uso) agrega una letra.
+5. **Pasar** cede el turno: el oponente virtual suma 2 puntos.
+6. No hay límite de tiempo ni monedas. La partida se guarda sola en
+   tu navegador (localStorage) y el historial queda guardado en tu
+   dispositivo.
 
 Las pistas son descripciones de la Pokédex y datos del Pokémon
 (tipo, evolución, rasgos). Además, la palabra seleccionada muestra
@@ -34,9 +36,25 @@ La dinámica está inspirada en Crossword Master de Easybrain
 palabra, pistas, autoguardado), según el análisis clean-room en
 `~/workspace/reverse-lab/notes/crossword-puzzles.md`.
 
+## La interfaz, igual pero diferente
+
+La pantalla del juego sigue la disposición de la captura de
+referencia que eligió Wilson (Crossword Master adaptado a Pokémon):
+barra superior con atrás y ajustes, marcador **Tú vs Oponente**,
+cinta **Poké Cruci / Nivel**, tablero estilo escandinavo con una
+columna de pistas a la izquierda (sprite + nombre + N.º del Pokémon,
+o un texto corto tipo TIPO...), palabra seleccionada resaltada en
+amarillo, mazo de 5 fichas beige con el botón **+**, instrucción
+"¡Toca una casilla del tablero y después una letra!" y barra de
+acciones **Cambiar / Pasar / Palabra / Pista**, cada una con 1 uso
+por partida.
+
+**Sin monedas**: no hay píldora de monedas ni tienda, por decisión
+de Wilson.
+
 No se copió su código, sus assets, sus gráficos ni su interfaz pixel
-por pixel: la mecánica se reimplementó desde cero y la interfaz es
-propia, con componentes, colores y textos nuestros.
+por pixel: la disposición se reproduce con componentes, colores y
+textos propios, y la lógica es código nuestro.
 
 ## Cómo correrlo
 
@@ -74,8 +92,8 @@ src/
 scripts/
   seed-pokeapi.mjs   Genera src/data/gen1.json desde PokéAPI (una sola vez)
   components/
-    CrosswordBoard.tsx   Tablero 13x13
-    LetterDeck.tsx       Mazo de 5 letras
+    CrosswordBoard.tsx   Tablero 10x10 estilo escandinavo, con columna de pistas
+    LetterDeck.tsx       Mazo de 5 fichas beige + botón +
     CluesPanel.tsx       Pistas horizontales y verticales
     GenerationSelector.tsx  Selector de generación
     HistoryPanel.tsx     Historial local de partidas
@@ -131,7 +149,8 @@ red, el juego funciona igual, solo sin la imagen.
 ## Qué queda para después
 
 - Generaciones 2 a 9 (el selector ya las lista como "próximamente").
-- Oponente virtual, como en el original.
+- Oponente virtual completo, como en el original (hoy solo suma
+  2 puntos cuando se pasa el turno).
 - Modo contra un amigo (local o en línea).
 - Ocultar las respuestas de verificación hasta terminar la partida.
 - Pistas con imagen (silueta del Pokémon) y más variedad de pistas.
