@@ -2,7 +2,7 @@
     Simula: colocar provisorias (una correcta y una incorrecta),
     validar, y comprobar puntos, fijado y devolución al mazo. */
 import { getWordPool, DIFFICULTY_REVEAL } from '../src/lib/words'
-import { generatePuzzle, wordCells, wordFixedLength, cellKey, cluePattern, cortadaPattern, validatePuzzle, TEMPLATES, fillTemplate, countSeparators, type BoardCell, type PlacedWord, type Puzzle } from '../src/lib/crossword'
+import { generatePuzzle, wordCells, wordFixedLength, cellKey, cluePattern, cortadaPattern, validatePuzzle, TEMPLATES, fillTemplate, countSeparators, slotsFromTemplate, type BoardCell, type PlacedWord, type Puzzle } from '../src/lib/crossword'
 import { makeClueFor } from '../src/lib/words'
 import {
   createGame,
@@ -327,6 +327,38 @@ assert(cortadaPattern('CHARMELEON', 3, 3, 0) === '__________', `Difícil (0): __
 assert(DIFFICULTY_REVEAL.facil.sprite === 2 && DIFFICULTY_REVEAL.facil.text === 2, 'Fácil revela hasta 2 letras')
 assert(DIFFICULTY_REVEAL.medio.sprite === 1 && DIFFICULTY_REVEAL.medio.text === 1, 'Medio revela 1 letra como mucho')
 assert(DIFFICULTY_REVEAL.dificil.sprite === 0 && DIFFICULTY_REVEAL.dificil.text === 1, 'Difícil revela 0 con sprite y 1 con texto')
+
+// --- Escenario 12: hueco de 3 letras llenado por cortada (2026-12-12, opción (a) de Wilson) ---
+// La plantilla '8x8 A' tiene huecos de 3 letras (la barra en col 4 parte las filas en 3+3)
+// que solo se llenan con cortadas (un trozo de 3 letras de un nombre largo). Se llena con
+// el solver real y se verifica: la plantilla tiene huecos de 3 y de 7, el tablero es válido,
+// tiene al menos una palabra de 3 letras, al menos una es cortada, y validar sus 3 letras
+// la completa con bonus 3 (igual que una palabra completa de 3).
+const template8A = TEMPLATES.find((t) => t.name === '8x8 A')
+assert(!!template8A, 'existe la plantilla 8x8 A')
+const slots8A = slotsFromTemplate(template8A!)
+assert(slots8A.some((s) => s.length === 3), 'la plantilla 8x8 A tiene huecos de 3 letras')
+assert(slots8A.some((s) => s.length === 7), 'la plantilla 8x8 A tiene huecos de 7 letras (protagonistas)')
+const puzzle8A = fillTemplate(template8A!, pool, 20000, { difficulty: 'facil' }).puzzle
+assert(!!puzzle8A, 'la plantilla 8x8 A se llena')
+assert(validatePuzzle(puzzle8A!).length === 0, `el tablero 8x8 A es válido (${validatePuzzle(puzzle8A!).join(' | ')})`)
+const three = puzzle8A!.words.filter((w) => w.word.length === 3)
+assert(three.length > 0, 'el tablero 8x8 A tiene al menos una palabra de 3 letras')
+const threeCortada = three.find((w) => w.kind === 'cortada')
+assert(!!threeCortada, 'al menos un hueco de 3 se llenó con cortada')
+let state12: GameState = { ...createGame(puzzle8A!, 1), score: 0, deck: [...threeCortada!.word] }
+const cells12 = wordCells(threeCortada!)
+for (let i = 0; i < cells12.length; i++) {
+  const idx = state12.deck.indexOf(cells12[i].letter)
+  const rr = placePending(state12, cells12[i].row, cells12[i].col, idx)
+  assert(rr.ok, `colocar provisoria ${i + 1}/3 del hueco de 3`)
+  state12 = rr.state
+}
+const v12 = validatePending(state12)
+assert(v12.correct === 3, `las 3 letras del hueco son correctas (${v12.correct})`)
+assert(v12.completedWords.some((w) => w.id === threeCortada!.id), 'se completa la palabra de 3 letras')
+assert(v12.bonus === 3, `el bonus del hueco de 3 es 3 (fue ${v12.bonus})`)
+assert(v12.state.score === 6, `puntaje = 3 letras + 3 de bonus = 6 (fue ${v12.state.score})`)
 
 // --- Escenario 6: Validar sin provisorias no hace nada ---
 const v6 = validatePending(createGame(puzzle, 1))

@@ -214,15 +214,15 @@ Wilson pidió usar el repo de REA con el APK que mandó para ver cómo resolvier
 
 Nuestra respuesta hasta ahora es otra: plantillas adaptables + generación en vivo (con cortadas, recortes y comodines). El **catálogo pregenerado es el camino obvio si se quiere variedad de tamaños sin relajar reglas**: generar tableros llenos fuera de línea con el solver (sin límite de tiempo ni de nodos) y embarcarlos como datos, con distribución secuencial o por rotación como el original. No está decidido ni implementado.
 
-### Resultado medido final (2026-12-12)
+### Resultado medido final (2026-12-12, actualizado con huecos de 3-4)
 
 `scripts/test-generator.ts` (20 intentos por plantilla + 50 partidas por dificultad, 150 partidas):
 
-- Plantillas: **Fácil A 20/20, Fácil B 20/20, Fácil C 20/20** (16 huecos cada una, 0 separadoras, fill 1,00).
-- Partidas: **150/150 válidas, 0 errores, 150/150 con plantilla, 0 al respaldo, 150/150 terminan en 7x7**, fill mediano 1,00, 16 palabras por partida (4 de 1 letra, 2 de 2, 4 de 5, 6 de 6), 6,2-6,6 cortadas y 1,1-1,6 recortes por partida, 0,1-0,2 comodines, 0 separadoras. Patrones dentro del límite de su dificultad en las 150 partidas.
-- `npm run build` pasa; `npx tsx scripts/test-validate.ts` pasa (TODO OK, con los escenarios 10 y 11 nuevos: sin separadoras y patrón con revelado máximo).
+- Plantillas: **Fácil A 20/20, Fácil B 20/20, Fácil C 20/20** (16 huecos cada una, 0 separadoras, fill 1,00); **8x8 A 20/20, 8x8 B 20/20, 8x8 C 19/20**; **9x7 A 20/20, 9x7 B 20/20**; **10x7 A 20/20, 10x7 B 20/20**; **9x9 A 20/20, 9x9 B 19/20, 9x9 C 19/20, 9x9 D 20/20**; **10x10 A 19/20** (31 huecos, 0 separadoras, fill 1,00). Las de 19/20 pierden un intento por un tablero inválido (la pista de un trozo de 4 letras revela el nombre, ver la sección final) o por el vertical que mata (8x8 C).
+- Partidas: **150/150 válidas, 0 errores, 150/150 con plantilla, 0 al respaldo, 140/150 terminan en 10x10 y 10/150 en 9x9**, fill mediano 1,00, 31 palabras por partida (mediana), ~3,9 de 1 letra (máx 4), ~1,0 de 2, 21,6-22,2 cortadas y ~2,0 recortes por partida, 0,1-0,2 comodines, 0 separadoras. Patrones dentro del límite de su dificultad en las 150 partidas.
+- `npm run build` pasa; `npx tsx scripts/test-validate.ts` pasa (TODO OK, con los escenarios 10, 11 y 12 nuevos: sin separadoras, patrón con revelado máximo, y hueco de 3 llenado por cortada).
 - Regresión Starmie OK: ninguna pista ni patrón revela el nombre.
-- Clave de guardado: sigue `poke-crossword:save:v8` (no cambió el formato de guardado; los patrones guardados son solo de muestra y las partidas viejas cargan igual).
+- Clave de guardado: sigue `poke-crossword:save:v8` (no cambió el formato de guardado; las partidas viejas cargan igual).
 
 ## Corrección de dirección: palabras largas, tablero más grande (2026-12-12, pedido de Wilson)
 
@@ -255,9 +255,40 @@ El original "resuelve" el llenado con dos cosas que nosotros rechazamos: palabra
 
 Una regla tiene que ceder. Opciones concretas, en orden de recomendación:
 
-1. **Permitir huecos de 3-4 letras.** Hoy están prohibidos porque las palabras COMPLETAS de 3-4 son escasas (2 de 3, 25 de 4 en Gen 1-9). Pero con cortadas, un hueco de 3-4 se llena con un trozo de un nombre largo (cualquier palabra larga aporta trozos de 3-4), así que la escasez ya no existe. Con esta regla, UNA sola # interior puede partir el bloque de letras (una vertical de 6 partida en 2+3 o 3+2, una horizontal de 9 partida en 5+3) y los tableros anchos podrían llenarse. Es la opción que menos toca la identidad del juego: las pistas seguirían siendo sprites con patrones mínimos y los nombres largos seguirían de protagonistas (enteros o por trozos).
+1. **Permitir huecos de 3-4 letras — HECHA 2026-12-12 (elegida por Wilson).** Ver la sección final "Huecos de 3-4 permitidos (opción (a))": el tablero creció hasta 10x10, 140/150 partidas terminan ahí.
 2. **Permitir la barra en la columna 1** (pregunta vertical en la columna 1): el diseño D3 que más se acercó (10/18 huecos). Viola la regla de Wilson de "sin preguntas verticales en la columna 1".
 3. **Aceptar el 7x7** con palabras de 5-6 letras y nombres largos por cortadas (lo que hay hoy). Las cortadas son hoy 6-7 por partida de 16 palabras (~40%), no solo "como ayuda cuando hace falta": el tablero 7x7 no admite nombres de 7-10 letras enteros (su hueco máximo es 6).
 4. **Más huecos de 1 letra NO se propone**: es copiar la pobreza del original, justo lo que Wilson rechazó.
 
-Sin una de estas decisiones, el juego sigue en 7x7 con 16 palabras (huecos de 5-6, 4 de 1 letra, 2 de 2) y las tres dificultades dando el mismo tablero, con solo las pistas cambiando. El código ya está listo para preferir tableros grandes en cuanto exista uno que se llene (orden descendente por área + solver rectangular).
+Wilson eligió la opción 1 el 2026-12-12 (permitir huecos de 3-4). Ver la sección final: el juego ya no está en 7x7, está en 10x10 con 31 palabras. Lo que queda pendiente para un 12x12 es la opción 2 (barra en la columna 1) o aceptar el 10x10 como techo. El código ya prefería tableros grandes en cuanto existiera uno que se llenara (orden descendente por área + solver rectangular) y ahora lo hace.
+
+## Huecos de 3-4 permitidos (opción (a), 2026-12-12, elegida por Wilson)
+
+### La regla que cedió
+
+Se PERMITEN huecos de 3-4 letras. La idea: un hueco de 3-4 se llena con una cortada (un trozo de 3-4 letras de un nombre largo, ej. RME de CHARMELEON) o con una palabra corta completa, y una sola pista interior (`#`) puede partir el bloque de letras para que el tablero grande se llene. El código del solver YA lo soportaba (los huecos de 3-4 son `longSlots` y `candidatesFor` les da cortadas cuando se quedan sin completos/recortes); la prohibición estaba solo en el diseño de las plantillas y en los comentarios. `validatePuzzle` no prohibía los 3-4 (solo tope de 4 de 1 y 3 de 2, sin separadoras, fila 0 solo verticales, columna 0 solo horizontales). Lo que cambió en el código: 12 plantillas nuevas en `src/lib/crossword.ts` + comentarios + escenario 12 en `scripts/test-validate.ts` (hueco de 3 llenado por cortada, con tablero real de la 8x8 A: 3 letras + bonus 3 = 6 puntos).
+
+### Diseño: la barra (y la cruz, y la escalera)
+
+Se probaron los diseños primero en Python con una réplica fiel del solver TS (MRV, 6+6 candidatos por hueco, tope de recortes real, validada contra las 7x7: llenan 3/3 con nodos en el mismo rango que el solver real), con el vocabulario real (`src/data/words.json`, 3.946 entradas):
+
+- **14 diseños a mano** (barras en col 4/5/6, escalera, centro 2x2, rectángulos): llenan **8x8 barra col 4 (2/2), 9x7 barra col 5 (2/2), 9x7 barra col 4 (3/3), 10x7 barra col 5 (2/2), 10x7 barra + extra (3/3)**. Los 9x9 y 10x10 con barra sola fallan: el primer vertical de 8-9 mata el tablero (árboles agotados en 4.500-10.000 nodos). La cruz (barra vertical + horizontal) es inválida con el cruce en `#` (la casilla del cruce no pregunta nada: separadora) y con hueco en el cruce crea 6 huecos de 1, más que el tope de 4. La doble barra escalonada agota en 1.300 nodos (no existe llenado).
+- **Segunda tanda (cruz con hueco, doble barra, barra + extra)**: llena **9x9 barra col 5 + extra en (8,3) (3/3)** — la primera 9x9. La extra parte la última fila en 2+5 y la columna 3 en 7+1.
+- **Búsqueda aleatoria (96 diseños: barra, cruz, escalera, doble barra, 1 intento cada uno, presupuesto 8.000 nodos)**: llenan 4 más, confirmados 5/5 con presupuesto 20.000: **9x9 barra col 4 + extras (3,7) y (8,5), 9x9 cruz parcial (barra col 5 + horizontal en fila 5 con #s en 2,3,5), 9x9 escalera (una pista interior por fila), y 10x10 cruz asimétrica (barra col 5 + horizontal en fila 5 con #s en 3,4,5,7,8)** — el PRIMER 10x10 que se llena, en 115 nodos. La fila 5 tiene 5 pistas de 9 celdas: no es "solo preguntas" (tiene 4 letras), así que no viola la regla del techo en el medio, pero es el precio del 10x10.
+
+### Resultado medido (solver real, `scripts/test-generator.ts`, 20 intentos por plantilla)
+
+- **7x7: Fácil A/B/C 20/20.** **8x8: A 20/20, B 20/20, C 19/20** (el intento que falla muere en el vertical de 7 en (1,2)). **9x7: A 20/20, B 20/20. 10x7: A 20/20, B 20/20. 9x9: A 20/20, B 19/20, C 19/20, D 20/20. 10x10 A: 19/20.** Las de 19/20 pierden un intento por un tablero inválido (fuga de la pista, ver abajo) salvo la 8x8 C.
+- **Partidas (50 por dificultad): 150/150 válidas, 0 errores, 150/150 con plantilla, 140/150 en 10x10 y 10/150 en 9x9**, fill 1,00, 31 palabras por partida (mediana), ~3,9 de 1 letra (máx 4), ~1,0 de 2, 21,6-22,2 cortadas y ~2,0 recortes por partida, 0,1-0,2 comodines, 0 separadoras.
+- **Nota honesta:** los tableros grandes se llenan porque ~70% de las palabras son cortadas. Medido en 10 partidas de 10x10 A: los huecos de 9 son 22% palabras completas, 70% cortadas y 8% recortes; los de 4 son 89% cortadas y 0% completos (solo hay 25 palabras completas de 4 letras en Gen 1-9). Los nombres largos son protagonistas en las PISTAS (sprite + patrón del nombre entero), mientras el tablero guarda sobre todo trozos de 4 letras. Sigue siendo muy distinto de la pobreza del original (media 3,55 letras con diccionario de palabras cortas): los trozos vienen de nombres de 7-17 letras y hay 6 huecos de 9 por tablero.
+
+### Fuga de la pista en cortadas de 4 letras (pendiente de arreglo)
+
+En 1 de cada 20 intentos, una plantilla grande genera un tablero inválido porque el TEXTO de una pista contiene el trozo de 4 letras que va en el tablero: `EBLO` (trozo de PUEBLO PALETA, pista "Pueblo donde vive Ash, en Kanto"), `MESE` (trozo de MESETA AÑIL, pista "Meseta de la Liga Pokémon") y `ACER` (trozo de ALA DE ACERO, pista "ATAQUE TIPO ACERO POT 70"). Es una interacción preexistente de la regla "la pista no revela la respuesta" con las cortadas de 4 letras: con huecos de 5-6 nunca se daba. El patrón NO filtra nada. El generador ya lo maneja (`generatePuzzle` valida y descarta el tablero inválido, probando la siguiente plantilla), así que el jugador nunca lo ve (150/150 partidas reales válidas). Arreglo pendiente: que el solver no coloque una cortada cuyo texto de pista contenga el trozo (filtrar el candidato al construir la lista, no por nodo).
+
+### Lo que queda
+
+- **12x12 sin plantillas.** Con la barra las columnas quedan de 11 y el primer vertical mata el tablero. Opciones: permitir la barra en la columna 1 (hoy prohibida, diseño D3: 10/18 huecos) o aceptar el 10x10 como techo.
+- **Imágenes grandes (2 casillas)**: sigue pendiente (ver sección 5).
+- **Variantes ambiguas a mano para ciudades/líderes/objetos/tipos**: sigue pendiente (ver sección 4 del doc de correcciones).
+- **Oponente que juegue de verdad, login e historial en la nube**: siguen pendientes.

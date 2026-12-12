@@ -47,12 +47,13 @@
  *    pistas interiores POCAS y dispersas en la columna 6 y la
  *    fila 6 (nunca una fila entera de pistas en el medio: no se
  *    puede cerrar en el medio con un techo de solo preguntas),
- *    huecos en su mayoría LARGOS (5 a 6 letras, para darle
+ *    huecos en su mayoría LARGOS (5 a 9 letras, para darle
  *    dificultad), MÁXIMO 4 huecos de 1 letra y MÁXIMO 3 de 2 por
- *    tablero, y ningún hueco de 3 ni de 4. Una palabra puede
- *    terminar antes del borde y la siguiente celda es una pista
- *    (p. ej. una palabra de 9 termina en la columna 9 y la 10 es
- *    una pregunta).
+ *    tablero, y huecos de 3-4 PERMITIDOS (2026-12-12, opción (a)
+ *    de Wilson: se llenan con cortadas, un trozo de 3-4 letras
+ *    de un nombre largo). Una palabra puede terminar antes del
+ *    borde y la siguiente celda es una pista (p. ej. una palabra
+ *    de 9 termina en la columna 9 y la 10 es una pregunta).
  *
  *    TABLERO ADAPTABLE (2026-12-12, corrección de Wilson: no
  *    regirse por un tamaño fijo; y NO copiar la pobreza del
@@ -60,13 +61,12 @@
  *    LARGAS, 5-10 letras, como protagonistas): el generador
  *    prueba las plantillas en orden DESCENDENTE por área (la
  *    más grande primero) y usa la primera que se llene; el 7x7
- *    es el piso, no el objetivo. Solo hay plantillas sin
- *    separadoras en 7x7 (tres, que llenan 5/5): en 8x8 y más,
- *    la columna 1 siempre es un hueco de largo size-1 (7 en
- *    8x8) y ese hueco no se llena en un tiempo jugable (medido
- *    0/24 en 8x8 y 0/24 en 9x9). Si ninguna
- *    plantilla se llena en ningún tamaño, se usa el generador
- *    por cruces a 10x10 como respaldo.
+ *    es el piso, no el objetivo. Con huecos de 3-4 permitidos
+ *    hay plantillas que llenan en 8x8 (dos), 9x7 (dos), 10x7
+ *    (dos), 9x9 (cuatro) y 10x10 (una, cruz asimétrica). El
+ *    12x12 sigue sin plantillas. Si ninguna plantilla se llena
+ *    en ningún tamaño, se usa el generador por cruces a 10x10
+ *    como respaldo.
  *
  *    DIFICULTAD POR PISTAS (2026-12-12, corrección de Wilson:
  *    la dificultad ya NO es el tamaño del tablero, es lo
@@ -83,25 +83,29 @@
  *    letra solo valen en huecos de 1 casilla, las de 2 en
  *    huecos de 2. Con Gen 1-9 las 26 letras tienen abreviaturas.
  *
- * DIFICULTAD POR TAMAÑO (2026-12-12): Fácil 7x7 (2 plantillas),
- *    Medio 10x10 (3 plantillas), Difícil 12x12 (sin plantillas:
- *    no existe ninguna válida bajo estas reglas; ver la nota en
+ * DIFICULTAD POR TAMAÑO: ya NO existe (2026-12-12, corrección
+ *    de Wilson: la dificultad es lo ambiguas que son las pistas,
+ *    no el tamaño). El tamaño lo elige el generador adaptable:
+ *    hay plantillas en 7x7 (tres), 8x8 (dos), 9x7 (dos), 10x7
+ *    (dos), 9x9 (cuatro) y 10x10 (una); el 12x12 no tiene
+ *    plantillas (no se llena bajo estas reglas; ver la nota en
  *    TEMPLATES). Todas con las mismas reglas del punto 5.
  *
- * NOTA HONESTA (2026-12-12, actualizada con Gen 2-9): ni con el
- *    vocabulario ampliado a las 9 generaciones (1.973 palabras
- *    completas de 5-9 letras) las plantillas densas se llenan
- *    (0/20 por plantilla, mismo solver). La búsqueda exhaustiva
- *    lo prueba: hasta el patrón SIN pistas interiores falla en
- *    1.385 nodos en 7x7, 3.361 en 10x10 y 911 en 12x12. El cuello
- *    de botella NO es el tamaño del vocabulario por longitud,
- *    sino la densidad de cruces: cada palabra larga cruza 5-9
- *    palabras largas y el sistema queda sobre-restringido. Las
- *    únicas plantillas densas que se llenan son las bandas
- *    (huecos de 1 letra perpendiculares, que no restringen nada),
- *    que Wilson rechazó. Por eso `generatePuzzle` cae al generador
- *    anterior por cruces como respaldo (tablero válido, llenado
- *    ~0,56-0,57, cero palabras de 1 letra).
+ * NOTA HONESTA (2026-12-12, actualizada con huecos de 3-4): con
+ *    las reglas viejas (sin huecos de 3-4) ni con el vocabulario
+ *    ampliado a las 9 generaciones (1.973 palabras completas de
+ *    5-9 letras) las plantillas densas se llenaban (0/20 por
+ *    plantilla, mismo solver). Con huecos de 3-4 permitidos
+ *    (opción (a) de Wilson) SÍ se llenan tableros grandes: 8x8,
+ *    9x7, 10x7, 9x9 y 10x10 (ver TEMPLATES; medido con el solver
+ *    real en scripts/test-generator.ts, 20 intentos por
+ *    plantilla). El cuello de botella sigue siendo la densidad
+ *    de cruces: el 10x10 solo se llena con una cruz asimétrica
+ *    (barra vertical + horizontal) y el 12x12 no se llena. Por
+ *    eso `generatePuzzle` prueba las plantillas de mayor a menor
+ *    área y, si ninguna se llena, cae al generador por cruces
+ *    como respaldo (tablero válido, llenado ~0,56-0,57, cero
+ *    palabras de 1 letra).
  *
  * PALABRA RECORTADA (2026-12-12, idea de Wilson: "hacer trampa"
  *    en vez de decir "no se puede"): cuando un hueco no se llena
@@ -373,27 +377,22 @@ export const TEMPLATES: Template[] = [
   // abreviaturas de Wilson). Huecos de cada una: 4 de 1, 2 de 2,
   // 4 de 5 y 6 de 6 (16 palabras, fill 1,00). Las tres llenan
   // 5/5 intentos con el solver actual (con cortadas).
-  // 8x8 y más grandes NO tienen plantillas sin separadoras: con
-  // la fila 1 y la columna 1 todas letras, la columna 1 siempre
-  // es un hueco de largo size-1 (7 en 8x8, 8 en 9x9, 9 en 10x10)
-  // y ese hueco no se llena dentro del presupuesto de nodos
-  // (medido: 0/24 en 8x8 y 0/24 en 9x9, con los diseños con menos
-  // huecos largos; el hueco que mata es siempre el vertical de
-  // la columna 1). CORRECCIÓN 2026-12-12: con presupuesto GRANDE
-  // (120.000 nodos, como para un catálogo offline) TAMPOCO se
-  // llenan: los árboles se agotan en 11.000-41.000 nodos, o sea
-  // que NO EXISTE llenado para esos diseños (prueba, no falta
-  // de tiempo). Lo mismo pasa con rectángulos 8-12x7 (puros, con
-  // roturas de borde y con roturas interiores, 0/3 y 0/8 en
-  // todos): el bloque de letras tiene que ser un rectángulo de
-  // palabras válido en las dos direcciones y el vocabulario no
-  // lo tiene más allá de ~6x6 con roturas. Por eso el generador
-  // adaptable prueba las plantillas en orden descendente por
-  // área (la más grande primero) y, si ninguna se llena, cae al
-  // generador por cruces a 10x10; hoy solo hay plantillas 7x7,
-  // así que el juego termina ahí. Para tableros grandes con
-  // palabras de 7-10 letras enteras hace falta una decisión de
-  // Wilson (ver README y docs/vocabulario-investigacion.md).
+  // 8x8 y más grandes: con las reglas viejas (sin huecos de
+  // 3-4) NO tenían plantillas sin separadoras: con la fila 1 y
+  // la columna 1 todas letras, la columna 1 siempre es un hueco
+  // de largo size-1 (7 en 8x8, 8 en 9x9, 9 en 10x10) y ese hueco
+  // no se llenaba dentro del presupuesto de nodos (medido: 0/24
+  // en 8x8 y 0/24 en 9x9; con presupuesto GRANDE de 120.000
+  // nodos TAMPOCO: los árboles se agotan en 11.000-41.000 nodos,
+  // o sea que NO EXISTE llenado para esos diseños, prueba, no
+  // falta de tiempo). CORRECCIÓN 2026-12-12 (huecos de 3-4
+  // permitidos, opción (a) de Wilson): con una BARRA de pistas
+  // interiores que parte las filas en 3-4 + 3-4 SÍ se llenan
+  // 8x8, 9x7, 10x7 y 9x9 (ver las plantillas de abajo; el 10x10
+  // sigue sin llenarse). El generador adaptable prueba las
+  // plantillas en orden descendente por área (la más grande
+  // primero) y, si ninguna se llena, cae al generador por cruces
+  // a 10x10.
   {
     name: 'Fácil A',
     difficulty: 'facil',
@@ -433,12 +432,228 @@ export const TEMPLATES: Template[] = [
       '#..#.#.',
     ],
   },
-  // ---- 8x8 a 12x12: SIN plantillas sin separadoras (ver arriba) ----
-  // Las plantillas viejas (Clásica, Rincón, Esquina en 10x10 y las
-  // Fácil A/B anteriores en 7x7) tenían separadoras azules sin
-  // pista y se borraron en 2026-12-12: `validatePuzzle` ahora las
-  // rechaza. El generador adaptable las salta (no hay plantillas
-  // de esos tamaños) y usa el respaldo por cruces.
+  // ---- 8x8, 9x7, 10x7 y 9x9 CON huecos de 3-4 (2026-12-12,
+  // opción (a) de Wilson: permitir huecos de 3-4 letras) ----
+  // Con huecos de 3-4 llenables por cortadas (un trozo de 3-4
+  // letras de un nombre largo) SÍ se llenan tableros más grandes
+  // que 7x7. El diseño que funciona es la BARRA: una columna de
+  // pistas interiores que parte las filas en 3-4 + 3-4 (8x8) o
+  // 4+3 / 4+4 (rectángulos de 7 de alto), con los verticales de
+  // 6-7 letras como protagonistas y los 9x9 con una pista extra
+  // que parte la última fila. Medido en Python con el solver
+  // réplica (presupuesto 10.000 nodos, 2-3 intentos): 8x8 A 2/2,
+  // 8x8 B 3/3, 9x7 A 2/2, 9x7 B 3/3, 10x7 A 2/2, 10x7 B 3/3,
+  // 9x9 A 3/3. La 8x8 C (barra solo filas 2-4) no se probó en
+  // Python: llena 18/20 con el solver real (ver test-generator).
+  // NOTA HONESTA: los tableros grandes se llenan, pero ~70% de
+  // las palabras son cortadas (trozo de un nombre largo): en
+  // 10x10 A, de 10 partidas, los huecos de 9 son 22% completos,
+  // 70% cortadas y 8% recortes, y los de 4 son 89% cortadas y
+  // 0% completos. Los nombres largos son protagonistas en las
+  // PISTAS (sprite + patrón del nombre entero), mientras el
+  // tablero guarda sobre todo trozos de 4 letras. Sigue siendo
+  // muy distinto de la pobreza del original (media 3,55 letras
+  // con diccionario de palabras cortas): acá los trozos vienen
+  // de nombres de 7-17 letras y hay 6 huecos de 9 por tablero.
+  // El 10x10 se llena con una cruz asimétrica (ver '10x10 A'
+  // abajo): con la barra las columnas quedan de 9 y
+  // el primer vertical mata el tablero en los diseños simétricos
+  // (árboles agotados en 1.300-5.800 nodos; la cruz con hueco
+  // crea 6 huecos de 1, más que el tope de 4). Ver
+  // docs/vocabulario-investigacion.md y scripts/test-generator.ts
+  // (20 intentos por plantilla con el solver real).
+  {
+    name: '8x8 A',
+    difficulty: 'facil',
+    rows: [
+      '########',
+      '#.......',
+      '#...#...',
+      '#...#...',
+      '#...#...',
+      '#...#...',
+      '#...#...',
+      '#.......',
+    ],
+  },
+  {
+    name: '8x8 B',
+    difficulty: 'facil',
+    rows: [
+      '########',
+      '#.......',
+      '#...#...',
+      '#...#...',
+      '#...#...',
+      '#...#...',
+      '#.......',
+      '#.......',
+    ],
+  },
+  {
+    name: '8x8 C',
+    difficulty: 'facil',
+    rows: [
+      '########',
+      '#.......',
+      '#...#...',
+      '#...#...',
+      '#...#...',
+      '#.......',
+      '#.......',
+      '#.......',
+    ],
+  },
+  {
+    name: '9x7 A',
+    difficulty: 'facil',
+    rows: [
+      '#########',
+      '#........',
+      '#....#...',
+      '#....#...',
+      '#....#...',
+      '#....#...',
+      '#........',
+    ],
+  },
+  {
+    name: '9x7 B',
+    difficulty: 'facil',
+    rows: [
+      '#########',
+      '#........',
+      '#...#....',
+      '#...#....',
+      '#...#....',
+      '#...#....',
+      '#........',
+    ],
+  },
+  {
+    name: '10x7 A',
+    difficulty: 'facil',
+    rows: [
+      '##########',
+      '#.........',
+      '#....#....',
+      '#....#....',
+      '#....#....',
+      '#....#....',
+      '#.........',
+    ],
+  },
+  {
+    name: '10x7 B',
+    difficulty: 'facil',
+    rows: [
+      '##########',
+      '#.........',
+      '#....#....',
+      '#....#....',
+      '#....#....',
+      '#....#....',
+      '#......#..',
+    ],
+  },
+  {
+    name: '9x9 A',
+    difficulty: 'facil',
+    rows: [
+      '#########',
+      '#........',
+      '#....#...',
+      '#....#...',
+      '#....#...',
+      '#....#...',
+      '#....#...',
+      '#....#...',
+      '#..#.....',
+    ],
+  },
+  // ---- 9x9 B/C/D y 10x10 A: de la BÚSQUEDA ALEATORIA ----
+  // (2026-12-12): 96 diseños aleatorios alrededor del motivo de
+  // la barra (barra, cruz, escalera, doble barra), 1 intento
+  // cada uno; 4 llenaron y se confirmaron 5/5 con presupuesto
+  // 20.000 nodos (el mismo del solver real). El 10x10 A es el
+  // PRIMER 10x10 que se llena: una cruz asimétrica (barra
+  // vertical en col 5 + barra horizontal en fila 5 con #s en
+  // 3,4,5,7,8; el cruce (5,5) pregunta en horizontal). La fila 5
+  // tiene 5 pistas de 9 celdas: no es "solo preguntas" (tiene 4
+  // letras), así que no viola la regla del techo en el medio,
+  // pero es el precio del 10x10. La escalera (9x9 D) parte el
+  // tablero con una sola pista interior por fila.
+  {
+    name: '9x9 B',
+    difficulty: 'facil',
+    rows: [
+      '#########',
+      '#........',
+      '#...#....',
+      '#...#..#.',
+      '#...#....',
+      '#...#....',
+      '#...#....',
+      '#...#....',
+      '#....#...',
+    ],
+  },
+  {
+    name: '9x9 C',
+    difficulty: 'facil',
+    rows: [
+      '#########',
+      '#........',
+      '#....#...',
+      '#....#...',
+      '#....#...',
+      '#.##.#...',
+      '#....#...',
+      '#....#...',
+      '#........',
+    ],
+  },
+  {
+    name: '9x9 D',
+    difficulty: 'facil',
+    rows: [
+      '#########',
+      '#........',
+      '#....#...',
+      '#....#...',
+      '#...#....',
+      '#....#...',
+      '#.....#..',
+      '#.....#..',
+      '#...#....',
+    ],
+  },
+  {
+    name: '10x10 A',
+    difficulty: 'facil',
+    rows: [
+      '##########',
+      '#.........',
+      '#....#....',
+      '#....#....',
+      '#....#....',
+      '#..###.##.',
+      '#....#....',
+      '#....#....',
+      '#....#....',
+      '#.........',
+    ],
+  },
+  // ---- 12x12: SIN plantillas (ver arriba) ----
+  // El 10x10 no se llena ni con huecos de 3-4: con la barra las
+  // columnas quedan de 9 y el primer vertical mata el tablero
+  // (árboles agotados, no falta de tiempo). La cruz (barra
+  // vertical + horizontal con hueco en el cruce) tampoco sirve:
+  // crea 6 huecos de 1 letra, más que el tope de 4. El generador
+  // adaptable las salta (no hay plantillas de esos tamaños) y usa
+  // el respaldo por cruces si ninguna plantilla menor se llena
+  // (que hoy no pasa: hay plantillas que llenan en 8x8, 9x7,
+  // 10x7 y 9x9).
 ]
 
 interface Slot {
@@ -1790,23 +2005,17 @@ function finishDraft(draft: Draft, size: number): Puzzle {
  * lenta. Si ninguna plantilla se llena en ningún tamaño, se usa
  * el generador anterior por cruces a 10x10.
  *
- * TECHO HONESTO (2026-12-12, medido): hoy solo hay plantillas
- * 7x7 que se llenen. Los tableros más grandes NO se llenan bajo
- * las reglas actuales: cuadrados 8x8/9x9/10x10 con los mejores
- * diseños sin separadoras (árboles agotados en 11.000-41.000
- * nodos, incluso con presupuesto de 120.000: no es falta de
- * tiempo, es que no existe llenado) y rectángulos 8-12x7 puros,
- * con roturas de borde y con roturas interiores (0/3 y 0/8 en
- * todos los casos). El hueco que mata es siempre el primer
- * vertical: el bloque de letras tiene que ser un rectángulo de
- * palabras válido en las dos direcciones y el vocabulario no lo
- * tiene más allá de ~6x6 con roturas. Para que haya tableros
- * grandes con palabras de 7-10 letras enteras como
- * protagonistas hace falta una decisión de Wilson (ver README):
- * permitir huecos de 3-4 letras (hoy prohibidos, pero llenables
- * con cortadas), permitir la barra en la columna 1, o aceptar
- * el 7x7 con palabras de 5-6 letras y nombres largos por
- * cortadas. */
+ * TECHO HONESTO (2026-12-12, medido): con huecos de 3-4
+ * permitidos (opción (a) de Wilson) se llenan 8x8, 9x7, 10x7,
+ * 9x9 y 10x10 (ver TEMPLATES). El 10x10 solo se llena con una
+ * cruz asimétrica (barra vertical + horizontal, '10x10 A'):
+ * con diseños simétricos el primer vertical de 9 mata el
+ * tablero (árboles agotados en 1.300-5.800 nodos, no falta de
+ * tiempo); la cruz con hueco en el cruce crea 6 huecos de 1
+ * letra, más que el tope de 4. El 12x12 sigue sin plantillas.
+ * Para un 12x12 con palabras de 7-10 letras enteras quedaría
+ * permitir la barra en la columna 1 (hoy prohibida) o aceptar
+ * el 10x10 como techo (ver README). */
 export function generatePuzzle(
   pool: WordEntry[],
   difficulty: Difficulty = 'medio',

@@ -19,9 +19,8 @@ sin fines de lucro, sin publicidad, sin login obligatorio y sin tracking.
    tablero (corrección de Wilson, 2026-12-12): el tablero se
    adapta a las palabras y prefiere el tamaño MÁS GRANDE que se
    llene, para que quepan palabras largas (5-10 letras) como
-   protagonistas; el 7x7 es el piso, no el objetivo (hoy todas
-   las partidas terminan en 7x7 porque ningún tablero más
-   grande se llena bajo las reglas actuales; ver la nota
+   protagonistas; el 7x7 es el piso, no el objetivo (hoy casi
+   todas las partidas terminan en 10x10, ver la nota
    honesta). El tablero mezcla
    palabras de las 9 generaciones: la generación elegida es la
    de la partida, no un filtro del vocabulario. La partida
@@ -118,32 +117,33 @@ dieran, cada letra correcta valdría +2.
    La pista del medio corta AMBAS direcciones: no se pone
    letra encima de una pregunta.
 5. **Plantillas SIN SEPARADORAS (2026-12-12, corrección de
-   Wilson: "sin puntitos")**: el tablero es 7x7 y se llena al
+   Wilson: "sin puntitos")**: el tablero se llena al
    100% (llenado 1,0, cero casillas nulas Y cero separadoras:
    cada `#` es la pista de al menos una palabra). La fila 0 es
    TODA casillas de pista SOLO verticales (▼) y la columna 0 es
    TODA casillas de pista SOLO horizontales (▶), salvo la (0,0),
    que es el logo. Para que cada (0,c) y cada (r,0) sea una pista
-   de verdad, la fila 1 y la columna 1 son todas letras. Hay 3
-   plantillas (`Fácil A`, `Fácil B` y `Fácil C` en 7x7, 16
-   palabras cada una: 4 de 1 letra, 2 de 2, 4 de 5 y 6 de 6) con
-   pistas interiores POCAS y dispersas en la columna 6 y la fila
-   6, nunca una fila entera de pistas en el medio. Los huecos son
-   en su mayoría LARGOS (5 a 6 letras, para darle dificultad):
-   máximo 4 huecos de 1 letra y máximo 3 de 2 por tablero, y
-   ningún hueco de 3 ni de 4. Una palabra puede terminar antes
-   del borde y la siguiente celda es una pregunta.
+   de verdad, la fila 1 y la columna 1 son todas letras. Hay 15
+   plantillas: 3 en 7x7 (`Fácil A`, `Fácil B` y `Fácil C`, 16
+   palabras cada una: 4 de 1 letra, 2 de 2, 4 de 5 y 6 de 6), 3
+   en 8x8, 2 en 9x7, 2 en 10x7, 4 en 9x9 y 1 en 10x10, con
+   pistas interiores POCAS y dispersas (una barra o una
+   escalera), nunca una fila entera de pistas en el medio. Los
+   huecos son en su mayoría LARGOS (4 a 9 letras, para darle
+   dificultad): máximo 4 huecos de 1 letra y máximo 3 de 2 por
+   tablero, y huecos de 3-4 PERMITIDOS (2026-12-12, opción (a)
+   de Wilson: se llenan con cortadas, un trozo de 3-4 letras de
+   un nombre largo). Una palabra puede terminar antes del
+   borde y la siguiente celda es una pregunta.
 6. **Tablero adaptable (2026-12-12)**: el generador NO se rige
    por un tamaño fijo: prueba las plantillas desde 7x7 hasta
    12x12 y usa la primera que se llene; cuando a un tamaño le
    faltan casillas para que quepa una palabra entera, el tablero
    crece (se prueba el tamaño siguiente) en vez de fallar o dejar
-   huecos. Solo hay plantillas sin separadoras en 7x7: en 8x8 y
-   más, la columna 1 siempre es un hueco de largo size-1 (7 en
-   8x8) y ese hueco no se llena en un tiempo jugable (medido:
-   0/24 en 8x8 y 0/24 en 9x9, con los diseños con menos huecos
-   largos; el hueco que mata es siempre el vertical de la
-   columna 1). Si ninguna plantilla se llena en ningún tamaño, se
+   huecos. Con huecos de 3-4 permitidos hay plantillas que
+   llenan en 8x8, 9x7, 10x7, 9x9 y 10x10 (ver "Resultado del
+   generador de plantillas (medido)"); el 12x12 sigue sin
+   plantillas. Si ninguna plantilla se llena en ningún tamaño, se
    usa el generador por cruces a 10x10 como respaldo.
 7. **Dificultad por pistas ambiguas (2026-12-12)**: la
    dificultad ya NO es el tamaño del tablero, es lo ambiguas que
@@ -226,84 +226,167 @@ comodines y cortadas desde 2026-12-12, ver regla 9; con las
 plantillas SIN SEPARADORAS desde 2026-12-12, ver reglas 5 y 6):
 
 - **Fácil A (7x7, 16 huecos: 4x1, 2x2, 4x5, 6x6): 20/20
-  (100%)**, 2.877 nodos por intento, 16 palabras, fill 1,00,
-  **0 separadoras**, 6,8 cortadas y 1,5 recortes por partida,
-  0,1 comodines, 0 pistas duplicadas.
+  (100%)**, 2.866 nodos por intento, 16 palabras, fill 1,00,
+  **0 separadoras**, 6,0 cortadas y 1,9 recortes por partida,
+  0,3 comodines, 0 pistas duplicadas.
 - **Fácil B (7x7, 16 huecos: 4x1, 2x2, 4x5, 6x6): 20/20
-  (100%)**, 1.346 nodos por intento, 16 palabras, fill 1,00,
-  **0 separadoras**, 5,6 cortadas y 1,4 recortes por partida,
+  (100%)**, 1.290 nodos por intento, 16 palabras, fill 1,00,
+  **0 separadoras**, 6,0 cortadas y 1,1 recortes por partida,
   0,0 comodines, 0 pistas duplicadas.
 - **Fácil C (7x7, 16 huecos: 4x1, 2x2, 4x5, 6x6): 20/20
-  (100%)**, 2.076 nodos por intento, 16 palabras, fill 1,00,
-  **0 separadoras**, 7,0 cortadas y 0,8 recortes por partida,
-  0,1 comodines, 0 pistas duplicadas.
-- **8x8 y 9x9: sin plantillas sin separadoras.** Se buscaron
-  con dos enumeradores (todos los diseños válidos con hasta 5
-  pistas interiores, ordenados por menos huecos largos): en 8x8
-  hay 210 diseños válidos y se probaron los 24 con menos huecos
-  largos (**0/24 llenan**); en 9x9 hay 24 diseños válidos y se
-  probaron todos (**0/24 llenan**), siempre dentro del
-  presupuesto de 20.000 nodos. El hueco que mata es
-  siempre el vertical de la columna 1 (de largo 7 en 8x8 y 8 en
-  9x9), porque la fila 1 y la columna 1 son todas letras y la
-  columna 1 siempre es un hueco de largo size-1. No es una
-  prueba de insatisfacibilidad (varios intentos llegan al
-  presupuesto sin agotar el árbol), pero no se llena en un
-  tiempo jugable. Por eso el generador adaptable prueba las
-  plantillas en orden descendente por área (la más grande
-  primero): como no hay plantillas más grandes que se llenen y
-  las tres 7x7 llenan siempre, en la práctica todas las
-  partidas terminan en 7x7 (ver abajo). Las plantillas viejas
-  (Clásica, Rincón, Esquina en 10x10 y las Fácil A/B anteriores
-  en 7x7) tenían separadoras y se borraron en 2026-12-12.
+  (100%)**, 1.829 nodos por intento, 16 palabras, fill 1,00,
+  **0 separadoras**, 6,8 cortadas y 0,8 recortes por partida,
+  0,2 comodines, 0 pistas duplicadas.
+- **8x8 A (8x8, 20 huecos: 2x1, 10x3, 8x7): 20/20 (100%)**,
+  1.369 nodos por intento, 20 palabras, fill 1,00,
+  **0 separadoras**, 13,6 cortadas y 2,0 recortes por partida,
+  1,0 comodines, 0 pistas duplicadas. Barra en col 4, filas
+  2-6.
+- **8x8 B (8x8, 19 huecos: 1x1, 1x2, 8x3, 9x7): 20/20
+  (100%)**, 1.603 nodos por intento, 19 palabras, fill 1,00,
+  **0 separadoras**, 15,0 cortadas y 1,0 recortes por partida,
+  0,0 comodines, 0 pistas duplicadas. Barra en col 4, filas
+  2-5.
+- **8x8 C (8x8, 18 huecos: 1x1, 7x3, 10x7): 19/20 (95%)**,
+  10.011 nodos por intento, 18 palabras, fill 1,00,
+  **0 separadoras**, 14,0 cortadas y 2,3 recortes por partida,
+  0,7 comodines, 0 pistas duplicadas. Barra en col 4, filas
+  2-4; el intento que falla muere en el vertical de 7 en
+  (1,2).
+- **9x7 A (7x9, 19 huecos: 2x1, 4x3, 4x4, 7x6, 2x8): 20/20
+  (100%)**, 1.957 nodos por intento, 19 palabras, fill 1,00,
+  **0 separadoras**, 13,7 cortadas y 1,4 recortes por partida,
+  0,0 comodines, 0 pistas duplicadas. Barra en col 5.
+- **9x7 B (7x9, 19 huecos: 2x1, 4x3, 4x4, 7x6, 2x8): 20/20
+  (100%)**, 345 nodos por intento, 19 palabras, fill 1,00,
+  **0 separadoras**, 14,0 cortadas y 1,5 recortes por partida,
+  0,0 comodines, 0 pistas duplicadas. Barra en col 4.
+- **10x7 A (7x10, 20 huecos: 2x1, 8x4, 8x6, 2x9): 20/20
+  (100%)**, 661 nodos por intento, 20 palabras, fill 1,00,
+  **0 separadoras**, 14,1 cortadas y 0,9 recortes por partida,
+  0,3 comodines, 0 pistas duplicadas. Barra en col 5.
+- **10x7 B (7x10, 21 huecos: 2x1, 1x2, 8x4, 1x5, 8x6, 1x9):
+  20/20 (100%)**, 466 nodos por intento, 21 palabras, fill
+  1,00, **0 separadoras**, 14,3 cortadas y 1,1 recortes por
+  partida, 0,1 comodines, 0 pistas duplicadas. Barra en col 5
+  + pista extra en (6,7).
+- **9x9 A (9x9, 24 huecos: 2x1, 1x2, 6x3, 6x4, 1x5, 1x7, 7x8):
+  20/20 (100%)**, 5.560 nodos por intento, 24 palabras, fill
+  1,00, **0 separadoras**, 17,7 cortadas y 2,4 recortes por
+  partida, 0,1 comodines, 0 pistas duplicadas. Barra en col 5
+  + pista extra en (8,3).
+- **9x9 B (9x9, 26 huecos: 3x1, 2x2, 7x3, 6x4, 1x5, 1x7, 6x8):
+  19/20 (95%)**, 509 nodos por intento, 26 palabras, fill
+  1,00, **0 separadoras**, 16,3 cortadas y 3,1 recortes por
+  partida, 0,2 comodines, 0 pistas duplicadas. Barra en col 4
+  + extras en (3,7) y (8,5). El intento que falla genera un
+  tablero inválido (la pista de EBLO revela el nombre, ver
+  "Fuga de la pista en cortadas de 4 letras" abajo).
+- **9x9 C (9x9, 26 huecos: 4x1, 8x3, 7x4, 7x8): 19/20
+  (95%)**, 464 nodos por intento, 26 palabras, fill 1,00,
+  **0 separadoras**, 19,2 cortadas y 1,5 recortes por partida,
+  0,0 comodines, 0 pistas duplicadas. Cruz parcial (barra
+  vertical en col 5 + horizontal en fila 5 con #s en 2,3,5).
+  El intento que falla genera un tablero inválido (la pista de
+  MESE revela el nombre).
+- **9x9 D (9x9, 27 huecos: 3x1, 2x2, 8x3, 5x4, 3x5, 6x8):
+  20/20 (100%)**, 359 nodos por intento, 27 palabras, fill
+  1,00, **0 separadoras**, 19,1 cortadas y 1,6 recortes por
+  partida, 0,1 comodines, 0 pistas duplicadas. Escalera (una
+  pista interior por fila).
+- **10x10 A (10x10, 31 huecos: 4x1, 1x2, 20x4, 6x9): 19/20
+  (95%)**, 396 nodos por intento, 31 palabras, fill 1,00,
+  **0 separadoras**, 22,4 cortadas y 1,9 recortes por partida,
+  0,2 comodines, 0 pistas duplicadas. Cruz asimétrica (barra
+  vertical en col 5 + horizontal en fila 5 con #s en 3,4,5,7,8;
+  el cruce (5,5) pregunta en horizontal). Es el PRIMER 10x10
+  que se llena. El intento que falla genera un tablero
+  inválido (la pista de CTRI revela el nombre).
+- **12x12: sin plantillas.** Con la barra las columnas quedan
+  de 11 y el primer vertical mata el tablero; la cruz crea
+  más huecos de 1 que el tope de 4. Queda pendiente (ver "Qué
+  queda para después").
+
+**Fuga de la pista en cortadas de 4 letras (2026-12-12,
+pendiente de arreglo):** en 1 de cada 20 intentos, una
+plantilla grande genera un tablero inválido porque el TEXTO de
+una pista contiene el trozo de 4 letras que va en el tablero:
+`EBLO` (trozo de PUEBLO PALETA, pista "Pueblo donde vive Ash,
+en Kanto" — contiene "eblo") y `MESE` (trozo de MESETA AÑIL,
+pista "Meseta de la Liga Pokémon"). En la reproducción del
+caso de 10x10 A apareció `ACER` (trozo de ALA DE ACERO, pista
+"ATAQUE TIPO ACERO POT 70" — contiene "acer"); el caso
+`CTRI` del test es el mismo patrón con otra entrada. Es una
+preexistente de la regla 2 (la pista no revela la respuesta)
+con las cortadas de 4 letras: con huecos de 5-6 nunca se daba,
+porque un trozo de 5-6 letras rara vez aparece en el texto de
+la pista, pero uno de 4 sí. El patrón NO filtra nada (ej.
+`P__________A`). El generador ya lo maneja: `generatePuzzle`
+valida cada tablero y descarta el inválido, probando la
+siguiente plantilla, así que el jugador nunca ve un tablero
+con fuga (en 150 partidas reales: 0 errores). Arreglo
+pendiente: que el solver no coloque una cortada cuyo texto de
+pista contenga el trozo (filtrar el candidato al construir la
+lista, no por nodo).
 
 En 50 partidas por dificultad, **150/150 válidas, 0 errores**,
 **150/150 con plantilla (100%), 0 caídas al respaldo por
-cruces** y **las 150 terminan en 7x7**: el generador adaptable
-prueba las plantillas en orden descendente por área y, como no
-hay ninguna más grande que se llene, termina en las 7x7 (el
-7x7 es el piso, no el objetivo; si algún día aparece una
-plantilla grande que se llene, el generador la va a preferir
-automáticamente, y si ninguna plantilla se llena, caería al
-respaldo por cruces a 10x10). Como la dificultad ya no es el
-tamaño, las tres dificultades dan el mismo tablero (16
-palabras, fill 1,00) y lo único que cambia es la pista (ver
-regla 7). El generador adaptable ahora prueba las plantillas
-en orden DESCENDENTE por área (la más grande primero, para
-que quepan palabras largas) y el 7x7 es el piso, no el
-objetivo; como las tres plantillas 7x7 llenan siempre y no hay
-plantillas más grandes que se llenen, en la práctica todas las
-partidas terminan en 7x7 (ver la nota honesta de abajo):
+cruces** y **140 de 150 terminan en 10x10** (el resto en 9x9):
+el generador adaptable prueba las plantillas en orden
+descendente por área y, como la 10x10 A llena 19/20, la
+prefiere casi siempre (el 7x7 es el piso, no el objetivo; si
+ninguna plantilla se llena, caería al respaldo por cruces a
+10x10). Como la dificultad ya no es el tamaño, las tres
+dificultades dan el mismo tablero (31 palabras, fill 1,00) y lo
+único que cambia es la pista (ver regla 7):
 
 - **Fácil: 50/50 con plantilla (100%)**, llenado mediano
-  **1,00**, mediana de **16 palabras** por partida, 4 palabras
-  de 1 letra y 2 de 2, **6,60 cortadas y 1,22 recortes** por
-  partida, 0,12 comodines, **0 separadoras**. Letras reveladas
-  por patrón: 0 en 267, 1 en 112 y 2 en 421 (máximo 2, como
-  permite Fácil). Longitudes (total 50 partidas): 1:200, 2:100,
-  5:200, 6:300.
+  **1,00**, mediana de **31 palabras** por partida, 3,90
+  palabras de 1 letra (máx 4) y 1,00 de 2, **21,86 cortadas y
+  2,08 recortes** por partida, 0,16 comodines, **0
+  separadoras**. Tamaño final: 10x10 en 46, 9x9 en 4. Letras
+  reveladas por patrón: 0 en 307, 1 en 147 y 2 en 1072 (máximo
+  2, como permite Fácil). Longitudes (total 50 partidas):
+  1:195, 2:50, 3:27, 4:945, 5:3, 7:3, 8:27, 9:276.
 - **Medio: 50/50 con plantilla (100%)**, llenado mediano
-  **1,00**, mediana de **16 palabras** por partida, 4 palabras
-  de 1 letra y 2 de 2, **6,18 cortadas y 1,56 recortes** por
-  partida, 0,12 comodines, **0 separadoras**. Letras reveladas
-  por patrón: 0 en 284 y 1 en 516 (máximo 1, como permite
-  Medio). Longitudes: 1:200, 2:100, 5:200, 6:300.
+  **1,00**, mediana de **31 palabras** por partida, 3,86
+  palabras de 1 letra (máx 4) y 1,06 de 2, **21,56 cortadas y
+  2,08 recortes** por partida, 0,20 comodines, **0
+  separadoras**. Tamaño final: 10x10 en 45, 9x9 en 5. Letras
+  reveladas por patrón: 0 en 307 y 1 en 1216 (máximo 1, como
+  permite Medio). Longitudes: 1:193, 2:53, 3:35, 4:928, 5:9,
+  7:3, 8:32, 9:270.
 - **Difícil: 50/50 con plantilla (100%)**, llenado mediano
-  **1,00**, mediana de **16 palabras** por partida, 4 palabras
-  de 1 letra y 2 de 2, **6,58 cortadas y 1,06 recortes** por
-  partida, 0,16 comodines, **0 separadoras**. Letras reveladas
-  por patrón: 0 en 420 y 1 en 380 (máximo 1: son pistas de
-  texto, que en Difícil revelan 1 letra; con sprite es 0).
-  Longitudes: 1:200, 2:100, 5:200, 6:300.
+  **1,00**, mediana de **31 palabras** por partida, 3,98
+  palabras de 1 letra (máx 4) y 1,02 de 2, **22,20 cortadas y
+  1,98 recortes** por partida, 0,14 comodines, **0
+  separadoras**. Tamaño final: 10x10 en 49, 9x9 en 1. Letras
+  reveladas por patrón: 0 en 836 y 1 en 709 (máximo 1: son
+  pistas de texto, que en Difícil revelan 1 letra; con sprite
+  es 0). Longitudes: 1:199, 2:51, 3:7, 4:986, 5:1, 7:1, 8:6,
+  9:294.
 
 La regresión Starmie sigue OK: ninguna pista ni patrón revela
 el nombre.
 
-**Nota honesta (2026-12-12): con las cortadas y sin
-separadoras, las tres plantillas 7x7 se llenan 20/20 y TODAS
-las dificultades juegan tableros densos de verdad (fill
-1,00).** Pero Wilson corrigió la dirección el 2026-12-12: NO
-copiar la pobreza del original. El estudio REA mostró que el
+**Nota honesta (2026-12-12, actualizada con huecos de 3-4):
+con las cortadas y sin separadoras, las 15 plantillas se
+llenan 19-20/20 y TODAS las dificultades juegan tableros
+densos de verdad (fill 1,00), casi siempre 10x10.** Pero hay
+que decirlo sin vueltas: los tableros grandes se llenan
+porque ~70% de las palabras son cortadas (21-22 de 31 por
+partida). Los nombres largos son protagonistas en las PISTAS
+(sprite + patrón del nombre entero), mientras el tablero
+guarda sobre todo trozos de 4 letras: medido en 10 partidas
+de 10x10 A, los huecos de 9 son 22% palabras completas, 70%
+cortadas y 8% recortes, y los de 4 son 89% cortadas y 0%
+completos (solo hay 25 palabras completas de 4 letras en Gen
+1-9). Sigue siendo muy distinto de la pobreza del original
+(media 3,55 letras con diccionario de palabras cortas): acá
+los trozos vienen de nombres de 7-17 letras, hay 6 huecos de
+9 por tablero y el jugador adivina el nombre entero por la
+pista. Wilson corrigió la dirección el 2026-12-12: NO copiar
+la pobreza del original. El estudio REA mostró que el
 original usa palabras de **3,55 letras en promedio** y tableros
 de 7x9, y eso es pobre, paupérrimo: la mayoría son palabras de
 4 letras. Nuestro juego es de Pokémon, con nombres largos
@@ -316,28 +399,29 @@ protagonistas, con las cortadas solo como ayuda cuando hace
 falta**; no se reduce el tamaño principal a 7x9 por copiar al
 original. El generador adaptable ahora prueba las plantillas en
 orden DESCENDENTE por área (la más grande primero) y el 7x7 es
-el piso, no el objetivo. El problema, medido: **ningún tablero
-más grande que 7x7 se llena bajo las reglas actuales** —
-cuadrados 8x8/9x9/10x10 con los mejores diseños sin separadoras
-(árboles agotados en 11.000-41.000 nodos incluso con
-presupuesto de 120.000, o sea que NO EXISTE llenado, no es
-falta de tiempo) ni rectángulos 8-12x7 (puros, con roturas de
-borde y con roturas interiores, 0/3 y 0/8 en todos). El hueco
-que mata es siempre el primer vertical: el bloque de letras
-tiene que ser un rectángulo de palabras válido en las dos
-direcciones y el vocabulario no lo tiene más allá de ~6x6 con
-roturas. Y el catálogo pre-construido offline (la idea del
-original) tampoco salva tableros grandes bajo estas reglas,
-por la misma razón: los árboles se agotan, no es cuestión de
-presupuesto. El original "resuelve" el llenado con palabras
-cortas (3,55 letras) + niveles prearmados; nosotros nos negamos
-a las palabras cortas, así que hace falta una decisión de
-Wilson para tener tableros grandes con palabras de 7-10 letras
-enteras (ver "Qué queda para después"). En la práctica, las
-tres dificultades hoy dan EL MISMO tablero 7x7 (16 palabras,
-fill 1,00, huecos de 5-6 letras) y solo cambian las pistas;
-los nombres largos entran por cortadas (6-7 por partida, ~40%
-de las palabras, no solo "como ayuda").
+el piso, no el objetivo. El problema que quedaba, medido antes
+de permitir huecos de 3-4: **ningún tablero más grande que 7x7
+se llenaba** — cuadrados 8x8/9x9/10x10 con los mejores diseños
+sin separadoras (árboles agotados en 11.000-41.000 nodos
+incluso con presupuesto de 120.000, o sea que NO EXISTE
+llenado, no es falta de tiempo) ni rectángulos 8-12x7 (puros,
+con roturas de borde y con roturas interiores, 0/3 y 0/8 en
+todos). El hueco que mata es siempre el primer vertical: el
+bloque de letras tiene que ser un rectángulo de palabras válido
+en las dos direcciones y el vocabulario no lo tiene más allá
+de ~6x6 con roturas. Y el catálogo pre-construido offline (la
+idea del original) tampoco salva tableros grandes bajo estas
+reglas, por la misma razón: los árboles se agotan, no es
+cuestión de presupuesto. El original "resuelve" el llenado con
+palabras cortas (3,55 letras) + niveles prearmados; nosotros
+nos negamos a las palabras cortas. Con huecos de 3-4
+permitidos (opción (a) de Wilson, 2026-12-12) el tablero SÍ
+crece hasta 10x10; lo que sigue sin llenarse es el 12x12 (ver
+"Qué queda para después"). En la práctica, las tres
+dificultades hoy dan EL MISMO tablero 10x10 (31 palabras,
+fill 1,00, 6 huecos de 9 y 20 de 4) y solo cambian las pistas;
+los nombres largos entran sobre todo por cortadas (~70% de
+las palabras).
 
 **Ataque al primer vertical (2026-12-12, aprobado por Wilson):
 14 diseños nuevos probados, ninguno se llena.** Se probó
@@ -561,38 +645,44 @@ red, el juego funciona igual, solo sin la imagen.
   que pidió Wilson): las plantillas viejas se borraron el
   2026-12-12 porque tenían separadoras (Clásica, Rincón,
   Esquina en 10x10 y las Fácil A/B anteriores en 7x7). Las
-  plantillas nuevas SIN SEPARADORAS en 7x7 (`Fácil A`, `Fácil B`,
-  `Fácil C`) se llenan 20/20 con Gen 2-9, recortes, comodines y
-  cortadas, y todas las dificultades juegan tableros densos
-  (fill 1,00). Pero Wilson corrigió la dirección el 2026-12-12:
-  **no copiar la pobreza del original** (palabras de 3,55 letras
-  en promedio, tableros de 7x9, mayoría de 4 letras): nuestro
-  juego es de Pokémon con nombres largos (7-10 letras) y el
-  tablero debe CRECER para que entren palabras largas como
-  protagonistas, con las cortadas solo como ayuda. Medido:
-  ningún tablero más grande que 7x7 se llena bajo las reglas
-  actuales (cuadrados 8/9/10 con árboles agotados incluso con
-  120.000 nodos; rectángulos 8-12x7 puros, con roturas de borde
-  y con roturas interiores, 0/3 y 0/8). El generador ya prueba
-  las plantillas en orden descendente por área (la más grande
-  primero) y el solver ya soporta tableros RECTANGULARES
-  (antes era solo cuadrado y las columnas de más se ignoraban
-  en silencio; `Puzzle` ahora tiene `cols` y las partidas
-  viejas cargan con `cols = size`). Lo que sigue es una decisión
-  de Wilson, porque para que haya tableros grandes con palabras
-  de 7-10 letras enteras una regla tiene que ceder:
-  (a) **permitir huecos de 3-4 letras** (hoy prohibidos, pero
-  llenables con cortadas: un trozo de 3-4 de un nombre largo;
-  con esa regla, una sola `#` interior puede partir el bloque
-  de letras y los tableros anchos podrían llenarse);
+  plantillas nuevas SIN SEPARADORAS se llenan 19-20/20 con Gen
+  2-9, recortes, comodines y cortadas, y todas las dificultades
+  juegan tableros densos (fill 1,00), casi siempre 10x10. Pero
+  Wilson corrigió la dirección el 2026-12-12: **no copiar la
+  pobreza del original** (palabras de 3,55 letras en promedio,
+  tableros de 7x9, mayoría de 4 letras): nuestro juego es de
+  Pokémon con nombres largos (7-10 letras) y el tablero debe
+  CRECER para que entren palabras largas como protagonistas,
+  con las cortadas solo como ayuda. La opción (a) de abajo ya
+  se hizo (2026-12-12, elegida por Wilson) y el tablero creció
+  hasta 10x10. El generador ya prueba las plantillas en orden
+  descendente por área (la más grande primero) y el solver ya
+  soporta tableros RECTANGULARES (antes era solo cuadrado y las
+  columnas de más se ignoraban en silencio; `Puzzle` ahora tiene
+  `cols` y las partidas viejas cargan con `cols = size`). Lo que
+  sigue es una decisión de Wilson, porque para un 12x12 con
+  palabras de 7-10 letras enteras una regla tiene que ceder:
+  (a) **permitir huecos de 3-4 letras** — HECHA 2026-12-12
+  (elegida por Wilson): se llenan con cortadas, un trozo de 3-4
+  de un nombre largo; con esa regla, una sola `#` interior
+  parte el bloque de letras y los tableros grandes se llenan
+  (8x8, 9x7, 10x7, 9x9 y 10x10, 19-20/20 cada una);
   (b) **permitir la barra en la columna 1** (pregunta vertical
   en la columna 1, el diseño D3 que más se acercó: 10/18
-  huecos);
-  (c) **aceptar el 7x7** con palabras de 5-6 letras y nombres
-  largos por cortadas (lo que hay hoy: ~40% cortadas, no solo
-  "como ayuda").
-  La opción (c) de más huecos de 1 letra NO se propone: es
-  copiar la pobreza del original, justo lo que Wilson rechazó.
+  huecos) — quedaría para el 12x12;
+  (c) **aceptar el 10x10 como techo** (lo que hay hoy: 31
+  palabras, 6 huecos de 9 y 20 de 4, ~70% cortadas).
+  La opción de más huecos de 1 letra NO se propone: es copiar
+  la pobreza del original, justo lo que Wilson rechazó.
+- **Fuga de la pista en cortadas de 4 letras (2026-12-12,
+  pendiente de arreglo)**: el texto de algunas pistas contiene
+  el trozo de 4 letras que va en el tablero (EBLO de PUEBLO
+  PALETA, MESE de MESETA AÑIL, ACER de ALA DE ACERO). En 1 de
+  cada 20 intentos, una plantilla grande genera un tablero
+  inválido que el generador descarta (el jugador nunca lo ve;
+  150/150 partidas reales válidas). Arreglo pendiente: que el
+  solver no coloque una cortada cuyo texto de pista contenga el
+  trozo (filtrar el candidato al construir la lista).
 - **Catálogo pregenerado (lo que hace el original, visto con
   REA)**: el original NO resuelve el problema de llenado con un
   algoritmo: trae 270 niveles prearmados en paquetes UnityFS y
@@ -603,17 +693,20 @@ red, el juego funciona igual, solo sin la imagen.
   de tamaños sin relajar reglas: generar tableros llenos fuera
   de línea con el solver (sin límite de tiempo) y embarcarlos
   como datos, con distribución secuencial o por rotación como el
-  original. **Pero medido 2026-12-12: no salva tableros
-  grandes bajo las reglas actuales.** Los mejores diseños
-  8x8/9x9/10x10 agotan sus árboles en 11.000-41.000 nodos con
-  presupuesto de 120.000: no existe llenado, no es falta de
-  tiempo ni de presupuesto. El original "resuelve" el llenado
-  porque sus palabras son cortas (3,55 letras en promedio) y
-  sus tableros chicos; con nombres Pokémon de 7-10 letras el
-  catálogo offline se topa con el mismo muro. El catálogo solo
-  sirve si primero existe un diseño grande que se llene (con
-  alguna regla relajada) o si se acepta el 7x7. No está
-  decidido ni implementado.
+  original. **Pero medido 2026-12-12: no salvaba tableros
+  grandes bajo las reglas viejas (sin huecos de 3-4).** Los
+  mejores diseños 8x8/9x9/10x10 agotaban sus árboles en
+  11.000-41.000 nodos con presupuesto de 120.000: no existía
+  llenado, no era falta de tiempo ni de presupuesto. El original
+  "resuelve" el llenado porque sus palabras son cortas (3,55
+  letras en promedio) y sus tableros chicos; con nombres
+  Pokémon de 7-10 letras el catálogo offline se topaba con el
+  mismo muro. Con huecos de 3-4 permitidos ya EXISTEN diseños
+  grandes que se llenan (hasta 10x10), así que el catálogo
+  ahora sí es viable para esos tamaños; igual la generación en
+  vivo ya funciona (150/150 partidas con plantilla), así que el
+  catálogo queda como opción de variedad, no como necesidad. No
+  está decidido ni implementado.
 - **Imágenes grandes (2 casillas, 2026-12-12, pedido de Wilson,
   queda pendiente)**: en los crucigramas que investigó Wilson,
   para mostrar un Pokémon grande usan dos casillas grandes (la

@@ -57,7 +57,7 @@ for (const template of TEMPLATES) {
   }
   const deadStr = [...deadSlots.entries()].sort((a, b) => b[1] - a[1]).slice(0, 2).map(([k, n]) => `${k} (${n}x)`).join(', ')
   console.log(
-    `  ${template.name} (${template.difficulty} ${template.rows.length}x${template.rows.length}): huecos=${slots.length} [${lensStr}] éxito=${ok}/20 (${((ok / 20) * 100).toFixed(0)}%)` +
+    `  ${template.name} (${template.difficulty} ${template.rows.length}x${template.rows[0]?.length ?? template.rows.length}): huecos=${slots.length} [${lensStr}] éxito=${ok}/20 (${((ok / 20) * 100).toFixed(0)}%)` +
       ` nodos/intento=${Math.round(nodesTotal / 20)}` +
       (ok > 0 ? ` palabras=${words} recortes=${(truncTotal / ok).toFixed(1)}/partida comodines=${(wildTotal / ok).toFixed(1)}/partida cortadas=${(cortTotal / ok).toFixed(1)}/partida separadoras=${seps} fill=${fill.toFixed(2)} pistas-duplicadas=${dups}` : '') +
       (deadStr ? ` hueco-que-mata: ${deadStr}` : ''),
