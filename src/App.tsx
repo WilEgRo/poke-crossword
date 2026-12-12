@@ -5,7 +5,7 @@ import CluesPanel from './components/CluesPanel'
 import HistoryPanel from './components/HistoryPanel'
 import GenerationSelector from './components/GenerationSelector'
 import { getPokemonByGeneration } from './lib/pokemon-data'
-import { generatePuzzle, type Puzzle } from './lib/crossword'
+import { generatePuzzle, makeClue, type Puzzle } from './lib/crossword'
 import {
   addLetterToDeck,
   clearSave,
@@ -96,6 +96,14 @@ export default function App() {
     if (!game) return null
     return game.puzzle.words.find((w) => w.id === game.selectedWordId) ?? game.puzzle.words[0] ?? null
   }, [game])
+
+  // Defensa: si una partida vieja guardada trae una palabra sin
+  // `clue`, se reconstruye desde su Pokémon en vez de romper al
+  // leer `selectedWord.clue.kind` (App.tsx:359).
+  const selectedClue = useMemo(() => {
+    if (!selectedWord) return null
+    return selectedWord.clue ?? makeClue(selectedWord.pokemon, selectedWord.id)
+  }, [selectedWord])
 
   // Nivel del tablero: cantidad de palabras - 1 (en la referencia es Nivel 4).
   const level = game ? Math.max(1, Math.min(9, game.puzzle.words.length - 1)) : 4
@@ -354,11 +362,11 @@ export default function App() {
                 sprite y pregunta el nombre; si es texto, muestra
                 ese mismo texto. El nombre solo aparece cuando la
                 palabra está completa. */}
-            {selectedWord && (
+            {selectedWord && selectedClue && (
               <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-3 shadow-sm">
-                {selectedWord.clue.kind === 'sprite' && selectedWord.clue.spriteUrl && (
+                {selectedClue.kind === 'sprite' && selectedClue.spriteUrl && (
                   <img
-                    src={selectedWord.clue.spriteUrl}
+                    src={selectedClue.spriteUrl}
                     alt="Pista: sprite del Pokémon"
                     width={72}
                     height={72}
@@ -374,12 +382,12 @@ export default function App() {
                   </p>
                   {game.completedWordIds.includes(selectedWord.id) ? (
                     <p className="font-bold">{selectedWord.pokemon.displayName} ¡Completada!</p>
-                  ) : selectedWord.clue.kind === 'sprite' ? (
+                  ) : selectedClue.kind === 'sprite' ? (
                     <p className="font-bold">Adiviná el nombre de este Pokémon</p>
                   ) : (
-                    <p className="whitespace-pre-line font-bold">{selectedWord.clue.text}</p>
+                    <p className="whitespace-pre-line font-bold">{selectedClue.text}</p>
                   )}
-                  {selectedWord.clue.kind === 'text' && (
+                  {selectedClue.kind === 'text' && (
                     <p className="text-sm text-slate-600">
                       Esa es la pista de la casilla azul. Escribí el nombre con las letras del mazo.
                     </p>

@@ -48,7 +48,7 @@ export interface GameState {
   generation: number
 }
 
-export const SAVE_KEY = 'poke-crossword:save:v1'
+export const SAVE_KEY = 'poke-crossword:save:v3'
 export const HISTORY_KEY = 'poke-crossword:history:v1'
 export const DECK_SIZE = 5
 
@@ -124,7 +124,8 @@ export interface PlaceResult {
 export function placeLetter(state: GameState, row: number, col: number, letter: string): PlaceResult {
   if (state.finished) return { state, ok: false, message: 'La partida ya terminó.' }
   const cell = state.puzzle.cells[row]?.[col]
-  if (!cell) return { state, ok: false, message: 'Esa casilla no forma parte del crucigrama.' }
+  if (!cell || cell.type !== 'letter')
+    return { state, ok: false, message: 'Esa casilla es una pista, no una letra. Tocá una casilla blanca.' }
   const key = cellKey(row, col)
   if (state.filled[key]) return { state, ok: false, message: 'Esa casilla ya tiene una letra.' }
   if (cell.letter !== letter) {
@@ -203,7 +204,7 @@ export function useHint(state: GameState): GameState {
     deck: drawDeck(state.puzzle, filled),
     message: finished
       ? `¡Partida completa! Puntaje final: ${score}.`
-      : `Pista: se reveló la letra ${empty.letter} en ${word.pokemon.displayName}.`,
+      : `Pista: se reveló una letra de la palabra ${word.number}.`,
   }
 }
 
@@ -215,12 +216,18 @@ export function useWordHint(state: GameState): GameState {
   }
   const word = state.puzzle.words.find((w) => w.id === state.selectedWordId) ?? state.puzzle.words[0]
   if (!word) return state
+  // La pista de palabra muestra LA MISMA pista que la casilla del
+  // tablero (nunca el nombre): el sprite o el texto corto.
+  const clueText =
+    word.clue?.kind === 'text'
+      ? word.clue.text ?? ''
+      : 'La pista es el sprite de su casilla azul.'
   return {
     ...state,
     wordHintUses: (state.wordHintUses ?? 1) - 1,
     selectedWordId: word.id,
     selectedCell: { row: word.row, col: word.col },
-    message: `Palabra ${word.number}: ${word.pokemon.description}`,
+    message: `Palabra ${word.number}: ${clueText}`,
   }
 }
 
@@ -279,6 +286,31 @@ export function loadGame(): GameState | null {
     if (!raw) return null
     const parsed = JSON.parse(raw) as GameState
     if (!parsed?.puzzle?.words?.length) return null
+    // Las partidas guardadas de versiones anteriores no tienen
+    // `clue` en las palabras (formato anterior al tablero
+    // escandinavo). Si falta, la partida es incompatible: se
+    // descarta y se empieza una nueva, en vez de romper en
+    // App.tsx al leer `selectedWord.clue.kind`.
+    const valid = parsed.puzzle.words.every(
+      (w) =>
+        w &&
+        typeof w.word === 'string' &&
+        w.pokemon &&
+        typeof w.pokemon.displayName === 'string' &&
+        w.clue &&
+        (w.clue.kind === 'sprite' || w.clue.kind === 'text') &&
+        Number.isFinite(w.clueRow) &&
+        Number.isFinite(w.clueCol) &&
+        Array.isArray(parsed.puzzle.cells),
+    )
+    if (!valid) {
+      try {
+        localStorage.removeItem(SAVE_KEY)
+      } catch {
+        // Nada que limpiar.
+      }
+      return null
+    }
     // Partidas guardadas del MVP anterior no tienen estos campos.
     return {
       ...parsed,
