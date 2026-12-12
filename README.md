@@ -32,6 +32,15 @@ un sprite del Pokémon o un texto corto con su tipo (por ejemplo
 Pokémon: adivinar el nombre es el juego. Cuando una palabra se
 completa, ahí sí se muestra su nombre.
 
+**No hay lista de preguntas abajo ni panel de palabra
+seleccionada**: todo está en la hoja, como en la captura del
+original. La fila 0 del tablero (el techo) es toda casillas de
+pista, una por columna, y la columna 0 (el vertical de la
+izquierda) es toda casillas de pista, una por fila. Tocá una
+casilla de pista para seleccionar su palabra. Las letras ya
+colocadas se ven en azul, como en la referencia, y la palabra
+seleccionada se resalta en amarillo.
+
 ## Reglas escandinavas (código propio, en `src/lib/crossword.ts`)
 
 1. **Cada palabra tiene una sola pista**, en la casilla justo
@@ -43,26 +52,57 @@ completa, ahí sí se muestra su nombre.
    registrada**: no quedan letras sueltas ni palabras sin pista.
 4. **Dos palabras de la misma dirección no comparten casilla de
    pista**, y una casilla de pista nunca es casilla de letra.
-5. **El resto del tablero son casillas bloqueadas** (azul, sin
-   contenido), como en la referencia. Medido en 50 partidas: el
-   llenado mediano de letras+pistas es 0,56 — con nombres largos
-   (mediana 7 letras) el rectángulo no se llena al 100%, ni en el
-   original (su fila superior y varios huecos son celdas
-   bloqueadas vacías). El generador busca el tablero más denso
-   posible: corrige los cruces, apila palabras en la misma
-   columna/fila (mediana 8 palabras por partida, máx 10) y dibuja
-   el resto como bloqueado.
+5. **Plantillas**: el tablero se genera sobre una plantilla fija
+   de casillas de pista (`#`) y de letra (`.`), con la fila 0 y
+   la columna 0 todas de pista. La misma plantilla se repite con
+   palabras y pistas distintas en cada partida, así ninguna
+   partida se parece a otra. Hay 3 plantillas (`Rejilla A/B/C`
+   en `TEMPLATES`).
+6. **Casillas separadoras**: las `#` de la plantilla que no son
+   la pista de ninguna palabra se dibujan azules con un punto,
+   sin pista. No son un error, pero se cuentan y el test las
+   reporta.
+
+### Resultado honesto del generador de plantillas
+
+Medido con `scripts/test-generator.ts` (20 intentos por
+plantilla, backtracking con el hueco de menos candidatos
+primero):
+
+- **Rejilla A (9 huecos): 0/20 (0%)**, 28 nodos por intento.
+- **Rejilla B (9 huecos): 0/20 (0%)**, 27 nodos por intento.
+- **Rejilla C (6 huecos): 0/20 (0%)**, 39 nodos por intento.
+
+28-39 nodos por intento no es falta de intentos: es la prueba
+exhaustiva de que no hay nombre que encaje (el presupuesto es
+de 20.000 nodos). Cada hueco cruzado queda fijado por 2-3 letras
+de palabras ya puestas, y el pool por longitud es chico (10
+nombres de 5 letras, 41 de 7, 23 de 9): casi ningún nombre
+encaja en el patrón. Con solo 151 nombres de Gen 1, un
+crucigrama denso al 100% con una pista por casilla del techo y
+de la izquierda no se puede rellenar: el original lo logra
+porque su diccionario tiene miles de palabras cortas (de 2 a 4
+letras), y acá hay solo 2 nombres de 3 letras y 4 de 4.
+
+Por eso `generatePuzzle` intenta primero las plantillas y, si
+ninguna se llena, usa el generador anterior por cruces. En 50
+partidas: **50/50 válidas, 0 errores, 0/50 con plantilla**,
+llenado mediano **0,56** (p90 0,58, máx 0,60), mediana de
+**8 palabras** por partida (máx 10), 0 separadoras. La regresión
+Starmie sigue OK: ninguna pista revela el nombre.
+
+El próximo paso, como pidió Wilson, es pensar el algoritmo del
+"mejor crucigrama del mundo": lo que más ayudaría es ampliar el
+vocabulario (Gen 2-9, tipos, movimientos), porque con un pool
+grande los patrones cruzados sí tienen candidatos. Las
+plantillas ya están: solo hay que cambiar con qué se rellenan.
 
 El panel inferior muestra **la misma pista que la casilla del
 tablero** (una sola fuente de verdad): si la pista es un sprite,
 se ve el mismo sprite; si es texto, el mismo texto. No hay una
 descripción de Pokédex distinta en el panel que contradiga al
-tablero.
-
-Validación automática: `scripts/test-generator.ts` genera partidas
-y comprueba las reglas 1–4 en cada una, más una regresión que
-verifica que ninguna pista contenga el nombre de su Pokémon
-(última corrida: 50/50 válidas, 0 errores).
+tablero. El botón **Palabra** muestra esa pista en el mensaje
+de estado; no hay panel de palabra seleccionada abajo.
 
 ## La dinámica, inspirada sin copiar
 
@@ -108,9 +148,12 @@ barra superior con atrás y ajustes, marcador **Tú vs Oponente**,
 cinta **Poké Cruci / Nivel** en flujo normal sobre el tablero
 (sin tapar ninguna casilla), tablero estilo escandinavo con las
 pistas dentro de las casillas (sprite o texto corto con flecha),
-palabra seleccionada resaltada en amarillo, mazo de 5 fichas beige
-con el botón **+**, y barra de acciones **Cambiar / Pasar /
-Palabra / Pista**, cada una con 1 uso por partida.
+**toda la fila superior y toda la columna izquierda con
+preguntas**, palabra seleccionada resaltada en amarillo, letras
+colocadas en azul, mazo de 5 fichas beige con el botón **+**, y
+barra de acciones **Cambiar / Pasar / Palabra / Pista**, cada una
+con 1 uso por partida. **No hay lista de preguntas abajo ni panel
+de palabra seleccionada**: todo está en la hoja.
 
 **Sin monedas**: no hay píldora de monedas ni tienda, por decisión
 de Wilson.
@@ -158,7 +201,6 @@ scripts/
   components/
     CrosswordBoard.tsx   Tablero 10x10 estilo escandinavo, pistas dentro de las casillas
     LetterDeck.tsx       Mazo de 5 fichas beige + botón +
-    CluesPanel.tsx       Lista de pistas (la misma pista del tablero)
     GenerationSelector.tsx  Selector de generación
     HistoryPanel.tsx     Historial local de partidas
 ```
@@ -212,6 +254,12 @@ red, el juego funciona igual, solo sin la imagen.
 
 ## Qué queda para después
 
+- **El algoritmo del "mejor crucigrama del mundo"** (lo próximo
+  que pidió Wilson): las plantillas ya existen y se repiten con
+  palabras distintas, pero con Gen 1 no se llenan (0/20 en las
+  tres). Lo que más ayudaría es ampliar el vocabulario: Gen 2-9,
+  tipos, movimientos u otras palabras del mundo Pokémon, para
+  que los patrones cruzados tengan candidatos.
 - Generaciones 2 a 9 (el selector ya las lista como "próximamente").
 - Oponente virtual completo, como en el original (hoy solo suma
   2 puntos cuando se pasa el turno).

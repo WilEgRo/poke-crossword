@@ -5,6 +5,7 @@ interface Props {
   game: GameState
   puzzle: Puzzle
   onSelectCell: (row: number, col: number) => void
+  onSelectWord?: (id: number) => void
 }
 
 /**
@@ -16,7 +17,11 @@ interface Props {
  *   solo (SIN nombre ni Nº) o un texto corto, con su flecha
  *   (▶ horizontal, ▼ vertical). Una casilla puede tener dos pistas
  *   (una por dirección), que se muestran partidas.
- * - La palabra seleccionada se resalta en amarillo.
+ * - Las casillas de pista SEPARADORAS (azules con un punto, sin
+ *   pista) son divisores de la plantilla, no preguntas.
+ * - Tocar una casilla de pista selecciona su palabra.
+ * - La palabra seleccionada se resalta en amarillo y las letras
+ *   ya colocadas se ven en azul, como en la referencia.
  * Todo el código y los estilos son propios; solo la disposición
  * (pistas dentro del tablero) sigue la referencia.
  */
@@ -45,7 +50,7 @@ function ClueContent({ clue, direction }: { clue: Clue; direction: Direction }) 
   )
 }
 
-export default function CrosswordBoard({ game, puzzle, onSelectCell }: Props) {
+export default function CrosswordBoard({ game, puzzle, onSelectCell, onSelectWord }: Props) {
   const { minRow, maxRow, minCol, maxCol } = puzzle.bounds
   const rows: number[] = []
   for (let r = minRow; r <= maxRow; r++) rows.push(r)
@@ -68,10 +73,28 @@ export default function CrosswordBoard({ game, puzzle, onSelectCell }: Props) {
             return <div key={`${row}-${col}`} aria-hidden className="aspect-square bg-[#dbeafe]" />
           }
           if (cell.type === 'clue') {
+            if (cell.clues.length === 0) {
+              // Separadora de plantilla: azul con un punto, sin pista.
+              return (
+                <div
+                  key={`${row}-${col}`}
+                  className="relative flex aspect-square items-center justify-center bg-[#dbeafe]"
+                  aria-hidden
+                >
+                  <span className="h-1.5 w-1.5 rounded-full bg-slate-400" />
+                </div>
+              )
+            }
+            const selectWord = () => {
+              const first = cell.clues[0]
+              if (first && onSelectWord) onSelectWord(first.wordId)
+            }
             return (
-              <div
+              <button
                 key={`${row}-${col}`}
-                className="relative aspect-square bg-[#dbeafe]"
+                type="button"
+                onClick={selectWord}
+                className="relative aspect-square bg-[#dbeafe] hover:bg-[#bfdbfe]"
                 aria-label={`Pista de la palabra ${cell.clues.map((x) => x.wordId + 1).join(' y ')}`}
               >
                 {cell.clues.length === 1 ? (
@@ -85,7 +108,7 @@ export default function CrosswordBoard({ game, puzzle, onSelectCell }: Props) {
                     ))}
                   </div>
                 )}
-              </div>
+              </button>
             )
           }
           const key = cellKey(row, col)
@@ -93,7 +116,6 @@ export default function CrosswordBoard({ game, puzzle, onSelectCell }: Props) {
           const isSelected = game.selectedCell?.row === row && game.selectedCell?.col === col
           const inSelectedWord =
             game.selectedWordId !== null && cell.wordIds.includes(game.selectedWordId)
-          const isHinted = Boolean(game.hinted[key])
           return (
             <button
               key={key}
@@ -101,7 +123,7 @@ export default function CrosswordBoard({ game, puzzle, onSelectCell }: Props) {
               onClick={() => onSelectCell(row, col)}
               className={`relative aspect-square text-xl font-black sm:text-2xl ${
                 isSelected ? 'bg-[#fde68a]' : inSelectedWord ? 'bg-[#fef3c7]' : 'bg-white'
-              } ${isHinted ? 'text-blue-600' : 'text-black'} hover:bg-[#fef3c7]`}
+              } ${filled ? 'text-[#2563eb]' : 'text-black'} hover:bg-[#fef3c7]`}
               aria-label={`Casilla fila ${row + 1}, columna ${col + 1}${filled ? `, letra ${filled}` : ''}`}
             >
               {filled ?? ''}

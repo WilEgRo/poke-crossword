@@ -27,19 +27,37 @@
  *    del Pokémon. La pista es el sprite solo (sin nombre) o un
  *    texto corto (p. ej. "TIPO BICHO"). El nombre solo se revela
  *    cuando la palabra está completa.
- * 5. Las casillas que no son letra ni pista son BLOQUEADAS
- *    (azul, sin contenido), como en la referencia: el original
- *    también las tiene (fila superior y huecos entre palabras).
- *    Nunca se dibujan como casillas de letra vacías, y nunca
- *    llevan una pista que no les corresponde.
+ * 5. PLANTILLAS (nuevo, 2026-12-12): el tablero se genera sobre
+ *    una plantilla fija de casillas de pista (`#`) y de letra
+ *    (`.`), como los niveles prearmados del original. En una
+ *    plantilla, la fila 0 es TODA casillas de pista (una por
+ *    columna, para la palabra vertical de esa columna) y la
+ *    columna 0 es TODA casillas de pista (una por fila, para la
+ *    palabra horizontal de esa fila). No hay casillas nulas:
+ *    cada celda es letra o pista, así que el llenado es 1,0.
+ *    La misma plantilla se repite con palabras y pistas
+ *    distintas en cada partida, así ninguna partida se parece
+ *    a otra.
+ * 6. Las casillas `#` de la plantilla que no son la pista de
+ *    ninguna palabra son SEPARADORAS: se dibujan azules con un
+ *    punto, sin pista. No son un error, pero se cuentan
+ *    (`countSeparators`) y el test las reporta, porque la
+ *    plantilla ideal no las tendría.
  *
- * Nota honesta sobre el llenado: con nombres de Pokémon largos
- * (mediana 7 letras) el rectángulo no se puede llenar al 100%
- * con letras+pistas; medido en 200 partidas, el llenado mediano
- * es 0,56. Por eso el generador busca el tablero más denso
- * posible (cruces corregidos + fase de llenado que apila palabras
- * en la misma columna/fila) y el tablero dibuja el resto como
- * celdas bloqueadas azules, igual que el original.
+ * Límite honesto, medido (ver `scripts/test-generator.ts`):
+ * con solo 151 nombres de Gen 1, el rellenado de plantillas
+ * densas casi nunca tiene éxito. Cada hueco cruzado queda fijado
+ * por 2-3 letras de palabras ya puestas, y el pool por longitud
+ * es chico (10 nombres de 5 letras, 41 de 7, 23 de 9): casi
+ * ningún nombre encaja en el patrón. El buscador lo demuestra
+ * en 28-72 nodos: no es falta de intentos, es que no hay nombre
+ * que encaje. Por eso `generatePuzzle` intenta primero las
+ * plantillas y, si ninguna se llena, usa el generador anterior
+ * por cruces (tablero válido pero con casillas bloqueadas, como
+ * antes). El próximo paso, como pidió Wilson, es pensar el
+ * algoritmo del "mejor crucigrama": ampliar el vocabulario
+ * (Gen 2-9, tipos, movimientos) es lo que más ayudaría, porque
+ * con un pool grande los patrones cruzados sí tienen candidatos.
  *
  * Corrección importante respecto del MVP anterior: el cálculo de
  * cruce estaba al revés (la palabra vertical se colocaba en la
@@ -95,9 +113,301 @@ export interface Puzzle {
   bounds: { minRow: number; maxRow: number; minCol: number; maxCol: number }
   cells: (BoardCell | null)[][]
   words: PlacedWord[]
+  /** Nombre de la plantilla usada, si el tablero salió de una. */
+  templateName?: string
 }
 
 export const GRID_SIZE = 10
+
+/**
+ * Una plantilla de tablero: `#` es casilla de pista, `.` es
+ * casilla de letra. La fila 0 y la columna 0 son siempre `#`,
+ * como en la captura del original: todo el techo y todo el
+ * vertical de la izquierda tienen preguntas.
+ *
+ * Los huecos (tramos de `.` de largo >= 2) son las palabras.
+ * Los tramos de largo 1 son letras sueltas en una dirección que
+ * pertenecen a una palabra en la otra dirección (cruce).
+ */
+export interface Template {
+  name: string
+  rows: string[]
+}
+
+export const TEMPLATES: Template[] = [
+  {
+    name: 'Rejilla A',
+    rows: [
+      '##########',
+      '#.#.#.#.#.',
+      '#.........',
+      '#.#.#.#.#.',
+      '#.........',
+      '#.#.#.#.#.',
+      '#.........',
+      '#.#.#.#.#.',
+      '#.........',
+      '#.#.#.#.#.',
+    ],
+  },
+  {
+    name: 'Rejilla B',
+    rows: [
+      '##########',
+      '#.........',
+      '##.#.#.#.#',
+      '#.........',
+      '##.#.#.#.#',
+      '#.........',
+      '##.#.#.#.#',
+      '#.........',
+      '##.#.#.#.#',
+      '#.........',
+    ],
+  },
+  {
+    name: 'Rejilla C',
+    rows: [
+      '##########',
+      '#.........',
+      '#.##.##.##',
+      '#.##.##.##',
+      '#.........',
+      '#.##.##.##',
+      '#.##.##.##',
+      '#.........',
+      '#.##.##.##',
+      '#.##.##.##',
+    ],
+  },
+]
+
+interface Slot {
+  row: number
+  col: number
+  length: number
+  direction: Direction
+  clueRow: number
+  clueCol: number
+}
+
+/** Huecos de una plantilla: tramos de `.` de largo >= 2. */
+export function slotsFromTemplate(template: Template): Slot[] {
+  const size = template.rows.length
+  const slots: Slot[] = []
+  for (let r = 0; r < size; r++) {
+    let c = 0
+    while (c < size) {
+      if (template.rows[r][c] !== '.') {
+        c++
+        continue
+      }
+      const start = c
+      while (c < size && template.rows[r][c] === '.') c++
+      if (c - start >= 2) {
+        slots.push({ row: r, col: start, length: c - start, direction: 'across', clueRow: r, clueCol: start - 1 })
+      }
+    }
+  }
+  for (let c = 0; c < size; c++) {
+    let r = 0
+    while (r < size) {
+      if (template.rows[r][c] !== '.') {
+        r++
+        continue
+      }
+      const start = r
+      while (r < size && template.rows[r][c] === '.') r++
+      if (r - start >= 2) {
+        slots.push({ row: start, col: c, length: r - start, direction: 'down', clueRow: start - 1, clueCol: c })
+      }
+    }
+  }
+  return slots
+}
+
+function slotCells(slot: Slot): Array<{ row: number; col: number }> {
+  const out: Array<{ row: number; col: number }> = []
+  for (let i = 0; i < slot.length; i++) {
+    out.push({
+      row: slot.direction === 'down' ? slot.row + i : slot.row,
+      col: slot.direction === 'across' ? slot.col + i : slot.col,
+    })
+  }
+  return out
+}
+
+export interface FillResult {
+  puzzle: Puzzle | null
+  /** Nodos explorados por el backtracking. */
+  nodes: number
+}
+
+/**
+ * Rellena una plantilla con Pokémon de Gen 1 por backtracking
+ * (el hueco con menos candidatos primero, como en un crucigrama
+ * de verdad). Cada hueco lleva un Pokémon distinto de su longitud
+ * exacta, y las letras de los cruces tienen que coincidir.
+ * Devuelve null si la plantilla no se puede llenar (es lo que
+ * pasa casi siempre con Gen 1: ver la nota honesta arriba).
+ */
+export function fillTemplate(
+  template: Template,
+  pool: PokemonInfo[],
+  nodeBudget = 20000,
+): FillResult {
+  const slots = slotsFromTemplate(template)
+  const byLength = new Map<number, PokemonInfo[]>()
+  for (const p of pool) {
+    const list = byLength.get(p.name.length) ?? []
+    list.push(p)
+    byLength.set(p.name.length, list)
+  }
+  // Cada hueco tiene que tener su casilla de pista dentro del tablero.
+  for (const s of slots) {
+    if (s.clueRow < 0 || s.clueCol < 0) return { puzzle: null, nodes: 0 }
+  }
+  const size = template.rows.length
+  const cellToSlots = new Map<string, number[]>()
+  slots.forEach((s, i) => {
+    for (const cell of slotCells(s)) {
+      const key = `${cell.row},${cell.col}`
+      const list = cellToSlots.get(key) ?? []
+      list.push(i)
+      cellToSlots.set(key, list)
+    }
+  })
+  const assigned: Array<PokemonInfo | null> = slots.map(() => null)
+  const used = new Set<string>()
+  let nodes = 0
+
+  const candidatesFor = (i: number): PokemonInfo[] => {
+    const slot = slots[i]
+    const pattern: Array<string | null> = slotCells(slot).map((cell) => {
+      for (const j of cellToSlots.get(`${cell.row},${cell.col}`) ?? []) {
+        if (j === i || !assigned[j]) continue
+        const other = slots[j]
+        const idx = other.direction === 'across' ? cell.col - other.col : cell.row - other.row
+        return assigned[j]!.name[idx]
+      }
+      return null
+    })
+    return (byLength.get(slot.length) ?? []).filter(
+      (p) =>
+        !used.has(p.name) &&
+        pattern.every((ch, k) => ch === null || p.name[k] === ch),
+    )
+  }
+
+  const solve = (): boolean => {
+    nodes++
+    if (nodes > nodeBudget) return false
+    if (assigned.every((a) => a !== null)) return true
+    let best = -1
+    let bestCandidates: PokemonInfo[] = []
+    for (let i = 0; i < slots.length; i++) {
+      if (assigned[i]) continue
+      const cands = candidatesFor(i)
+      if (cands.length === 0) return false
+      if (best === -1 || cands.length < bestCandidates.length) {
+        best = i
+        bestCandidates = cands
+        if (cands.length === 1) break
+      }
+    }
+    const shuffled = [...bestCandidates]
+    for (let i = shuffled.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1))
+      ;[shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]]
+    }
+    for (const p of shuffled) {
+      assigned[best] = p
+      used.add(p.name)
+      if (solve()) return true
+      assigned[best] = null
+      used.delete(p.name)
+      if (nodes > nodeBudget) return false
+    }
+    return false
+  }
+
+  if (!solve()) return { puzzle: null, nodes }
+  if (nodes > nodeBudget) return { puzzle: null, nodes }
+
+  // Materializar el tablero: letras, pistas y separadoras.
+  const grid: (BoardCell | null)[][] = Array.from({ length: size }, () =>
+    Array<BoardCell | null>(size).fill(null),
+  )
+  const words: PlacedWord[] = slots.map((slot, i) => {
+    const pokemon = assigned[i]!
+    return {
+      id: i,
+      pokemon,
+      word: pokemon.name,
+      row: slot.row,
+      col: slot.col,
+      direction: slot.direction,
+      number: 0,
+      clue: makeClue(pokemon, i),
+      clueRow: slot.clueRow,
+      clueCol: slot.clueCol,
+    }
+  })
+  for (const w of words) {
+    for (const cell of wordCells(w)) {
+      const existing = grid[cell.row]?.[cell.col]
+      if (existing && existing.type === 'letter') {
+        if (!existing.wordIds.includes(w.id)) existing.wordIds.push(w.id)
+      } else {
+        grid[cell.row][cell.col] = { type: 'letter', letter: cell.letter, wordIds: [w.id] }
+      }
+    }
+  }
+  for (const w of words) {
+    const existing = grid[w.clueRow]?.[w.clueCol]
+    if (existing && existing.type === 'clue') {
+      if (!existing.clues.some((x) => x.wordId === w.id)) {
+        existing.clues.push({ wordId: w.id, clue: w.clue, direction: w.direction })
+      }
+    } else {
+      grid[w.clueRow][w.clueCol] = {
+        type: 'clue',
+        clues: [{ wordId: w.id, clue: w.clue, direction: w.direction }],
+      }
+    }
+  }
+  // El resto de `#` de la plantilla son separadoras azules sin pista.
+  for (let r = 0; r < size; r++) {
+    for (let c = 0; c < size; c++) {
+      if (template.rows[r][c] === '#' && !grid[r][c]) {
+        grid[r][c] = { type: 'clue', clues: [] }
+      }
+    }
+  }
+  const starts = [...words].sort((a, b) => a.row - b.row || a.col - b.col)
+  starts.forEach((w, i) => {
+    w.number = i + 1
+  })
+  const puzzle: Puzzle = {
+    size,
+    bounds: { minRow: 0, maxRow: size - 1, minCol: 0, maxCol: size - 1 },
+    cells: grid,
+    words,
+    templateName: template.name,
+  }
+  return { puzzle, nodes }
+}
+
+/** Casillas de pista sin ninguna pista (separadoras azules). */
+export function countSeparators(puzzle: Puzzle): number {
+  let n = 0
+  for (const row of puzzle.cells) {
+    for (const cell of row) {
+      if (cell && cell.type === 'clue' && cell.clues.length === 0) n++
+    }
+  }
+  return n
+}
 
 function shuffle<T>(items: T[]): T[] {
   const arr = [...items]
@@ -425,10 +735,30 @@ export function validatePuzzle(puzzle: Puzzle): string[] {
   const errors: string[] = []
   const { minRow, maxRow, minCol, maxCol } = puzzle.bounds
 
-  // Regla 5: las casillas que no son letra ni pista son bloqueadas
-  // (azul, sin contenido), como en la referencia. No hay nada que
-  // validar acá: el tablero las dibuja así y nunca como casillas
-  // de letra vacías. El llenado se mide con fillRatio().
+  // Reglas 5-7 (solo tableros de plantilla): fila 0 y columna 0
+  // son TODAS casillas de pista, y no hay casillas nulas: cada
+  // celda es letra o pista, llenado 1,0.
+  if (puzzle.templateName) {
+    for (let c = 0; c < puzzle.size; c++) {
+      const cell = puzzle.cells[0]?.[c]
+      if (!cell || cell.type !== 'clue') errors.push(`La fila 0, columna ${c}, no es casilla de pista.`)
+    }
+    for (let r = 0; r < puzzle.size; r++) {
+      const cell = puzzle.cells[r]?.[0]
+      if (!cell || cell.type !== 'clue') errors.push(`La columna 0, fila ${r}, no es casilla de pista.`)
+    }
+    for (let r = 0; r < puzzle.size; r++) {
+      for (let c = 0; c < puzzle.size; c++) {
+        if (!puzzle.cells[r]?.[c]) errors.push(`Casilla vacía en (${r},${c}).`)
+      }
+    }
+  }
+
+  // Regla 5 (tableros sin plantilla): las casillas que no son
+  // letra ni pista son bloqueadas (azul, sin contenido), como en
+  // la referencia. No hay nada que validar acá: el tablero las
+  // dibuja así y nunca como casillas de letra vacías. El llenado
+  // se mide con fillRatio().
   void minRow
   void maxRow
   void minCol
@@ -535,8 +865,27 @@ function finishDraft(draft: Draft): Puzzle {
   return { size: GRID_SIZE, bounds, cells: grid, words: draft.words }
 }
 
-/** Genera un crucigrama; reintenta y se queda el mejor (más lleno). */
+/** Genera un crucigrama: primero intenta las plantillas (tablero
+ * denso, fila 0 y columna 0 con pistas, llenado 1,0) y, si ninguna
+ * se llena con Gen 1, usa el generador anterior por cruces. */
 export function generatePuzzle(pool: PokemonInfo[], targetCount = 5): Puzzle {
+  const shuffledTemplates = [...TEMPLATES]
+  for (let i = shuffledTemplates.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1))
+    ;[shuffledTemplates[i], shuffledTemplates[j]] = [shuffledTemplates[j], shuffledTemplates[i]]
+  }
+  for (const template of shuffledTemplates) {
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const { puzzle, nodes } = fillTemplate(template, pool)
+      void nodes
+      if (!puzzle) continue
+      const errors = validatePuzzle(puzzle)
+      if (errors.length === 0) return puzzle
+    }
+  }
+  // Fallback: generador anterior por cruces (válido, pero con
+  // casillas bloqueadas y sin plantilla). Ver la nota honesta
+  // arriba: con Gen 1 las plantillas casi nunca se llenan.
   let best: Puzzle | null = null
   let bestScore = -1
   for (let attempt = 0; attempt < 150; attempt++) {

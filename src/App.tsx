@@ -1,11 +1,10 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import CrosswordBoard from './components/CrosswordBoard'
 import LetterDeck from './components/LetterDeck'
-import CluesPanel from './components/CluesPanel'
 import HistoryPanel from './components/HistoryPanel'
 import GenerationSelector from './components/GenerationSelector'
 import { getPokemonByGeneration } from './lib/pokemon-data'
-import { generatePuzzle, makeClue, type Puzzle } from './lib/crossword'
+import { generatePuzzle, type Puzzle } from './lib/crossword'
 import {
   addLetterToDeck,
   clearSave,
@@ -91,19 +90,6 @@ export default function App() {
   useEffect(() => {
     if (game) saveGame(game)
   }, [game])
-
-  const selectedWord = useMemo(() => {
-    if (!game) return null
-    return game.puzzle.words.find((w) => w.id === game.selectedWordId) ?? game.puzzle.words[0] ?? null
-  }, [game])
-
-  // Defensa: si una partida vieja guardada trae una palabra sin
-  // `clue`, se reconstruye desde su Pokémon en vez de romper al
-  // leer `selectedWord.clue.kind` (App.tsx:359).
-  const selectedClue = useMemo(() => {
-    if (!selectedWord) return null
-    return selectedWord.clue ?? makeClue(selectedWord.pokemon, selectedWord.id)
-  }, [selectedWord])
 
   // Nivel del tablero: cantidad de palabras - 1 (en la referencia es Nivel 4).
   const level = game ? Math.max(1, Math.min(9, game.puzzle.words.length - 1)) : 4
@@ -280,7 +266,12 @@ export default function App() {
                 </div>
               </div>
             </div>
-            <CrosswordBoard game={game} puzzle={game.puzzle} onSelectCell={handleSelectCell} />
+            <CrosswordBoard
+              game={game}
+              puzzle={game.puzzle}
+              onSelectCell={handleSelectCell}
+              onSelectWord={(id) => setGame({ ...game, selectedWordId: id })}
+            />
 
             {/* Mazo de letras + botón +. */}
             <LetterDeck
@@ -355,46 +346,11 @@ export default function App() {
               </button>
             </div>
 
-            {/* Palabra seleccionada: LA MISMA pista que su casilla
-                del tablero (una sola fuente de verdad). La casilla
-                nunca muestra el nombre, así que el panel tampoco:
-                si la pista es el sprite, el panel muestra ese mismo
-                sprite y pregunta el nombre; si es texto, muestra
-                ese mismo texto. El nombre solo aparece cuando la
-                palabra está completa. */}
-            {selectedWord && selectedClue && (
-              <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-3 shadow-sm">
-                {selectedClue.kind === 'sprite' && selectedClue.spriteUrl && (
-                  <img
-                    src={selectedClue.spriteUrl}
-                    alt="Pista: sprite del Pokémon"
-                    width={72}
-                    height={72}
-                    loading="lazy"
-                    className="h-16 w-16 object-contain"
-                  />
-                )}
-                <div>
-                  <p className="text-xs font-bold text-slate-500">
-                    Palabra {selectedWord.number} ·{' '}
-                    {selectedWord.direction === 'across' ? 'Horizontal' : 'Vertical'} ·{' '}
-                    {selectedWord.word.length} letras
-                  </p>
-                  {game.completedWordIds.includes(selectedWord.id) ? (
-                    <p className="font-bold">{selectedWord.pokemon.displayName} ¡Completada!</p>
-                  ) : selectedClue.kind === 'sprite' ? (
-                    <p className="font-bold">Adiviná el nombre de este Pokémon</p>
-                  ) : (
-                    <p className="whitespace-pre-line font-bold">{selectedClue.text}</p>
-                  )}
-                  {selectedClue.kind === 'text' && (
-                    <p className="text-sm text-slate-600">
-                      Esa es la pista de la casilla azul. Escribí el nombre con las letras del mazo.
-                    </p>
-                  )}
-                </div>
-              </div>
-            )}
+            {/* Las preguntas ya no van abajo: están todas en el
+                tablero, en las casillas azules (techo, izquierda
+                e interior). Tocá una casilla de pista para
+                seleccionar su palabra; el botón Palabra muestra
+                su pista en el mensaje de arriba. */}
 
             {game.finished && (
               <p className="rounded-xl bg-green-100 px-3 py-2 text-center font-bold text-green-800">
@@ -405,6 +361,9 @@ export default function App() {
             <div className="flex flex-wrap items-center gap-2 text-xs">
               <span className="rounded-full bg-white px-3 py-1 shadow">
                 Palabras: {game.completedWordIds.length}/{game.puzzle.words.length}
+              </span>
+              <span className="rounded-full bg-white px-3 py-1 shadow">
+                Plantilla: {game.puzzle.templateName ?? 'Clásica'}
               </span>
               <span className="rounded-full bg-white px-3 py-1 shadow">
                 Datos locales (sin llamadas a PokéAPI)
@@ -418,14 +377,6 @@ export default function App() {
                 Nueva partida
               </button>
             </div>
-
-            <CluesPanel
-              words={game.puzzle.words}
-              completedWordIds={game.completedWordIds}
-              selectedWordId={game.selectedWordId}
-              onSelectWord={(id) => setGame({ ...game, selectedWordId: id })}
-            />
-            <HistoryPanel history={history} />
 
             <details className="rounded-xl bg-white p-4 text-sm shadow">
               <summary className="cursor-pointer font-bold">Palabras de esta partida (para verificar)</summary>
