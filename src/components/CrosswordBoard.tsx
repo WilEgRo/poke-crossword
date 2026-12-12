@@ -19,6 +19,11 @@ interface Props {
  *   solo (SIN nombre ni Nº) o un texto corto, con su flecha
  *   (▶ horizontal, ▼ vertical). Una casilla puede tener dos pistas
  *   (una por dirección), que se muestran partidas.
+ * - Fila 0: solo pistas verticales (▼). Columna 0: solo pistas
+ *   horizontales (▶). Esto sale de los datos: el generador nunca
+ *   pone una pista horizontal en la fila 0 ni una vertical en la
+ *   columna 0 (lo verifica `validatePuzzle`), así que el tablero
+ *   las dibuja tal cual vienen.
  * - Las casillas de pista SEPARADORAS (azules con un punto, sin
  *   pista) son divisores de la plantilla, no preguntas.
  * - Tocar una casilla de pista selecciona su palabra.

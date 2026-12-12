@@ -52,23 +52,22 @@ nombre.
 **No hay lista de preguntas abajo ni panel de palabra
 seleccionada**: todo está en la hoja, como en la captura del
 original. La fila 0 del tablero (el techo) es toda casillas de
-pista, una por columna, salvo la (0,0), que es el **logo**
-(por ahora una Poké Ball dibujada con CSS; después se sube ahí
-una torre/imagen). La columna 0 (el vertical de la izquierda)
-es pista o letra: las letras de (2,0), (4,0), (6,0) y (8,0) son
-palabras verticales de 1 letra con su pista en la casilla de
-arriba. Tocá una casilla de pista para seleccionar su palabra.
-Las letras ya colocadas se ven en azul, como en la referencia,
-y la palabra seleccionada se resalta en amarillo.
+pista SOLO verticales (▼), una por columna, salvo la (0,0), que
+es el **logo** (por ahora una Poké Ball dibujada con CSS;
+después se sube ahí una torre/imagen). La columna 0 (el
+vertical de la izquierda) es toda casillas de pista SOLO
+horizontales (▶): NO hay preguntas verticales en la columna 1.
+Tocá una casilla de pista para seleccionar su palabra. Las
+letras ya colocadas se ven en azul, como en la referencia, y la
+palabra seleccionada se resalta en amarillo.
 
 **Abreviaturas (regla de Wilson)**: se acepta UNA sola letra
 como respuesta (Pikachu -> P, Mewtwo -> M) y abreviaturas por
 INICIALES ("Pueblo Paleta" -> PP, "Bici de Carrera" -> BC,
-"Máquina Técnica" -> MT). Cada letra del tablero es además una
-palabra vertical de 1 letra con su propia pista: por eso al
-validar una letra correcta se completa también su palabra de
-1 letra y da +1 extra de bonus (el bonus de completar una
-palabra es su longitud, y una palabra de 1 letra da 1).
+"Máquina Técnica" -> MT). Las palabras de 1 letra son
+LIMITADAS: máximo 2 por tablero (y máximo 3 de 2 letras). Las
+palabras de 1 letra se marcan completas pero NO dan bonus: si
+dieran, cada letra correcta valdría +2.
 
 ## Reglas escandinavas (código propio, en `src/lib/crossword.ts`)
 
@@ -90,22 +89,22 @@ palabra es su longitud, y una palabra de 1 letra da 1).
    pista**, y una casilla de pista nunca es casilla de letra.
    La pista del medio corta AMBAS direcciones: no se pone
    letra encima de una pregunta.
-5. **Plantillas de bandas**: el tablero es 10x10 y se llena al
-   100% (llenado 1,0, cero casillas nulas). El interior se parte
-   en BANDAS de 1 fila: cada banda es una o dos palabras
-   horizontales largas (9 letras, o 4+4), y cada letra de la
-   banda es además una palabra vertical de 1 letra (una
-   abreviatura por iniciales) con su pista en la fila de
-   arriba. La misma plantilla se repite con palabras y pistas
-   distintas en cada partida, así ninguna partida se parece a
-   otra. Hay 3 plantillas (`Bandas`, `Bandas partidas` y
-   `Bandas mixtas` en `TEMPLATES`).
+5. **Plantillas corregidas (2026-12-12)**: el tablero es 10x10
+   y se llena al 100% (llenado 1,0, cero casillas nulas). La fila
+   0 es TODA casillas de pista SOLO verticales (▼) y la columna 0
+   es TODA casillas de pista SOLO horizontales (▶), salvo la
+   (0,0), que es el logo. Hay 3 plantillas (`Clásica`, `Rincón`
+   y `Esquina` en `TEMPLATES`) con 4-6 pistas interiores POCAS y
+   dispersas, nunca una fila entera de pistas en el medio. Los
+   huecos son en su mayoría LARGOS (5 a 9 letras, para darle
+   dificultad): máximo 2 huecos de 1 letra y máximo 3 de 2 por
+   tablero, y ningún hueco de 3. Una palabra puede terminar antes
+   del borde y la siguiente celda es una pista.
 6. **Casillas separadoras**: las `#` de la plantilla que no son
    la pista de ninguna palabra se dibujan azules con un punto,
-   sin pista. En `Bandas` no hay ninguna (salvo el logo, que
-   no cuenta); en las partidas quedan 2, donde el corte de una
-   banda deja una casilla sin pregunta. Se cuentan y el test
-   las reporta.
+   sin pista. En las plantillas nuevas no debería haber ninguna
+   (salvo el logo, que no cuenta). Se cuentan y el test las
+   reporta.
 
 ### Resultado del generador de plantillas (medido)
 
@@ -114,31 +113,35 @@ plantilla, backtracking con el hueco de menos candidatos
 primero, en dos fases: palabras largas primero, abreviaturas
 de 1 letra después):
 
-- **Bandas (54 huecos): 20/20 (100%)**, 6 nodos por intento,
-  54 palabras, 0 separadoras (salvo el logo), fill 1,00,
-  0 pistas duplicadas.
-- **Bandas partidas (54 huecos): 20/20 (100%)**, 8 nodos,
-  54 palabras, 2 separadoras, fill 1,00, 0 duplicadas.
-- **Bandas mixtas (54 huecos): 20/20 (100%)**, 8 nodos,
-  54 palabras, 2 separadoras, fill 1,00, 0 duplicadas.
+- **Clásica (23 huecos: 11x9, 3x8, 1x7, 2x6, 1x4, 3x2, 2x1):
+  0/20 (0%)**, 24 nodos por intento.
+- **Rincón (22 huecos: 12x9, 2x8, 3x6, 1x5, 3x2, 1x1):
+  0/20 (0%)**, 31 nodos por intento.
+- **Esquina (22 huecos: 11x9, 3x8, 1x7, 3x6, 2x2, 2x1):
+  0/20 (0%)**, 91 nodos por intento.
 
-En 50 partidas: **50/50 válidas, 0 errores, 50/50 con
-plantilla**, llenado mediano **1,00**, mediana de **54
-palabras** por partida. La regresión Starmie sigue OK:
+En 50 partidas el generador cae al respaldo por cruces (ver
+abajo): **50/50 válidas, 0 errores, 0/50 con plantilla**,
+llenado mediano **0,58**, mediana de **9 palabras** por
+partida, 0 palabras de 1 letra. La regresión Starmie sigue OK:
 ninguna pista revela el nombre.
 
-Cómo se logró, después de que las plantillas anteriores
-(Rejilla A/B/C, todos los huecos de 9 letras) dieran 0/20:
-el problema no era solo el vocabulario, eran los huecos.
-Con las reglas de Wilson (abreviaturas de 1 letra, pistas
-en el medio que parten las bandas), cada letra es además una
-palabra vertical de 1 letra, y esas palabras no restringen a
-las largas: su letra la fija la palabra que las cruza. Por
-eso el tablero denso sí se llena. Las letras Q, U, X, Y no
-tienen ninguna entrada en Gen 1 que empiece por ellas, así
-que las palabras largas que las contienen se descartan al
-generar; las palabras se eligen además entre las más baratas
-en "escasez" (I, J, Z, W, O tienen pocas abreviaturas).
+**Nota honesta: las plantillas nuevas NO se llenan con Gen 1,
+y no es falta de intentos.** Cada palabra larga cruza 6-9
+palabras largas y con ~50 palabras por longitud el crucigrama
+queda sobre-restringido: p. ej. ninguna palabra de 9 letras
+empieza con U, así que fijar una U en un cruce ya mata el
+tablero. Hasta la plantilla EXACTA de la captura del original
+(7x9) da 0/10 con este vocabulario: el original lo logra
+porque su diccionario tiene miles de palabras cortas (de 3-4
+letras), y acá solo hay 2 de 3 y 10 de 4. Las plantillas de
+bandas anteriores sí se llenaban 20/20, pero violaban las
+reglas de Wilson (preguntas verticales en la columna 1 y ~45
+respuestas de 1 letra por tablero) y se borraron. El camino
+para que las plantillas se llenen es ampliar el vocabulario
+(Gen 2-9, más ataques) o aceptar más huecos de 1 letra, como
+tiene el original (4 en su tablero 7x9). Ninguna de esas dos
+decisiones está tomada: hace falta que Wilson elija.
 
 El botón **Palabra** muestra **la misma pista que la casilla del
 tablero** (una sola fuente de verdad): si la pista es un sprite,
@@ -305,11 +308,16 @@ red, el juego funciona igual, solo sin la imagen.
 ## Qué queda para después
 
 - **El algoritmo del "mejor crucigrama del mundo"** (lo próximo
-  que pidió Wilson): las plantillas de bandas ya se llenan al
-  100% con Gen 1 (20/20 en las tres). Lo que sigue es más
-  variedad: más plantillas, y ampliar el vocabulario a Gen 2-9
-  para que haya más palabras largas y más iniciales (hoy Q, U,
-  X, Y no tienen ninguna entrada).
+  que pidió Wilson): las plantillas de bandas se borraron el
+  2026-12-12 porque violaban sus reglas (preguntas verticales
+  en la columna 1 y ~45 respuestas de 1 letra por tablero). Las
+  plantillas nuevas (`Clásica`, `Rincón`, `Esquina`) dan 0/20
+  con Gen 1: cada palabra larga cruza 6-9 palabras largas y el
+  vocabulario no alcanza. Lo que sigue es una decisión de
+  Wilson: ampliar el vocabulario a Gen 2-9 (más palabras largas
+  y más iniciales; hoy Q, U, X, Y no tienen ninguna entrada) o
+  aceptar más huecos de 1 letra, como tiene el original (4 en
+  su tablero 7x9).
 - Generaciones 2 a 9 (el selector ya las lista como "próximamente").
 - Oponente virtual completo, como en el original (hoy solo suma
   2 puntos cuando se pasa el turno).

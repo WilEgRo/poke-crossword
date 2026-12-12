@@ -33,21 +33,25 @@
  *    del Pokémon. La pista es el sprite solo (sin nombre) o un
  *    texto corto (p. ej. "TIPO BICHO"). El nombre solo se revela
  *    cuando la palabra está completa.
- * 5. PLANTILLAS DE BANDAS (2026-12-12, reglas de Wilson): el
- *    tablero es 10x10 y se llena al 100%: cada celda es letra o
- *    pista, cero casillas nulas. La fila 0 es TODA casillas de
- *    pista, salvo la (0,0), que es el LOGO (por ahora un
- *    marcador; después Wilson sube ahí una torre/imagen). La
- *    columna 0 es pista o letra: las letras de (2,0), (4,0),
- *    (6,0) y (8,0) son palabras verticales de 1 letra con su
- *    pista en la casilla de arriba. El interior se parte en
- *    BANDAS de 1 fila: cada banda es una o dos palabras
- *    horizontales largas (9 letras, o 4+4), y cada letra de la
- *    banda es además una palabra vertical de 1 letra (una
- *    abreviatura por iniciales) con su pista en la fila de
- *    arriba. La misma plantilla se repite con palabras y pistas
- *    distintas en cada partida, así ninguna partida se parece
- *    a otra.
+ * 5. PLANTILLAS CORREGIDAS (2026-12-12, corrección de Wilson a las
+ *    plantillas de bandas): el tablero es 10x10 y se llena al 100%:
+ *    cada celda es letra o pista, cero casillas nulas. La fila 0 es
+ *    TODA casillas de pista SOLO verticales (▼), salvo la (0,0),
+ *    que es el LOGO (por ahora un marcador; después Wilson sube ahí
+ *    una torre/imagen). La columna 0 es TODA casillas de pista SOLO
+ *    horizontales (▶), salvo la (0,0). NO hay preguntas verticales
+ *    en la columna 1: las plantillas de bandas violaban esto (sus
+ *    celdas (2,0), (4,0)... eran letras de palabras verticales de
+ *    1 letra con su pista en la columna 0) y saturaban el tablero
+ *    con ~45 respuestas de 1 letra. Las plantillas nuevas tienen
+ *    4-6 pistas interiores POCAS y dispersas (nunca una fila entera
+ *    de pistas en el medio: no se puede cerrar en el medio con un
+ *    techo de solo preguntas), huecos en su mayoría LARGOS (5 a 9
+ *    letras, para darle dificultad), MÁXIMO 2 huecos de 1 letra y
+ *    MÁXIMO 3 de 2 por tablero, y ningún hueco de 3. Una palabra
+ *    puede terminar antes del borde y la siguiente celda es una
+ *    pista (p. ej. una palabra de 9 termina en la columna 9 y la
+ *    10 es una pregunta).
  * 6. ABREVIATURAS (regla de Wilson): se acepta UNA sola letra
  *    como respuesta (Pikachu -> P, Mewtwo -> M) y abreviaturas
  *    por INICIALES ("Pueblo Paleta" -> PP, "Bici de Carrera"
@@ -56,6 +60,25 @@
  *    huecos de 2. Las letras Q, U, X, Y no tienen ninguna
  *    entrada en Gen 1 que empiece por ellas, así que las
  *    palabras largas que las contienen se descartan al generar.
+ *
+ * NOTA HONESTA (2026-12-12): con el vocabulario de Gen 1 estas
+ *    plantillas NO se llenan (0/20 por plantilla en el test, con
+ *    el mismo solver que llenaba las bandas 20/20). No es falta
+ *    de intentos: cada palabra larga cruza 6-9 palabras largas y
+ *    con ~50 palabras por longitud el crucigrama queda
+ *    sobre-restringido (p. ej. ninguna palabra de 9 letras
+ *    empieza con U, así que fijar una U en un cruce ya mata el
+ *    tablero). Hasta la plantilla EXACTA de la captura del
+ *    original (7x9) da 0/10 con este vocabulario: el original
+ *    lo logra porque su diccionario tiene miles de palabras
+ *    cortas (de 3-4 letras), y acá solo hay 2 de 3 y 10 de 4.
+ *    Por eso `generatePuzzle` cae al generador anterior por
+ *    cruces como respaldo (tablero válido, llenado ~0,56, cero
+ *    palabras de 1 letra). El camino para que las plantillas se
+ *    llenen es ampliar el vocabulario (Gen 2-9, más ataques) o
+ *    aceptar más huecos de 1 letra, como tiene el original (4
+ *    en su tablero 7x9). Ninguna de esas dos decisiones está
+ *    tomada: hace falta que Wilson elija.
  *
  * Vocabulario: TODO Gen 1 en español (`src/data/words.json`,
  * ver `src/lib/words.ts`): Pokémon, ataques, ciudades de
@@ -124,47 +147,54 @@ export interface Template {
 
 export const TEMPLATES: Template[] = [
   {
-    name: 'Bandas',
+    // Pistas interiores en (2,9), (3,8), (7,9) y (9,7): dispersas,
+    // nunca una fila entera de pistas en el medio. Huecos: 11 de 9,
+    // 3 de 8, 1 de 7, 2 de 6, 1 de 4, 3 de 2 y 2 de 1.
+    name: 'Clásica',
     rows: [
       '##########',
       '#.........',
-      '.#########',
+      '#........#',
+      '#.......#.',
       '#.........',
-      '.#########',
       '#.........',
-      '.#########',
       '#.........',
-      '.#########',
+      '#........#',
       '#.........',
+      '#......#..',
     ],
   },
   {
-    name: 'Bandas partidas',
+    // Pistas interiores en (1,3), (3,3), (6,1) y (9,1). Huecos:
+    // 12 de 9, 2 de 8, 3 de 6, 1 de 5, 3 de 2 y 1 de 1.
+    name: 'Rincón',
     rows: [
       '##########',
+      '#..#......',
       '#.........',
-      '.#########',
-      '#....#....',
-      '.#########',
+      '#..#......',
       '#.........',
-      '.#########',
-      '#....#....',
-      '.#########',
       '#.........',
+      '##........',
+      '#.........',
+      '#.........',
+      '##........',
     ],
   },
   {
-    name: 'Bandas mixtas',
+    // Pistas interiores en (1,1), (2,7), (7,9) y (8,1). Huecos:
+    // 11 de 9, 3 de 8, 1 de 7, 3 de 6, 2 de 2 y 2 de 1.
+    name: 'Esquina',
     rows: [
       '##########',
-      '#....#....',
-      '.#########',
-      '#....#....',
-      '.#########',
+      '##........',
+      '#......#..',
       '#.........',
-      '.#########',
       '#.........',
-      '.#########',
+      '#.........',
+      '#.........',
+      '#........#',
+      '##........',
       '#.........',
     ],
   },
@@ -183,15 +213,12 @@ interface Slot {
  *
  * Un hueco solo existe si tiene casilla de pista justo antes
  * (a la izquierda si es horizontal, arriba si es vertical) y
- * esa casilla está dentro del tablero y es `#`. Así la casilla
- * (2,0) de las plantillas de bandas NO es un hueco horizontal
- * (no hay nada a su izquierda): es solo una palabra vertical
- * de 1 letra, con su pista en (1,0).
+ * esa casilla está dentro del tablero y es `#`.
  *
  * Los huecos de 1 letra son las abreviaturas de Wilson: una
  * casilla sola cuya respuesta es la inicial (Pikachu -> P,
  * Mewtwo -> M). Su letra la fija la palabra que la cruza, o es
- * libre si no la cruza ninguna (casilla (2,0) y sus hermanas).
+ * libre si no la cruza ninguna.
  */
 export function slotsFromTemplate(template: Template): Slot[] {
   const size = template.rows.length
@@ -245,18 +272,23 @@ function slotCells(slot: Slot): Array<{ row: number; col: number }> {
  * backtracking (el hueco con menos candidatos primero, como en un
  * crucigrama de verdad).
  *
- * Dos fases, porque los huecos de 1 letra (abreviaturas) no
- * restringen a los demás: su letra la fija la palabra que los
- * cruza, o es libre.
+ * Los huecos de 2 letras se llenan con ABREVIATURAS de 2 letras
+ * (PP, BC, MT...): no hay palabras completas de 2 letras en Gen 1.
+ * Los huecos de 1 letra (abreviaturas) no restringen a los demás:
+ * su letra la fija la palabra que los cruza, o es libre.
  *
  * Fase 1: huecos de largo >= 2. Cada uno lleva una entrada
  * distinta de su longitud exacta, y las letras de los cruces
  * tienen que coincidir. Las palabras se eligen entre las más
  * baratas en "escasez": una palabra es cara si tiene letras que
  * pocas abreviaturas pueden responder (I, J, Z, W, O tienen
- * 2-5 entradas; Q, U, X, Y no tienen ninguna en Gen 1 y esas
- * palabras se descartan). Entre las más baratas se elige al
- * azar, así cada partida es distinta.
+ * 2-5 entradas; Q, U, X, Y no tienen ninguna en Gen 1). Una
+ * palabra larga solo se descarta por una letra sin abreviatura
+ * si esa letra cae en una casilla de un hueco de 1 letra (ahí
+ * sí hace falta la abreviatura); en cualquier otro cruce la
+ * letra la fija la palabra que cruza, sin abreviatura.
+ * Entre las más baratas se elige al azar, así cada partida es
+ * distinta.
  *
  * Fase 2: huecos de 1 letra. Para cada casilla, su letra ya
  * está fijada por la palabra que la cruza (o es libre, como
@@ -302,10 +334,26 @@ export function fillTemplate(
     list.push(e)
     byLength.set(e.word.length, list)
   }
-  // Una palabra larga solo vale si todas sus letras tienen al
-  // menos una abreviatura que las responda (si no, sus huecos
-  // de 1 letra no se podrían llenar).
-  const usable = (word: string): boolean => [...word].every((ch) => (availability.get(ch) ?? 0) > 0)
+  // Huecos de 2 letras: solo hay abreviaturas de 2 (PP, BC, MT...),
+  // ninguna palabra completa de 2 letras en Gen 1.
+  const abbrevByLength = new Map<number, WordEntry[]>()
+  for (const e of pool.filter((e) => e.isAbbrev)) {
+    const list = abbrevByLength.get(e.word.length) ?? []
+    list.push(e)
+    abbrevByLength.set(e.word.length, list)
+  }
+  // Casillas que pertenecen a un hueco de 1 letra: solo las letras
+  // que caen ahí necesitan una abreviatura que las responda (si
+  // no, ese hueco de 1 no se podría llenar). En cualquier otro
+  // cruce la letra la fija la palabra que cruza, sin abreviatura.
+  const oneLetterCells = new Set<string>()
+  for (const s of shortSlots) {
+    for (const cell of slotCells(s)) oneLetterCells.add(`${cell.row},${cell.col}`)
+  }
+  const usable = (word: string, slot: (typeof longSlots)[number]): boolean =>
+    slotCells(slot).every(
+      (cell, i) => !oneLetterCells.has(`${cell.row},${cell.col}`) || (availability.get(word[i]) ?? 0) > 0,
+    )
   const scarcityCost = (word: string): number =>
     [...word].reduce((acc, ch) => acc + 1 / (availability.get(ch) ?? 0.01), 0)
 
@@ -334,10 +382,10 @@ export function fillTemplate(
       }
       return null
     })
-    return (byLength.get(slot.length) ?? []).filter(
+    return (slot.length === 2 ? abbrevByLength.get(2) ?? [] : byLength.get(slot.length) ?? []).filter(
       (e) =>
         !usedWords.has(e.word) &&
-        usable(e.word) &&
+        usable(e.word, slot) &&
         pattern.every((ch, k) => ch === null || e.word[k] === ch),
     )
   }
@@ -368,11 +416,11 @@ export function fillTemplate(
     for (const e of shuffled) {
       assigned[best] = e
       usedWords.add(e.word)
-      usedSources.add(e.id)
+      usedSources.add(e.sourceId ?? e.id)
       if (solve()) return true
       assigned[best] = null
       usedWords.delete(e.word)
-      usedSources.delete(e.id)
+      usedSources.delete(e.sourceId ?? e.id)
       if (nodes > nodeBudget) return false
     }
     return false
@@ -510,12 +558,9 @@ export function fillTemplate(
 
 /** Casillas de pista sin ninguna pista (separadoras azules). La
     casilla (0,0) es el logo, no cuenta como separadora. En las
-    plantillas partidas quedan 2: la casilla de la fila
-    separadora que cae justo sobre el corte de una banda (p. ej.
-    (2,5)): arriba tiene una letra y abajo otra casilla de
-    pista, así que no es pregunta de ninguna palabra. Son celdas
-    azules llenas, no huecos vacíos; la plantilla "Bandas" no
-    tiene ninguna. */
+    plantillas nuevas no debería haber ninguna: cada `#` es la
+    pista de al menos una palabra (la que empieza justo después).
+    Son celdas azules llenas, no huecos vacíos. */
 export function countSeparators(puzzle: Puzzle): number {
   let n = 0
   for (const row of puzzle.cells) {
@@ -844,13 +889,14 @@ export function validatePuzzle(puzzle: Puzzle): string[] {
   const errors: string[] = []
   const { minRow, maxRow, minCol, maxCol } = puzzle.bounds
 
-  // Reglas 5-7 (solo tableros de plantilla): la fila 0 es TODA
-  // casillas de pista (la (0,0) es el logo), la columna 0 es
-  // pista o letra (las letras de (2,0), (4,0), (6,0) y (8,0)
-  // son palabras verticales de 1 letra con su pista en la
-  // casilla de arriba), y no hay casillas nulas: cada celda es
-  // letra o pista, llenado 1,0. Además, cada casilla de letra
-  // tiene que pertenecer a al menos una palabra registrada
+  // Reglas 5-7 (solo tableros de plantilla, corrección 2026-12-12):
+  // la fila 0 es TODA casillas de pista SOLO verticales (▼) y la
+  // columna 0 es TODA casillas de pista SOLO horizontales (▶), la
+  // (0,0) es el logo, no hay casillas nulas (llenado 1,0), ninguna
+  // fila ni columna interior es toda pistas (no se puede cerrar
+  // en el medio con un techo de solo preguntas), hay MÁXIMO 2
+  // palabras de 1 letra y MÁXIMO 3 de 2 por tablero, y cada
+  // casilla de letra pertenece a al menos una palabra registrada
   // (así los huecos de 1 letra también quedan cubiertos).
   if (puzzle.templateName) {
     for (let c = 0; c < puzzle.size; c++) {
@@ -861,6 +907,39 @@ export function validatePuzzle(puzzle: Puzzle): string[] {
     if (!logo || logo.type !== 'clue' || !logo.logo) {
       errors.push('La casilla (0,0) no es el logo.')
     }
+    // Fila 0: solo pistas verticales. Columna 0: solo horizontales.
+    for (let c = 1; c < puzzle.size; c++) {
+      const cell = puzzle.cells[0]?.[c]
+      if (cell?.type === 'clue') {
+        for (const x of cell.clues) {
+          if (x.direction !== 'down') errors.push(`La pista de la fila 0, columna ${c}, no es vertical.`)
+        }
+      }
+    }
+    for (let r = 1; r < puzzle.size; r++) {
+      const cell = puzzle.cells[r]?.[0]
+      if (cell?.type === 'clue') {
+        for (const x of cell.clues) {
+          if (x.direction !== 'across') errors.push(`La pista de la columna 0, fila ${r}, no es horizontal.`)
+        }
+      }
+    }
+    // Ninguna fila ni columna interior es toda pistas.
+    for (let r = 1; r < puzzle.size; r++) {
+      if (puzzle.cells[r]?.every((cell) => cell?.type === 'clue')) {
+        errors.push(`La fila ${r} es toda casillas de pista (techo en el medio).`)
+      }
+    }
+    for (let c = 1; c < puzzle.size; c++) {
+      if (puzzle.cells.every((row) => row[c]?.type === 'clue')) {
+        errors.push(`La columna ${c} es toda casillas de pista.`)
+      }
+    }
+    // Palabras de 1 letra: máximo 2 por tablero. De 2: máximo 3.
+    const ones = puzzle.words.filter((w) => w.word.length === 1).length
+    if (ones > 2) errors.push(`Hay ${ones} palabras de 1 letra (máximo 2).`)
+    const twos = puzzle.words.filter((w) => w.word.length === 2).length
+    if (twos > 3) errors.push(`Hay ${twos} palabras de 2 letras (máximo 3).`)
     for (let r = 0; r < puzzle.size; r++) {
       for (let c = 0; c < puzzle.size; c++) {
         if (!puzzle.cells[r]?.[c]) errors.push(`Casilla vacía en (${r},${c}).`)
@@ -1015,7 +1094,10 @@ export function generatePuzzle(pool: WordEntry[], targetCount = 5): Puzzle {
   }
   // Fallback: generador anterior por cruces (válido, pero con
   // casillas bloqueadas y sin plantilla). Ver la nota honesta
-  // arriba: con Gen 1 las plantillas casi nunca se llenan.
+  // arriba: con Gen 1 las plantillas nuevas no se llenan (0/20),
+  // así que hoy casi todas las partidas salen de acá. Es el
+  // mejor resultado posible con este vocabulario sin violar las
+  // reglas de Wilson (máximo 2 palabras de 1 letra).
   let best: Puzzle | null = null
   let bestScore = -1
   for (let attempt = 0; attempt < 150; attempt++) {

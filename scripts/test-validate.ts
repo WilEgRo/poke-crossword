@@ -46,11 +46,12 @@ game = r.state
 const v = validatePending(game)
 assert(v.correct === 1 && v.wrong === 1, `validar cuenta 1 correcta y 1 incorrecta (fue ${v.correct}/${v.wrong})`)
 game = v.state
-// La letra correcta también completa su palabra vertical de 1
-// letra (la abreviatura de esa casilla), pero las palabras de 1
-// letra NO dan bonus: +1 por la letra, −1 por la incorrecta.
-assert(v.completedWords.length === 1, `se completa la palabra de 1 letra de esa casilla (fueron ${v.completedWords.length})`)
-assert(game.score === 5, `puntaje 5 +1 letra −1 = 5 (fue ${game.score})`)
+// La letra correcta puede completar o no una palabra: en los
+// tableros por cruces (respaldo) una sola letra no completa
+// nada; en un tablero de plantilla podría completar su palabra
+// vertical de 1 letra (sin bonus). El puntaje es +1 por la
+// letra, −1 por la incorrecta, más el bonus que corresponda.
+assert(game.score === 5 + v.correct - v.wrong + v.bonus, `puntaje 5 +1 letra −1 + bonus ${v.bonus} = ${5 + v.correct - v.wrong + v.bonus} (fue ${game.score})`)
 assert(game.filled[cellKey(c0.row, c0.col)] === correctLetter, 'la correcta queda fija en el tablero')
 assert(!game.filled[cellKey(c1.row, c1.col)], 'la incorrecta no queda en el tablero')
 assert(game.deck.includes(wrongLetter), 'la incorrecta vuelve al mazo')
@@ -87,10 +88,11 @@ for (let i = 0; i < cells.length; i++) {
 }
 const v3 = validatePending(state3)
 assert(v3.correct === cells.length, `todas las letras correctas (${v3.correct}/${cells.length})`)
-// Se completa la palabra larga + una palabra de 1 letra por
-// cada casilla (la abreviatura vertical de cada letra), pero las
-// de 1 letra NO dan bonus: bonus = largo de la palabra larga.
-assert(v3.completedWords.length === cells.length + 1, `se completan ${cells.length + 1} palabras (fueron ${v3.completedWords.length})`)
+// Se completa la palabra larga. Las palabras que la cruzan no
+// se completan: tienen otras casillas sin llenar (y en los
+// tableros por cruces no hay palabras de 1 letra).
+assert(v3.completedWords.length === 1, `se completa 1 palabra (fueron ${v3.completedWords.length})`)
+assert(v3.completedWords[0].id === word.id, 'la palabra completada es la de prueba')
 assert(
   v3.state.score === cells.length * 2,
   `puntaje = ${cells.length} letras + ${cells.length} de bonus (palabra larga) = ${cells.length * 2} (fue ${v3.state.score})`,

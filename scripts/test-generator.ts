@@ -16,6 +16,12 @@ const pool = getWordPool()
 console.log('== Plantillas ==')
 for (const template of TEMPLATES) {
   const slots = slotsFromTemplate(template)
+  const lens = new Map<number, number>()
+  for (const s of slots) lens.set(s.length, (lens.get(s.length) ?? 0) + 1)
+  const lensStr = [...lens.entries()]
+    .sort((a, b) => a[0] - b[0])
+    .map(([l, n]) => `${n}x${l}`)
+    .join(' ')
   let ok = 0
   let nodesTotal = 0
   let words = 0
@@ -38,7 +44,7 @@ for (const template of TEMPLATES) {
     dups = duplicateClues
   }
   console.log(
-    `  ${template.name}: huecos=${slots.length} éxito=${ok}/20 (${((ok / 20) * 100).toFixed(0)}%)` +
+    `  ${template.name}: huecos=${slots.length} [${lensStr}] éxito=${ok}/20 (${((ok / 20) * 100).toFixed(0)}%)` +
       ` nodos/intento=${Math.round(nodesTotal / 20)}` +
       (ok > 0 ? ` palabras=${words} separadoras=${seps} fill=${fill.toFixed(2)} pistas-duplicadas=${dups}` : ''),
   )
@@ -51,6 +57,8 @@ let totalErrors = 0
 const fills: number[] = []
 const wordCounts: number[] = []
 const sepsCounts: number[] = []
+const onesCounts: number[] = []
+const twosCounts: number[] = []
 let templateGames = 0
 const errorKinds = new Map<string, number>()
 for (let i = 0; i < TRIALS; i++) {
@@ -61,6 +69,8 @@ for (let i = 0; i < TRIALS; i++) {
   fills.push(fillRatio(puzzle))
   wordCounts.push(puzzle.words.length)
   sepsCounts.push(countSeparators(puzzle))
+  onesCounts.push(puzzle.words.filter((w) => w.word.length === 1).length)
+  twosCounts.push(puzzle.words.filter((w) => w.word.length === 2).length)
   if (errors.length === 0) perfect++
   for (const e of errors) {
     const kind = e.replace(/\(.*\)/, '(…)').slice(0, 60)
@@ -76,6 +86,8 @@ console.log(`con plantilla: ${templateGames}/${TRIALS} (${((templateGames / TRIA
 console.log(`errores totales: ${totalErrors}`)
 console.log(`fill ratio: mediana ${fills[Math.floor(fills.length / 2)].toFixed(2)}, p90 ${fills[Math.floor(fills.length * 0.9)].toFixed(2)}, máx ${fills[fills.length - 1].toFixed(2)}`)
 console.log(`palabras por partida: mediana ${wordCounts[Math.floor(wordCounts.length / 2)]}, máx ${wordCounts[wordCounts.length - 1]}`)
+console.log(`palabras de 1 letra por partida: promedio ${(onesCounts.reduce((a, b) => a + b, 0) / TRIALS).toFixed(2)}, máx ${Math.max(...onesCounts)}`)
+console.log(`palabras de 2 letras por partida: promedio ${(twosCounts.reduce((a, b) => a + b, 0) / TRIALS).toFixed(2)}, máx ${Math.max(...twosCounts)}`)
 console.log(`separadoras por partida: mediana ${sepsCounts[Math.floor(sepsCounts.length / 2)]}`)
 console.log('errores por tipo:')
 for (const [k, v] of [...errorKinds.entries()].sort((a, b) => b[1] - a[1])) console.log(`  ${v}x ${k}`)

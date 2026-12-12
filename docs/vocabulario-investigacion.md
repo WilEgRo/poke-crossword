@@ -9,6 +9,7 @@ Fecha: 2026-12-12. Pregunta de Wilson: ¿se puede usar no solo Pokémon, sino ta
 3. Casilla de pregunta dividida en 2: siempre que la casilla de pregunta tenga por debajo otra casilla o por la derecha otra casilla, van 2 preguntas: una para el vertical y otra para el horizontal.
 4. La pista del medio corta AMBAS, vertical y horizontal: no se puede colocar una letra encima de una pregunta.
 5. TODO el tablero debe llenarse, nada vacío: toda la primera fila son preguntas, toda la primera columna son preguntas. La casilla 1:1 (esquina superior izquierda) es el LOGO o la cara en la que estamos (después Wilson sube ahí una torre/imagen; por ahora hay una Poké Ball dibujada con CSS).
+   - **Corrección 2026-12-12 (captura Puzle 5)**: NO puede haber preguntas verticales en la columna 1: todas deben ser horizontales (▶). La fila 0 lleva solo verticales (▼). Las respuestas de 1 letra deben ser LIMITADAS y pocas (máximo 2 por tablero, máximo 3 de 2 letras): tienen que haber más respuestas LARGAS para darle dificultad. No se puede cerrar en el medio con un techo de solo preguntas (ninguna fila entera de pistas en el medio). Una palabra puede terminar en 9 letras y la 10 es una pregunta, sea vertical u horizontal según dónde termine.
 6. Vocabulario: TODO de la primera generación, en español: nombres de Pokémon, ataques en español, MT/MO, líderes de gimnasio, nombres de ciudades en español, y objetos del juego.
 
 ## Datos medidos (PokéAPI, Gen 1)
@@ -34,19 +35,21 @@ Fecha: 2026-12-12. Pregunta de Wilson: ¿se puede usar no solo Pokémon, sino ta
 ## Por qué las plantillas anteriores fallaban y cómo se resolvió
 
 - Las plantillas Rejilla A/B/C tenían TODOS los huecos de 9 letras, con muchos cruces: 0/20 en las tres, con cualquier vocabulario.
-- La solución no fue solo más vocabulario, fue cambiar los huecos: las plantillas de BANDAS parten el tablero en bandas de 1 fila (palabras horizontales largas de 9, o 4+4), y cada letra de la banda es además una palabra vertical de 1 letra (una abreviatura). Esas palabras de 1 letra no restringen a las largas: su letra la fija la palabra que las cruza.
+- Las plantillas de BANDAS (2026-12-12) parten el tablero en bandas de 1 fila (palabras horizontales largas de 9, o 4+4), y cada letra de la banda es además una palabra vertical de 1 letra (una abreviatura). Esas palabras de 1 letra no restringen a las largas: su letra la fija la palabra que las cruza. Se llenaban 20/20, pero Wilson las hizo borrar el 2026-12-12: ponían preguntas verticales en la columna 1 (sus celdas (2,0), (4,0)... eran letras de palabras verticales de 1 letra) y saturaban el tablero con ~45 respuestas de 1 letra por partida, cuando deben ser pocas y tiene que haber más respuestas largas para darle dificultad. También cerraban el medio con filas enteras de solo preguntas (un techo en el medio).
+- Las plantillas nuevas (`Clásica`, `Rincón`, `Esquina`, 2026-12-12) siguen sus reglas corregidas: fila 0 solo verticales, columna 0 solo horizontales, 4-6 pistas interiores dispersas, huecos en su mayoría de 5-9 letras, máximo 2 huecos de 1 letra y máximo 3 de 2 por tablero, ningún hueco de 3. Pero con el vocabulario de Gen 1 NO se llenan: 0/20 las tres. La causa es estructural, no de intentos: cada palabra larga cruza 6-9 palabras largas y con ~50 palabras por longitud el tablero queda sobre-restringido (ninguna palabra de 9 letras empieza con U). Hasta la plantilla EXACTA de la captura del original (7x9) da 0/10 con este vocabulario: el original lo logra porque su diccionario tiene miles de palabras cortas (de 3-4 letras), y acá solo hay 2 de 3 y 10 de 4.
 - Las letras Q, U, X, Y no tienen ninguna entrada en Gen 1 que empiece por ellas: las palabras largas que las contienen se descartan al generar. Las palabras se eligen entre las más baratas en "escasez" (I, J, Z, W, O tienen 2-5 abreviaturas).
 
 ## Resultado medido (`scripts/test-generator.ts`)
 
-- **Bandas: 20/20 (100%)**, 54 palabras, fill 1,00, 0 pistas duplicadas.
-- **Bandas partidas: 20/20 (100%)**, 54 palabras, fill 1,00.
-- **Bandas mixtas: 20/20 (100%)**, 54 palabras, fill 1,00.
-- En 50 partidas: 50/50 válidas, 0 errores, 50/50 con plantilla, fill mediano 1,00.
-- Separadoras: 0 en Bandas (salvo el logo), 2 en las partidas: la casilla de la fila separadora que cae justo sobre el corte de una banda (p. ej. (2,5)) no es pregunta de ninguna palabra. Son celdas azules llenas, no huecos vacíos.
+- **Clásica (23 huecos): 0/20 (0%)**, 24 nodos por intento.
+- **Rincón (22 huecos): 0/20 (0%)**, 31 nodos por intento.
+- **Esquina (22 huecos): 0/20 (0%)**, 91 nodos por intento.
+- En 50 partidas el generador cae al respaldo por cruces: 50/50 válidas, 0 errores, 0/50 con plantilla, fill mediano 0,58, mediana de 9 palabras por partida, 0 palabras de 1 letra.
+- Separadoras: 0 en las plantillas nuevas (salvo el logo): cada `#` es la pista de al menos una palabra.
 
 ## Puntos a decidir (para Wilson)
 
-- Cada letra correcta completa también su palabra vertical de 1 letra y da +1 extra de bonus (el bonus de completar una palabra es su longitud). O sea, una letra correcta da +2 en total. Si Wilson prefiere que las palabras de 1 letra no den bonus, hay que cambiar `validatePending` en `src/lib/game.ts`.
+- **Vocabulario o reglas**: para que las plantillas se llenen hay que ampliar el vocabulario a Gen 2-9 (1.025 Pokémon y 938 ataques en total, más palabras largas y más iniciales) o aceptar más huecos de 1 letra, como tiene el original (4 en su tablero 7x9). Con Gen 1 solo y máximo 2 palabras de 1 letra, el tablero denso entrelazado no se llena.
+- Las palabras de 1 letra se marcan completas pero NO dan bonus (decidido al corregir el puntaje: si dieran, cada letra correcta valdría +2).
 - La casilla (0,0) es una Poké Ball dibujada con CSS; Wilson sube después ahí una torre/imagen.
 - Próximo paso para más variedad: Gen 2-9 (más palabras largas y más iniciales, hoy Q/U/X/Y no existen).
