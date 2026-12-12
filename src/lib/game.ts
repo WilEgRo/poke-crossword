@@ -3,9 +3,17 @@
  *
  * Reglas (inspiradas en la dinámica observada en Crossword Master,
  * reimplementadas con código propio):
- * - 1 punto por cada letra correcta colocada por primera vez.
- * - Al completar una palabra, puntos extra iguales a su longitud.
- * - El mazo tiene 5 letras, sacadas de las letras que todavía faltan.
+ * - El mazo tiene exactamente 5 cartas. Se arrastran (o se tocan)
+ *   a una casilla y quedan PROVISORIAS: no suman puntos todavía,
+ *   se ven en gris con borde punteado y se pueden devolver al mazo
+ *   antes de validar.
+ * - Validar revisa las provisorias: cada letra correcta suma 1
+ *   punto (+ bonus igual a la longitud si con eso se completa una
+ *   palabra); cada letra incorrecta RESTA 1 punto (el puntaje no
+ *   baja de 0) y esa letra vuelve al mazo. Las correctas quedan
+ *   fijas (azules) y ya no se pueden mover.
+ * - Pasar cede el turno: el oponente suma 2 y las provisorias
+ *   vuelven al mazo sin puntos ni castigo.
  * - Una pista (Hint) revela una letra: esa letra no suma punto, pero
  *   la palabra completada sí da su bonus.
  * - Sin límite de tiempo. Autoguardado en localStorage e historial
@@ -27,6 +35,9 @@ export interface GameState {
   puzzle: Puzzle
   /** Letras colocadas por el jugador: "fila,columna" -> letra. */
   filled: Record<string, string>
+  /** Letras PROVISORIAS (colocadas pero sin validar): "fila,columna" -> letra.
+      No suman puntos, se ven en gris y se pueden devolver al mazo. */
+  pending: Record<string, string>
   /** Celdas reveladas con pista: no suman punto por letra. */
   hinted: Record<string, boolean>
   deck: string[]
@@ -48,7 +59,7 @@ export interface GameState {
   generation: number
 }
 
-export const SAVE_KEY = 'poke-crossword:save:v3'
+export const SAVE_KEY = 'poke-crossword:save:v4'
 export const HISTORY_KEY = 'poke-crossword:history:v1'
 export const DECK_SIZE = 5
 
@@ -83,6 +94,7 @@ export function createGame(puzzle: Puzzle, generation: number): GameState {
   return {
     puzzle,
     filled,
+    pending: {},
     hinted: {},
     deck: drawDeck(puzzle, filled),
     score: 0,
@@ -95,7 +107,7 @@ export function createGame(puzzle: Puzzle, generation: number): GameState {
     plusUses: 1,
     selectedWordId: puzzle.words[0]?.id ?? null,
     selectedCell: null,
-    message: 'Tocá una casilla y después una letra del mazo.',
+    message: 'Arrastrá una carta a una casilla, o tocá una carta y después una casilla. Después apretá Validar.',
     finished: false,
     startedAt: new Date().toISOString(),
     generation,
@@ -120,7 +132,10 @@ export interface PlaceResult {
   message: string
 }
 
-/** Coloca una letra del mazo en una celda. Solo acepta la letra correcta. */
+/** Coloca una letra del mazo en una celda. Solo acepta la letra correcta.
+    LEGADO: la UI ya no lo usa (ahora se coloca provisorio con
+    placePending y se puntúa con validatePending). Queda exportado
+    por compatibilidad y para tests viejos. */
 export function placeLetter(state: GameState, row: number, col: number, letter: string): PlaceResult {
   if (state.finished) return { state, ok: false, message: 'La partida ya terminó.' }
   const cell = state.puzzle.cells[row]?.[col]
@@ -171,37 +186,187 @@ export function placeLetter(state: GameState, row: number, col: number, letter: 
   return { state: next, ok: true, message }
 }
 
+/** Rellena el mazo hasta DECK_SIZE con letras que faltan, sin
+    duplicar las que ya están en el mazo. */
+export function refillDeck(puzzle: Puzzle, filled: Record<string, string>, deck: string[]): string[] {
+  const pool = remainingLetters(puzzle, filled)
+  for (const letter of deck) {
+    const i = pool.indexOf(letter)
+    if (i >= 0) pool.splice(i, 1)
+  }
+  return [...deck, ...shuffle(pool).slice(0, Math.max(0, DECK_SIZE - deck.length))]
+}
+
+/** Devuelve las letras provisorias al mazo, sin puntos ni castigo. */
+export function returnPending(state: GameState): GameState {
+  const pending = state.pending ?? {}
+  const letters = Object.values(pending)
+  if (letters.length === 0) return state
+  return { ...state, pending: {}, deck: [...state.deck, ...letters] }
+}
+
+/** Coloca una carta del mazo en una casilla de forma PROVISORIA.
+    No suma puntos todavía: la revisión se hace en validatePending.
+    La carta sale del mazo hasta que se valide o se devuelva. */
+export function placePending(
+  state: GameState,
+  row: number,
+  col: number,
+  deckIndex: number,
+): PlaceResult {
+  if (state.finished) return { state, ok: false, message: 'La partida ya terminó.' }
+  const cell = state.puzzle.cells[row]?.[col]
+  if (!cell || cell.type !== 'letter')
+    return { state, ok: false, message: 'Esa casilla es una pista, no una letra. Arrastrá a una casilla blanca.' }
+  const key = cellKey(row, col)
+  const pending = state.pending ?? {}
+  if (state.filled[key]) return { state, ok: false, message: 'Esa casilla ya tiene una letra validada.' }
+  if (pending[key]) return { state, ok: false, message: 'Esa casilla ya tiene una letra provisoria.' }
+  const letter = state.deck[deckIndex]
+  if (letter === undefined) return { state, ok: false, message: 'Esa carta no está en el mazo.' }
+
+  const deck = [...state.deck]
+  deck.splice(deckIndex, 1)
+  const next: GameState = {
+    ...state,
+    pending: { ...pending, [key]: letter },
+    deck,
+    selectedCell: { row, col },
+    message: 'Letra provisoria. Apretá Validar para sumar puntos, o tocala para devolverla al mazo.',
+  }
+  return { state: next, ok: true, message: next.message }
+}
+
+/** Devuelve al mazo la letra provisoria de una casilla. */
+export function removePending(state: GameState, row: number, col: number): GameState {
+  const pending = state.pending ?? {}
+  const key = cellKey(row, col)
+  const letter = pending[key]
+  if (!letter) return state
+  const nextPending = { ...pending }
+  delete nextPending[key]
+  return {
+    ...state,
+    pending: nextPending,
+    deck: [...state.deck, letter],
+    message: 'Letra devuelta al mazo.',
+  }
+}
+
+export interface ValidateResult {
+  state: GameState
+  correct: number
+  wrong: number
+  bonus: number
+  completedWords: PlacedWord[]
+}
+
+/** Validar: recién acá se revisan las letras provisorias.
+    - Correcta: +1 punto y queda fija en el tablero.
+    - Incorrecta: −1 punto (el puntaje no baja de 0) y vuelve al mazo.
+    - Si con las correctas se completa una palabra: bonus igual a su
+      longitud, como ya existía. Después el mazo se rellena a 5. */
+export function validatePending(state: GameState): ValidateResult {
+  const empty: ValidateResult = { state, correct: 0, wrong: 0, bonus: 0, completedWords: [] }
+  if (state.finished) return empty
+  const pending = state.pending ?? {}
+  const keys = Object.keys(pending)
+  if (keys.length === 0) {
+    return {
+      ...empty,
+      state: { ...state, message: 'No hay letras provisorias para validar. Arrastrá una carta al tablero.' },
+    }
+  }
+
+  const filled = { ...state.filled }
+  const returned: string[] = []
+  let correct = 0
+  let wrong = 0
+  for (const key of keys) {
+    const [row, col] = key.split(',').map(Number)
+    const cell = state.puzzle.cells[row]?.[col]
+    const letter = pending[key]
+    if (cell?.type === 'letter' && cell.letter === letter) {
+      filled[key] = letter
+      correct++
+    } else {
+      wrong++
+      returned.push(letter)
+    }
+  }
+
+  let score = Math.max(0, state.score + correct - wrong)
+  const completedWordIds = [...state.completedWordIds]
+  const completedNow: PlacedWord[] = []
+  let bonus = 0
+  for (const word of state.puzzle.words) {
+    if (!completedWordIds.includes(word.id) && isWordComplete(word, filled)) {
+      completedWordIds.push(word.id)
+      completedNow.push(word)
+      bonus += word.word.length
+    }
+  }
+  score += bonus
+  const finished = completedWordIds.length === state.puzzle.words.length
+  const deck = refillDeck(state.puzzle, filled, [...state.deck, ...returned])
+
+  const parts: string[] = []
+  if (correct > 0) parts.push(`${correct} correcta${correct > 1 ? 's' : ''} (+${correct})`)
+  if (wrong > 0) parts.push(`${wrong} incorrecta${wrong > 1 ? 's' : ''} (−${wrong})`)
+  if (completedNow.length > 0)
+    parts.push(`¡Palabra completa: ${completedNow.map((w) => w.pokemon.displayName).join(', ')}! +${bonus}`)
+  const message = finished
+    ? `¡Partida completa! Puntaje final: ${score}.`
+    : `Validado: ${parts.join(' · ')}.`
+
+  const next: GameState = {
+    ...state,
+    filled,
+    pending: {},
+    deck,
+    score,
+    completedWordIds,
+    finished,
+    message,
+  }
+  return { state: next, correct, wrong, bonus, completedWords: completedNow }
+}
+
 /** Pista: revela una letra vacía de la palabra seleccionada (sin punto por esa letra). 1 uso por partida. */
 export function useHint(state: GameState): GameState {
   if (state.finished) return state
   if ((state.hintUses ?? 1) <= 0) {
     return { ...state, message: 'Ya usaste la pista de esta partida.' }
   }
-  const word = state.puzzle.words.find((w) => w.id === state.selectedWordId) ?? state.puzzle.words[0]
+  // Las provisorias vuelven al mazo antes de revelar: la pista
+  // trabaja sobre casillas vacías y no debe chocar con una letra
+  // provisoria puesta en esa misma casilla.
+  const base = returnPending(state)
+  const word = base.puzzle.words.find((w) => w.id === base.selectedWordId) ?? base.puzzle.words[0]
   if (!word) return state
-  const empty = wordCells(word).find((c) => !state.filled[cellKey(c.row, c.col)])
+  const empty = wordCells(word).find((c) => !base.filled[cellKey(c.row, c.col)])
   if (!empty) return { ...state, message: 'Esa palabra ya está completa.' }
 
   const key = cellKey(empty.row, empty.col)
-  const filled = { ...state.filled, [key]: empty.letter }
-  const hinted = { ...state.hinted, [key]: true }
-  const completedWordIds = [...state.completedWordIds]
-  let score = state.score
+  const filled = { ...base.filled, [key]: empty.letter }
+  const hinted = { ...base.hinted, [key]: true }
+  const completedWordIds = [...base.completedWordIds]
+  let score = base.score
   if (isWordComplete(word, filled) && !completedWordIds.includes(word.id)) {
     completedWordIds.push(word.id)
     score += word.word.length
   }
-  const finished = completedWordIds.length === state.puzzle.words.length
+  const finished = completedWordIds.length === base.puzzle.words.length
   return {
-    ...state,
+    ...base,
     filled,
     hinted,
     score,
     completedWordIds,
-    hintsUsed: state.hintsUsed + 1,
-    hintUses: (state.hintUses ?? 1) - 1,
+    hintsUsed: base.hintsUsed + 1,
+    hintUses: (base.hintUses ?? 1) - 1,
     finished,
-    deck: drawDeck(state.puzzle, filled),
+    deck: drawDeck(base.puzzle, filled),
     message: finished
       ? `¡Partida completa! Puntaje final: ${score}.`
       : `Pista: se reveló una letra de la palabra ${word.number}.`,
@@ -231,27 +396,38 @@ export function useWordHint(state: GameState): GameState {
   }
 }
 
-/** Pasar: se cede el turno; el oponente virtual suma 2 puntos y se renueva el mazo. */
+/** Pasar: se cede el turno; el oponente virtual suma 2 puntos y las
+    letras provisorias vuelven al mazo sin puntos ni castigo.
+    Nota: a diferencia de antes, Pasar ya NO renueva el mazo con
+    cartas nuevas: devolver las provisorias y a la vez descartar
+    el mazo las haría desaparecer. El mazo queda como estaba
+    antes de colocar las provisorias. Para cartas nuevas está
+    Cambiar (1 uso). */
 export function passTurn(state: GameState): GameState {
   if (state.finished) return state
+  const base = returnPending(state)
+  const hadPending = Object.keys(state.pending ?? {}).length > 0
   return {
-    ...state,
-    opponentScore: (state.opponentScore ?? 0) + 2,
-    deck: drawDeck(state.puzzle, state.filled),
-    message: 'Pasaste el turno. El oponente suma 2 puntos.',
+    ...base,
+    opponentScore: (base.opponentScore ?? 0) + 2,
+    message: hadPending
+      ? 'Pasaste el turno. Las letras provisorias volvieron al mazo. El oponente suma 2 puntos.'
+      : 'Pasaste el turno. El oponente suma 2 puntos.',
   }
 }
 
-/** Cambiar: renueva las letras del mazo. 1 uso por partida. */
+/** Cambiar: renueva las letras del mazo. 1 uso por partida. Las
+    provisorias vuelven al mazo antes de renovarlo. */
 export function swapDeck(state: GameState): GameState {
   if (state.finished) return state
   if ((state.swapUses ?? 1) <= 0) {
     return { ...state, message: 'Ya usaste Cambiar en esta partida.' }
   }
+  const base = returnPending(state)
   return {
-    ...state,
-    swapUses: (state.swapUses ?? 1) - 1,
-    deck: drawDeck(state.puzzle, state.filled),
+    ...base,
+    swapUses: (base.swapUses ?? 1) - 1,
+    deck: drawDeck(base.puzzle, base.filled),
     message: 'Mazo cambiado.',
   }
 }
@@ -312,8 +488,26 @@ export function loadGame(): GameState | null {
       return null
     }
     // Partidas guardadas del MVP anterior no tienen estos campos.
+    // Las provisorias se normalizan: solo valen las que están en
+    // una casilla de letra vacía (sin letra validada). La clave
+    // pasó a v4 por este campo nuevo; una partida v3 carga igual,
+    // con provisorias vacías.
+    const pending: Record<string, string> = {}
+    for (const [key, letter] of Object.entries(parsed.pending ?? {})) {
+      const [row, col] = key.split(',').map(Number)
+      const cell = parsed.puzzle.cells[row]?.[col]
+      if (
+        cell?.type === 'letter' &&
+        typeof letter === 'string' &&
+        letter.length === 1 &&
+        !parsed.filled?.[key]
+      ) {
+        pending[key] = letter
+      }
+    }
     return {
       ...parsed,
+      pending,
       opponentScore: parsed.opponentScore ?? 0,
       hintUses: parsed.hintUses ?? 1,
       wordHintUses: parsed.wordHintUses ?? 1,

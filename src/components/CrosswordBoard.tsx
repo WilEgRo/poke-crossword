@@ -6,6 +6,8 @@ interface Props {
   puzzle: Puzzle
   onSelectCell: (row: number, col: number) => void
   onSelectWord?: (id: number) => void
+  /** Casilla que está debajo del puntero mientras se arrastra una carta. */
+  dropTarget?: { row: number; col: number } | null
 }
 
 /**
@@ -50,7 +52,7 @@ function ClueContent({ clue, direction }: { clue: Clue; direction: Direction }) 
   )
 }
 
-export default function CrosswordBoard({ game, puzzle, onSelectCell, onSelectWord }: Props) {
+export default function CrosswordBoard({ game, puzzle, onSelectCell, onSelectWord, dropTarget }: Props) {
   const { minRow, maxRow, minCol, maxCol } = puzzle.bounds
   const rows: number[] = []
   for (let r = minRow; r <= maxRow; r++) rows.push(r)
@@ -113,20 +115,42 @@ export default function CrosswordBoard({ game, puzzle, onSelectCell, onSelectWor
           }
           const key = cellKey(row, col)
           const filled = game.filled[key]
+          // Letra provisoria: gris con borde punteado, todavía sin
+          // validar (no suma puntos). Tocar la casilla la devuelve
+          // al mazo (lo maneja onSelectCell en App).
+          const pendingLetter = (game.pending ?? {})[key]
           const isSelected = game.selectedCell?.row === row && game.selectedCell?.col === col
+          const isDropTarget = dropTarget?.row === row && dropTarget?.col === col
           const inSelectedWord =
             game.selectedWordId !== null && cell.wordIds.includes(game.selectedWordId)
           return (
             <button
               key={key}
               type="button"
+              data-cell="letter"
+              data-row={row}
+              data-col={col}
               onClick={() => onSelectCell(row, col)}
               className={`relative aspect-square text-xl font-black sm:text-2xl ${
-                isSelected ? 'bg-[#fde68a]' : inSelectedWord ? 'bg-[#fef3c7]' : 'bg-white'
-              } ${filled ? 'text-[#2563eb]' : 'text-black'} hover:bg-[#fef3c7]`}
-              aria-label={`Casilla fila ${row + 1}, columna ${col + 1}${filled ? `, letra ${filled}` : ''}`}
+                isDropTarget
+                  ? 'bg-[#bfdbfe] ring-2 ring-inset ring-[#2a75bb]'
+                  : isSelected
+                    ? 'bg-[#fde68a]'
+                    : inSelectedWord
+                      ? 'bg-[#fef3c7]'
+                      : 'bg-white'
+              } ${
+                pendingLetter
+                  ? 'text-slate-400 ring-2 ring-inset ring-dashed ring-slate-400'
+                  : filled
+                    ? 'text-[#2563eb]'
+                    : 'text-black'
+              } hover:bg-[#fef3c7]`}
+              aria-label={`Casilla fila ${row + 1}, columna ${col + 1}${
+                pendingLetter ? `, letra provisoria ${pendingLetter} (tocá para devolverla)` : filled ? `, letra ${filled}` : ''
+              }`}
             >
-              {filled ?? ''}
+              {pendingLetter ?? filled ?? ''}
             </button>
           )
         }),

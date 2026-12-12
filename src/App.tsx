@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
 import CrosswordBoard from './components/CrosswordBoard'
 import LetterDeck from './components/LetterDeck'
 import HistoryPanel from './components/HistoryPanel'
@@ -12,12 +12,14 @@ import {
   loadGame,
   loadHistory,
   passTurn,
-  placeLetter,
+  placePending,
   recordHistory,
+  removePending,
   saveGame,
   swapDeck,
   useHint,
   useWordHint,
+  validatePending,
   wordsAt,
   type GameState,
   type HistoryEntry,
@@ -86,10 +88,63 @@ export default function App() {
   const [generation, setGeneration] = useState(1)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [hasSave, setHasSave] = useState(() => loadGame() !== null)
+  // Arrastre de cartas (puntero/táctil, no HTML5 drag): la carta que
+  // se está arrastrando y dónde está el puntero.
+  const [drag, setDrag] = useState<{ letter: string; index: number; x: number; y: number } | null>(null)
+  const [dropTarget, setDropTarget] = useState<{ row: number; col: number } | null>(null)
+  // Carta seleccionada por toque (alternativa al arrastre).
+  const [selectedDeckIndex, setSelectedDeckIndex] = useState<number | null>(null)
+  // Si el puntero se movió al soltar, fue un arrastre: el click que
+  // sigue no debe tratarse como un toque.
+  const dragMovedRef = useRef(false)
+  const dragStartRef = useRef<{ x: number; y: number } | null>(null)
 
   useEffect(() => {
     if (game) saveGame(game)
   }, [game])
+
+  // Mientras se arrastra, seguir el puntero y detectar la casilla
+  // que está debajo. Al soltar, la carta cae en esa casilla.
+  // El objetivo se guarda también en un ref porque el listener de
+  // pointerup debe leerlo sin depender del render.
+  const dropTargetRef = useRef<{ row: number; col: number } | null>(null)
+  useEffect(() => {
+    if (!drag) return
+    function onMove(event: PointerEvent) {
+      setDrag((prev) => (prev ? { ...prev, x: event.clientX, y: event.clientY } : prev))
+      const start = dragStartRef.current
+      if (start && Math.hypot(event.clientX - start.x, event.clientY - start.y) > 8) {
+        dragMovedRef.current = true
+      }
+      const el = document.elementFromPoint(event.clientX, event.clientY)?.closest('[data-cell="letter"]')
+      const target =
+        el instanceof HTMLElement
+          ? { row: Number(el.dataset.row), col: Number(el.dataset.col) }
+          : null
+      dropTargetRef.current = target
+      setDropTarget(target)
+    }
+    function onUp() {
+      const target = dropTargetRef.current
+      const dragged = drag
+      dropTargetRef.current = null
+      setDropTarget(null)
+      setDrag(null)
+      dragStartRef.current = null
+      if (target && dragged) placePendingAt(target.row, target.col, dragged.index)
+    }
+    window.addEventListener('pointermove', onMove)
+    window.addEventListener('pointerup', onUp)
+    window.addEventListener('pointercancel', onUp)
+    return () => {
+      window.removeEventListener('pointermove', onMove)
+      window.removeEventListener('pointerup', onUp)
+      window.removeEventListener('pointercancel', onUp)
+    }
+    // placePendingAt se lee del cierre del render en que empezó el
+    // arrastre; el game no cambia mientras se arrastra.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [drag !== null])
 
   // Nivel del tablero: cantidad de palabras - 1 (en la referencia es Nivel 4).
   const level = game ? Math.max(1, Math.min(9, game.puzzle.words.length - 1)) : 4
@@ -102,6 +157,9 @@ export default function App() {
       const pool = shuffle(getPokemonByGeneration(1)).filter((p) => p.name.length >= 4)
       const puzzle: Puzzle = generatePuzzle(pool, 6)
       setGame(createGame(puzzle, gen))
+      setSelectedDeckIndex(null)
+      setDrag(null)
+      setDropTarget(null)
       setGeneration(gen)
       setHasSave(true)
       setSettingsOpen(false)
@@ -117,6 +175,19 @@ export default function App() {
 
   function handleSelectCell(row: number, col: number) {
     if (!game) return
+    const key = `${row},${col}`
+    // Tocar una letra provisoria la devuelve al mazo.
+    if ((game.pending ?? {})[key]) {
+      setGame(removePending(game, row, col))
+      setSelectedDeckIndex(null)
+      return
+    }
+    // Si hay una carta seleccionada por toque, se coloca provisoria.
+    if (selectedDeckIndex !== null) {
+      placePendingAt(row, col, selectedDeckIndex)
+      setSelectedDeckIndex(null)
+      return
+    }
     const words = wordsAt(game.puzzle, row, col)
     if (words.length === 0) return
     const current = words.find((w) => w.id === game.selectedWordId)
@@ -124,18 +195,49 @@ export default function App() {
     setGame({ ...game, selectedCell: { row, col }, selectedWordId: next.id })
   }
 
-  function handlePickLetter(letter: string) {
-    if (!game || !game.selectedCell) {
-      setGame((prev) => (prev ? { ...prev, message: 'Primero tocá una casilla del tablero.' } : prev))
+  /** Coloca provisoria la carta `deckIndex` en (row, col). */
+  function placePendingAt(row: number, col: number, deckIndex: number) {
+    if (!game) return
+    const result = placePending(game, row, col, deckIndex)
+    setGame(result.state)
+  }
+
+  function handleDragStart(letter: string, index: number, event: ReactPointerEvent) {
+    if (!game || game.finished) return
+    event.preventDefault()
+    dragMovedRef.current = false
+    dragStartRef.current = { x: event.clientX, y: event.clientY }
+    setSelectedDeckIndex(null)
+    setDrag({ letter, index, x: event.clientX, y: event.clientY })
+  }
+
+  /** Tocar una carta la selecciona (después se toca una casilla).
+      Si fue un arrastre, el click que sigue se ignora. */
+  function handlePickLetter(letter: string, index: number) {
+    if (dragMovedRef.current) {
+      dragMovedRef.current = false
       return
     }
-    const result = placeLetter(game, game.selectedCell.row, game.selectedCell.col, letter)
+    if (!game) return
+    if (selectedDeckIndex === index) {
+      setSelectedDeckIndex(null)
+      setGame({ ...game, message: 'Arrastrá una carta a una casilla, o tocá una carta y después una casilla. Después apretá Validar.' })
+    } else {
+      setSelectedDeckIndex(index)
+      setGame({ ...game, message: `Carta ${letter} seleccionada. Tocá una casilla blanca del tablero para colocarla.` })
+    }
+  }
+
+  function handleValidate() {
+    if (!game) return
+    const result = validatePending(game)
     setGame(result.state)
     if (result.state.finished && !game.finished) {
       setHistory(recordHistory(result.state))
       clearSave()
       setHasSave(false)
     }
+    setSelectedDeckIndex(null)
   }
 
   function handleExit() {
@@ -205,9 +307,12 @@ export default function App() {
             <h1 className="text-3xl font-black">Poke-Crucigrama</h1>
             <p className="mx-auto max-w-xs text-sm text-slate-600">
               Crucigrama por turnos con Pokémon · Gen 1 · Sin publicidad.
-              Tocá una casilla, usá las letras del mazo de 5 y sumá 1 punto
-              por letra correcta. Al completar una palabra, ganás puntos
-              extra iguales a su longitud.
+              Arrastrá una carta del mazo de 5 a una casilla, o tocá una
+              carta y después una casilla. Las letras quedan provisorias
+              hasta que apretés <b>Validar</b>: cada letra correcta suma
+              1 punto, cada incorrecta resta 1 (sin bajar de 0), y al
+              completar una palabra ganás puntos extra iguales a su
+              longitud.
             </p>
             <div className="mx-auto max-w-xs text-left">
               <GenerationSelector generation={generation} onSelect={setGeneration} disabled={loading} />
@@ -271,12 +376,16 @@ export default function App() {
               puzzle={game.puzzle}
               onSelectCell={handleSelectCell}
               onSelectWord={(id) => setGame({ ...game, selectedWordId: id })}
+              dropTarget={dropTarget}
             />
 
-            {/* Mazo de letras + botón +. */}
+            {/* Mazo de 5 cartas + botón +. */}
             <LetterDeck
               deck={game.deck}
-              onPick={(letter) => handlePickLetter(letter)}
+              onPick={(letter, index) => handlePickLetter(letter, index)}
+              onDragStart={(letter, index, event) => handleDragStart(letter, index, event)}
+              selectedIndex={selectedDeckIndex}
+              draggingIndex={drag ? drag.index : null}
               disabled={game.finished || loading}
               plusUses={game.plusUses ?? 1}
               onAddLetter={() => setGame((prev) => (prev ? addLetterToDeck(prev) : prev))}
@@ -286,7 +395,11 @@ export default function App() {
               {game.message}
             </p>
 
-            {/* Barra de acciones: Cambiar / Pasar / Palabra / Pista. */}
+            {/* Barra de acciones: Cambiar / Validar / Pasar / Palabra / Pista.
+                Validar y Pasar son los dos botones principales: Validar
+                revisa las letras provisorias (+1 correcta, −1 incorrecta,
+                sin bajar de 0) y Pasar cede el turno (oponente +2) y
+                devuelve las provisorias al mazo. */}
             <div className="flex items-end justify-between gap-1 pt-1">
               <button
                 type="button"
@@ -302,6 +415,20 @@ export default function App() {
                   </span>
                 </span>
                 <span className="text-xs font-medium text-slate-600">Cambiar</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={handleValidate}
+                disabled={game.finished || Object.keys(game.pending ?? {}).length === 0}
+                className="relative flex-1 rounded-full bg-[#16a34a] px-4 py-3 text-xl font-bold text-white shadow-[0_4px_0_#166534] hover:bg-green-600 active:translate-y-0.5 active:shadow-none disabled:opacity-50"
+              >
+                Validar
+                {Object.keys(game.pending ?? {}).length > 0 && (
+                  <span className="absolute -right-1 -top-2 flex h-6 w-6 items-center justify-center rounded-full bg-[#ffcb05] text-sm font-black text-slate-900">
+                    {Object.keys(game.pending ?? {}).length}
+                  </span>
+                )}
               </button>
 
               <button
@@ -403,6 +530,17 @@ export default function App() {
         >
           ✕
         </button>
+      )}
+
+      {/* Fantasma de la carta que se está arrastrando: sigue al puntero. */}
+      {drag && (
+        <div
+          aria-hidden
+          className="pointer-events-none fixed z-50 flex h-12 w-12 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-lg border-2 border-[#d9b380] bg-[#f7e8c3] text-2xl font-black text-black opacity-90 shadow-lg sm:h-14 sm:w-14 sm:text-3xl"
+          style={{ left: drag.x, top: drag.y }}
+        >
+          {drag.letter}
+        </div>
       )}
 
       <footer className="mx-auto max-w-md px-4 pb-8 pt-2 text-center text-xs text-slate-500">

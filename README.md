@@ -12,18 +12,34 @@ sin fines de lucro, sin publicidad, sin login obligatorio y sin tracking.
 ## Cómo se juega
 
 1. Elegí una generación (en el MVP solo está habilitada la Gen 1 · Kanto).
-2. Tocá una casilla del tablero y después una letra del mazo de 5.
-   Solo entra la letra correcta.
-3. Cada letra correcta suma **1 punto**. Al completar una palabra,
-   ganás puntos extra iguales a su longitud.
-4. **Pista** (bombilla, 1 uso) revela una letra de la palabra
+2. El mazo tiene exactamente **5 cartas**. Arrastrá una carta a una
+   casilla blanca del tablero (funciona con mouse y con el dedo, en
+   el celular), o tocá una carta para seleccionarla y después tocá
+   una casilla. La letra queda **provisoria**: se ve en gris con
+   borde punteado y todavía no suma puntos. Antes de validar la
+   podés quitar tocándola (vuelve al mazo) o arrastrarla a otra
+   casilla. Las letras ya validadas quedan fijas en azul y no se
+   pueden mover.
+3. Apretá **Validar** (botón verde, con la cantidad de letras
+   provisorias). Recién ahí el programa revisa las letras:
+   cada letra correcta suma **1 punto** y queda fija; cada letra
+   incorrecta **resta 1 punto** (el puntaje no baja de 0) y vuelve
+   al mazo. Si con las correctas se completa una palabra, ganás
+   puntos extra iguales a su longitud. Después de validar, el mazo
+   se rellena de nuevo hasta 5 cartas.
+4. **Pasar** cede el turno: el oponente virtual suma 2 puntos y las
+   letras provisorias vuelven al mazo sin puntos ni castigo.
+   (Pasar ya no renueva el mazo con cartas nuevas: devolver las
+   provisorias y a la vez descartar el mazo las haría desaparecer.
+   Para cartas nuevas está Cambiar.)
+5. **Pista** (bombilla, 1 uso) revela una letra de la palabra
    seleccionada. **Palabra** (lupa, 1 uso) muestra la pista completa
    de la palabra seleccionada. **Cambiar** (1 uso) renueva el mazo y
    el **+** (1 uso) agrega una letra.
-5. **Pasar** cede el turno: el oponente virtual suma 2 puntos.
 6. No hay límite de tiempo ni monedas. La partida se guarda sola en
    tu navegador (localStorage) y el historial queda guardado en tu
-   dispositivo.
+   dispositivo. La clave de guardado es `poke-crossword:save:v4`:
+   las partidas viejas sin provisorias cargan con provisorias vacías.
 
 Las pistas viven **dentro del tablero**, en casillas de pista
 justo antes de cada palabra, como en el crucigrama escandinavo:
@@ -150,10 +166,13 @@ cinta **Poké Cruci / Nivel** en flujo normal sobre el tablero
 pistas dentro de las casillas (sprite o texto corto con flecha),
 **toda la fila superior y toda la columna izquierda con
 preguntas**, palabra seleccionada resaltada en amarillo, letras
-colocadas en azul, mazo de 5 fichas beige con el botón **+**, y
-barra de acciones **Cambiar / Pasar / Palabra / Pista**, cada una
-con 1 uso por partida. **No hay lista de preguntas abajo ni panel
-de palabra seleccionada**: todo está en la hoja.
+colocadas en azul, letras provisorias en gris con borde punteado,
+mazo de 5 fichas beige arrastrables con el botón **+**, y
+barra de acciones **Cambiar / Validar / Pasar / Palabra / Pista**:
+**Validar** (verde) y **Pasar** son los dos botones principales,
+Cambiar / Palabra / Pista tienen 1 uso por partida. **No hay lista
+de preguntas abajo ni panel de palabra seleccionada**: todo está
+en la hoja.
 
 **Sin monedas**: no hay píldora de monedas ni tienda, por decisión
 de Wilson.
