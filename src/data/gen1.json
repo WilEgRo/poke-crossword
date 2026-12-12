@@ -1,0 +1,2634 @@
+{
+  "generation": 1,
+  "count": 151,
+  "source": "https://pokeapi.co",
+  "generatedAt": "2026-12-12T01:31:25.683Z",
+  "note": "Base local generada una sola vez con scripts/seed-pokeapi.mjs. El juego no llama a PokéAPI en runtime.",
+  "pokemon": [
+    {
+      "id": 1,
+      "name": "BULBASAUR",
+      "nameEn": "bulbasaur",
+      "displayName": "Bulbasaur",
+      "types": [
+        "grass",
+        "poison"
+      ],
+      "height": 7,
+      "weight": 69,
+      "description": "Una rara semilla fue plantada en su espalda al nacer. La planta brota y crece con este POKéMON",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/1.png",
+      "generation": 1,
+      "evolvesFrom": null,
+      "evolvesTo": [
+        "ivysaur"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "IVYSAUR",
+      "nameEn": "ivysaur",
+      "displayName": "Ivysaur",
+      "types": [
+        "grass",
+        "poison"
+      ],
+      "height": 10,
+      "weight": 130,
+      "description": "Cuando el bulbo de su espalda crece, parece no poder ponerse de pie sobre sus patas traseras",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/2.png",
+      "generation": 1,
+      "evolvesFrom": "bulbasaur",
+      "evolvesTo": [
+        "venusaur"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "VENUSAUR",
+      "nameEn": "venusaur",
+      "displayName": "Venusaur",
+      "types": [
+        "grass",
+        "poison"
+      ],
+      "height": 20,
+      "weight": 1000,
+      "description": "La planta florece cuando absorbe energía solar. Ésta le obliga a ponerse en busca de la luz solar",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/3.png",
+      "generation": 1,
+      "evolvesFrom": "ivysaur",
+      "evolvesTo": []
+    },
+    {
+      "id": 4,
+      "name": "CHARMANDER",
+      "nameEn": "charmander",
+      "displayName": "Charmander",
+      "types": [
+        "fire"
+      ],
+      "height": 6,
+      "weight": 85,
+      "description": "Prefiere los sitios calientes. Dicen que cuando llueve sale vapor de la punta de su cola",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/4.png",
+      "generation": 1,
+      "evolvesFrom": null,
+      "evolvesTo": [
+        "charmeleon"
+      ]
+    },
+    {
+      "id": 5,
+      "name": "CHARMELEON",
+      "nameEn": "charmeleon",
+      "displayName": "Charmeleon",
+      "types": [
+        "fire"
+      ],
+      "height": 11,
+      "weight": 190,
+      "description": "Cuando balancea su ardiente cola, eleva la temperatura a niveles muy altos",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/5.png",
+      "generation": 1,
+      "evolvesFrom": "charmander",
+      "evolvesTo": [
+        "charizard"
+      ]
+    },
+    {
+      "id": 6,
+      "name": "CHARIZARD",
+      "nameEn": "charizard",
+      "displayName": "Charizard",
+      "types": [
+        "fire",
+        "flying"
+      ],
+      "height": 17,
+      "weight": 905,
+      "description": "Escupe fuego tan caliente que funde las rocas. Causa incendios forestales sin querer",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/6.png",
+      "generation": 1,
+      "evolvesFrom": "charmeleon",
+      "evolvesTo": []
+    },
+    {
+      "id": 7,
+      "name": "SQUIRTLE",
+      "nameEn": "squirtle",
+      "displayName": "Squirtle",
+      "types": [
+        "water"
+      ],
+      "height": 5,
+      "weight": 90,
+      "description": "Tras nacer, su espalda se hincha y endurece como una concha. Echa potente espuma por la boca",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/7.png",
+      "generation": 1,
+      "evolvesFrom": null,
+      "evolvesTo": [
+        "wartortle"
+      ]
+    },
+    {
+      "id": 8,
+      "name": "WARTORTLE",
+      "nameEn": "wartortle",
+      "displayName": "Wartortle",
+      "types": [
+        "water"
+      ],
+      "height": 10,
+      "weight": 225,
+      "description": "Se oculta en el agua para cazar a sus presas. Al nadar rápidamente mueve sus orejas para nivelarse",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/8.png",
+      "generation": 1,
+      "evolvesFrom": "squirtle",
+      "evolvesTo": [
+        "blastoise"
+      ]
+    },
+    {
+      "id": 9,
+      "name": "BLASTOISE",
+      "nameEn": "blastoise",
+      "displayName": "Blastoise",
+      "types": [
+        "water"
+      ],
+      "height": 16,
+      "weight": 855,
+      "description": "Un brutal POKéMON con reactores de agua en su caparazón. Éstos son usados para rápidos placajes",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/9.png",
+      "generation": 1,
+      "evolvesFrom": "wartortle",
+      "evolvesTo": []
+    },
+    {
+      "id": 10,
+      "name": "CATERPIE",
+      "nameEn": "caterpie",
+      "displayName": "Caterpie",
+      "types": [
+        "bug"
+      ],
+      "height": 3,
+      "weight": 29,
+      "description": "Sus cortas patas están recubiertas de ventosas que le permiten subir incansable por muros y cuestas",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/10.png",
+      "generation": 1,
+      "evolvesFrom": null,
+      "evolvesTo": [
+        "metapod"
+      ]
+    },
+    {
+      "id": 11,
+      "name": "METAPOD",
+      "nameEn": "metapod",
+      "displayName": "Metapod",
+      "types": [
+        "bug"
+      ],
+      "height": 7,
+      "weight": 99,
+      "description": "Este POKéMON es vulnerable al ataque cuando su concha es blanda, dejando expuesto su frágil cuerpo",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/11.png",
+      "generation": 1,
+      "evolvesFrom": "caterpie",
+      "evolvesTo": [
+        "butterfree"
+      ]
+    },
+    {
+      "id": 12,
+      "name": "BUTTERFREE",
+      "nameEn": "butterfree",
+      "displayName": "Butterfree",
+      "types": [
+        "bug",
+        "flying"
+      ],
+      "height": 11,
+      "weight": 320,
+      "description": "En combate, aletea a gran velocidad para lanzar al aire sus tóxicos polvillos",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/12.png",
+      "generation": 1,
+      "evolvesFrom": "metapod",
+      "evolvesTo": []
+    },
+    {
+      "id": 13,
+      "name": "WEEDLE",
+      "nameEn": "weedle",
+      "displayName": "Weedle",
+      "types": [
+        "bug",
+        "poison"
+      ],
+      "height": 3,
+      "weight": 32,
+      "description": "Fácil de ver por los bosques comiendo hojas. Tiene un aguijón venenoso en la cabeza",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/13.png",
+      "generation": 1,
+      "evolvesFrom": null,
+      "evolvesTo": [
+        "kakuna"
+      ]
+    },
+    {
+      "id": 14,
+      "name": "KAKUNA",
+      "nameEn": "kakuna",
+      "displayName": "Kakuna",
+      "types": [
+        "bug",
+        "poison"
+      ],
+      "height": 6,
+      "weight": 100,
+      "description": "Casi incapaz de moverse, este POKéMON sólo puede endurecer su caparazón para protegerse",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/14.png",
+      "generation": 1,
+      "evolvesFrom": "weedle",
+      "evolvesTo": [
+        "beedrill"
+      ]
+    },
+    {
+      "id": 15,
+      "name": "BEEDRILL",
+      "nameEn": "beedrill",
+      "displayName": "Beedrill",
+      "types": [
+        "bug",
+        "poison"
+      ],
+      "height": 10,
+      "weight": 295,
+      "description": "Vuela muy deprisa y ataca con los venenosos y grandes aguijones de su cola y patas delanteras",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/15.png",
+      "generation": 1,
+      "evolvesFrom": "kakuna",
+      "evolvesTo": []
+    },
+    {
+      "id": 16,
+      "name": "PIDGEY",
+      "nameEn": "pidgey",
+      "displayName": "Pidgey",
+      "types": [
+        "normal",
+        "flying"
+      ],
+      "height": 3,
+      "weight": 18,
+      "description": "Muy común en bosques y selvas. Aletea al nivel del suelo para levantar la gravilla",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/16.png",
+      "generation": 1,
+      "evolvesFrom": null,
+      "evolvesTo": [
+        "pidgeotto"
+      ]
+    },
+    {
+      "id": 17,
+      "name": "PIDGEOTTO",
+      "nameEn": "pidgeotto",
+      "displayName": "Pidgeotto",
+      "types": [
+        "normal",
+        "flying"
+      ],
+      "height": 11,
+      "weight": 300,
+      "description": "Muy protector de su amplio territorio, este POKéMON picoteará ferozmente a todo intruso",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/17.png",
+      "generation": 1,
+      "evolvesFrom": "pidgey",
+      "evolvesTo": [
+        "pidgeot"
+      ]
+    },
+    {
+      "id": 18,
+      "name": "PIDGEOT",
+      "nameEn": "pidgeot",
+      "displayName": "Pidgeot",
+      "types": [
+        "normal",
+        "flying"
+      ],
+      "height": 15,
+      "weight": 395,
+      "description": "Cuando caza, vuela muy deprisa a ras del agua, y sorprende a inocentes presas como el MAGIKARP",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/18.png",
+      "generation": 1,
+      "evolvesFrom": "pidgeotto",
+      "evolvesTo": []
+    },
+    {
+      "id": 19,
+      "name": "RATTATA",
+      "nameEn": "rattata",
+      "displayName": "Rattata",
+      "types": [
+        "normal"
+      ],
+      "height": 3,
+      "weight": 35,
+      "description": "Cuando ataca lo muerde todo. Pequeño y muy rápido, es muy fácil de ver en muchos sitios",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/19.png",
+      "generation": 1,
+      "evolvesFrom": null,
+      "evolvesTo": [
+        "raticate"
+      ]
+    },
+    {
+      "id": 20,
+      "name": "RATICATE",
+      "nameEn": "raticate",
+      "displayName": "Raticate",
+      "types": [
+        "normal"
+      ],
+      "height": 7,
+      "weight": 185,
+      "description": "Utiliza sus bigotes para equilibrarse. Parece que si son cortados va más despacio",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/20.png",
+      "generation": 1,
+      "evolvesFrom": "rattata",
+      "evolvesTo": []
+    },
+    {
+      "id": 21,
+      "name": "SPEAROW",
+      "nameEn": "spearow",
+      "displayName": "Spearow",
+      "types": [
+        "normal",
+        "flying"
+      ],
+      "height": 3,
+      "weight": 20,
+      "description": "Come bichos en zonas de hierba. Agita sus cortas alas muy rápido para mantenerse en el aire",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/21.png",
+      "generation": 1,
+      "evolvesFrom": null,
+      "evolvesTo": [
+        "fearow"
+      ]
+    },
+    {
+      "id": 22,
+      "name": "FEAROW",
+      "nameEn": "fearow",
+      "displayName": "Fearow",
+      "types": [
+        "normal",
+        "flying"
+      ],
+      "height": 12,
+      "weight": 380,
+      "description": "Con sus enormes y magníficas alas, puede seguir volando sin tener que aterrizar para descansar",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/22.png",
+      "generation": 1,
+      "evolvesFrom": "spearow",
+      "evolvesTo": []
+    },
+    {
+      "id": 23,
+      "name": "EKANS",
+      "nameEn": "ekans",
+      "displayName": "Ekans",
+      "types": [
+        "poison"
+      ],
+      "height": 20,
+      "weight": 69,
+      "description": "Es muy silencioso y sigiloso. Come huevos de pájaros como los de PIDGEY y SPEAROW",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/23.png",
+      "generation": 1,
+      "evolvesFrom": null,
+      "evolvesTo": [
+        "arbok"
+      ]
+    },
+    {
+      "id": 24,
+      "name": "ARBOK",
+      "nameEn": "arbok",
+      "displayName": "Arbok",
+      "types": [
+        "poison"
+      ],
+      "height": 35,
+      "weight": 650,
+      "description": "Se dice que las feroces señales de alerta de su panza difieren de un área a otra",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/24.png",
+      "generation": 1,
+      "evolvesFrom": "ekans",
+      "evolvesTo": []
+    },
+    {
+      "id": 25,
+      "name": "PIKACHU",
+      "nameEn": "pikachu",
+      "displayName": "Pikachu",
+      "types": [
+        "electric"
+      ],
+      "height": 4,
+      "weight": 60,
+      "description": "Cuando varios de estos POKéMON se juntan, su energía puede causar fuertes tormentas",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/25.png",
+      "generation": 1,
+      "evolvesFrom": "pichu",
+      "evolvesTo": [
+        "raichu"
+      ]
+    },
+    {
+      "id": 26,
+      "name": "RAICHU",
+      "nameEn": "raichu",
+      "displayName": "Raichu",
+      "types": [
+        "electric"
+      ],
+      "height": 8,
+      "weight": 300,
+      "description": "Su larga cola le sirve para protegerse a sí mismo de su potente y alto voltaje",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/26.png",
+      "generation": 1,
+      "evolvesFrom": "pikachu",
+      "evolvesTo": []
+    },
+    {
+      "id": 27,
+      "name": "SANDSHREW",
+      "nameEn": "sandshrew",
+      "displayName": "Sandshrew",
+      "types": [
+        "ground"
+      ],
+      "height": 6,
+      "weight": 120,
+      "description": "Se oculta bajo tierra, en zonas áridas y alejadas del agua. Sólo emerge para cazar su comida",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/27.png",
+      "generation": 1,
+      "evolvesFrom": null,
+      "evolvesTo": [
+        "sandslash"
+      ]
+    },
+    {
+      "id": 28,
+      "name": "SANDSLASH",
+      "nameEn": "sandslash",
+      "displayName": "Sandslash",
+      "types": [
+        "ground"
+      ],
+      "height": 10,
+      "weight": 295,
+      "description": "Ante el peligro se acurruca en un espinoso ovillo. De esta forma puede rodar para atacar o escapar",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/28.png",
+      "generation": 1,
+      "evolvesFrom": "sandshrew",
+      "evolvesTo": []
+    },
+    {
+      "id": 29,
+      "name": "NIDORANF",
+      "nameEn": "nidoran-f",
+      "displayName": "Nidoran♀",
+      "types": [
+        "poison"
+      ],
+      "height": 4,
+      "weight": 70,
+      "description": "Aunque pequeñas, sus venenosas púas son muy peligrosas. La hembra tiene pequeños cuernos",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/29.png",
+      "generation": 1,
+      "evolvesFrom": null,
+      "evolvesTo": [
+        "nidorina"
+      ]
+    },
+    {
+      "id": 30,
+      "name": "NIDORINA",
+      "nameEn": "nidorina",
+      "displayName": "Nidorina",
+      "types": [
+        "poison"
+      ],
+      "height": 8,
+      "weight": 200,
+      "description": "El cuerno de la hembra crece lentamente. Prefiere ataques físicos como arañar y morder",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/30.png",
+      "generation": 1,
+      "evolvesFrom": "nidoran-f",
+      "evolvesTo": [
+        "nidoqueen"
+      ]
+    },
+    {
+      "id": 31,
+      "name": "NIDOQUEEN",
+      "nameEn": "nidoqueen",
+      "displayName": "Nidoqueen",
+      "types": [
+        "poison",
+        "ground"
+      ],
+      "height": 13,
+      "weight": 600,
+      "description": "Sus duras escamas lo protegen. Usa su gran corpulencia para ejecutar potentes movimientos",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/31.png",
+      "generation": 1,
+      "evolvesFrom": "nidorina",
+      "evolvesTo": []
+    },
+    {
+      "id": 32,
+      "name": "NIDORANM",
+      "nameEn": "nidoran-m",
+      "displayName": "Nidoran♂",
+      "types": [
+        "poison"
+      ],
+      "height": 5,
+      "weight": 90,
+      "description": "Estira sus orejas para sentir el peligro. Cuanto mayores sean sus cuernos, más fuerte su veneno",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/32.png",
+      "generation": 1,
+      "evolvesFrom": null,
+      "evolvesTo": [
+        "nidorino"
+      ]
+    },
+    {
+      "id": 33,
+      "name": "NIDORINO",
+      "nameEn": "nidorino",
+      "displayName": "Nidorino",
+      "types": [
+        "poison"
+      ],
+      "height": 9,
+      "weight": 195,
+      "description": "Un POKéMON agresivo, siempre listo para atacar. El cuerno de su cabeza segrega un potente veneno",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/33.png",
+      "generation": 1,
+      "evolvesFrom": "nidoran-m",
+      "evolvesTo": [
+        "nidoking"
+      ]
+    },
+    {
+      "id": 34,
+      "name": "NIDOKING",
+      "nameEn": "nidoking",
+      "displayName": "Nidoking",
+      "types": [
+        "poison",
+        "ground"
+      ],
+      "height": 14,
+      "weight": 620,
+      "description": "Usa su potente cola en combate para aplastar y oprimir a su presa. Después le rompe los huesos",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/34.png",
+      "generation": 1,
+      "evolvesFrom": "nidorino",
+      "evolvesTo": []
+    },
+    {
+      "id": 35,
+      "name": "CLEFAIRY",
+      "nameEn": "clefairy",
+      "displayName": "Clefairy",
+      "types": [
+        "fairy"
+      ],
+      "height": 6,
+      "weight": 75,
+      "description": "Su mágico y adorable aspecto atrae a la gente. Es raro y sólo aparece en ciertas áreas",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/35.png",
+      "generation": 1,
+      "evolvesFrom": "cleffa",
+      "evolvesTo": [
+        "clefable"
+      ]
+    },
+    {
+      "id": 36,
+      "name": "CLEFABLE",
+      "nameEn": "clefable",
+      "displayName": "Clefable",
+      "types": [
+        "fairy"
+      ],
+      "height": 13,
+      "weight": 400,
+      "description": "Un encantador y tímido POKéMON muy raro de ver. Corre y se oculta en cuanto siente que viene gente",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/36.png",
+      "generation": 1,
+      "evolvesFrom": "clefairy",
+      "evolvesTo": []
+    },
+    {
+      "id": 37,
+      "name": "VULPIX",
+      "nameEn": "vulpix",
+      "displayName": "Vulpix",
+      "types": [
+        "fire"
+      ],
+      "height": 6,
+      "weight": 99,
+      "description": "Cuando nace sólo tiene una cola, pero a medida que crece ésta se va dividiendo desde la punta",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/37.png",
+      "generation": 1,
+      "evolvesFrom": null,
+      "evolvesTo": [
+        "ninetales"
+      ]
+    },
+    {
+      "id": 38,
+      "name": "NINETALES",
+      "nameEn": "ninetales",
+      "displayName": "Ninetales",
+      "types": [
+        "fire"
+      ],
+      "height": 11,
+      "weight": 199,
+      "description": "Muy inteligente y vengativo. Agarrar una de sus colas podría causar 1000 años de maldición",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/38.png",
+      "generation": 1,
+      "evolvesFrom": "vulpix",
+      "evolvesTo": []
+    },
+    {
+      "id": 39,
+      "name": "JIGGLYPUFF",
+      "nameEn": "jigglypuff",
+      "displayName": "Jigglypuff",
+      "types": [
+        "normal",
+        "fairy"
+      ],
+      "height": 5,
+      "weight": 55,
+      "description": "Cuando sus ojos se iluminan, canta una secreta melodía con la que duerme a sus enemigos",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/39.png",
+      "generation": 1,
+      "evolvesFrom": "igglybuff",
+      "evolvesTo": [
+        "wigglytuff"
+      ]
+    },
+    {
+      "id": 40,
+      "name": "WIGGLYTUFF",
+      "nameEn": "wigglytuff",
+      "displayName": "Wigglytuff",
+      "types": [
+        "normal",
+        "fairy"
+      ],
+      "height": 10,
+      "weight": 120,
+      "description": "Su cuerpo es blando y gomoso. Cuando se enfada traga aire y se hincha enormemente",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/40.png",
+      "generation": 1,
+      "evolvesFrom": "jigglypuff",
+      "evolvesTo": []
+    },
+    {
+      "id": 41,
+      "name": "ZUBAT",
+      "nameEn": "zubat",
+      "displayName": "Zubat",
+      "types": [
+        "poison",
+        "flying"
+      ],
+      "height": 8,
+      "weight": 75,
+      "description": "Forma colonias en lugares oscuros. Usa ultrasonidos para identificar y acercarse a los objetivos",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/41.png",
+      "generation": 1,
+      "evolvesFrom": null,
+      "evolvesTo": [
+        "golbat"
+      ]
+    },
+    {
+      "id": 42,
+      "name": "GOLBAT",
+      "nameEn": "golbat",
+      "displayName": "Golbat",
+      "types": [
+        "poison",
+        "flying"
+      ],
+      "height": 16,
+      "weight": 550,
+      "description": "Cuando ataque, seguirá chupando energía de su víctima, aunque pese tanto que ya no pueda volar",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/42.png",
+      "generation": 1,
+      "evolvesFrom": "zubat",
+      "evolvesTo": []
+    },
+    {
+      "id": 43,
+      "name": "ODDISH",
+      "nameEn": "oddish",
+      "displayName": "Oddish",
+      "types": [
+        "grass",
+        "poison"
+      ],
+      "height": 5,
+      "weight": 54,
+      "description": "Durante el día entierra su cara en el suelo. Merodea por la noche plantando sus semillas",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/43.png",
+      "generation": 1,
+      "evolvesFrom": null,
+      "evolvesTo": [
+        "gloom"
+      ]
+    },
+    {
+      "id": 44,
+      "name": "GLOOM",
+      "nameEn": "gloom",
+      "displayName": "Gloom",
+      "types": [
+        "grass",
+        "poison"
+      ],
+      "height": 8,
+      "weight": 86,
+      "description": "El fluido que gotea de su boca no son babas. Es un néctar que usa para atraer a sus presas",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/44.png",
+      "generation": 1,
+      "evolvesFrom": "oddish",
+      "evolvesTo": [
+        "vileplume"
+      ]
+    },
+    {
+      "id": 45,
+      "name": "VILEPLUME",
+      "nameEn": "vileplume",
+      "displayName": "Vileplume",
+      "types": [
+        "grass",
+        "poison"
+      ],
+      "height": 12,
+      "weight": 186,
+      "description": "A mayor pétalo, más tóxico es su polen. Su cabeza es pesada y le cuesta mantenerla",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/45.png",
+      "generation": 1,
+      "evolvesFrom": "gloom",
+      "evolvesTo": []
+    },
+    {
+      "id": 46,
+      "name": "PARAS",
+      "nameEn": "paras",
+      "displayName": "Paras",
+      "types": [
+        "bug",
+        "grass"
+      ],
+      "height": 3,
+      "weight": 54,
+      "description": "Cava para chupar las raíces de los árboles. Las setas de su espalda crecen a sus expensas",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/46.png",
+      "generation": 1,
+      "evolvesFrom": null,
+      "evolvesTo": [
+        "parasect"
+      ]
+    },
+    {
+      "id": 47,
+      "name": "PARASECT",
+      "nameEn": "parasect",
+      "displayName": "Parasect",
+      "types": [
+        "bug",
+        "grass"
+      ],
+      "height": 10,
+      "weight": 295,
+      "description": "Una pareja de parásitos en la que la seta ha ocupado al bicho. Prefieren los sitios húmedos",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/47.png",
+      "generation": 1,
+      "evolvesFrom": "paras",
+      "evolvesTo": []
+    },
+    {
+      "id": 48,
+      "name": "VENONAT",
+      "nameEn": "venonat",
+      "displayName": "Venonat",
+      "types": [
+        "bug",
+        "poison"
+      ],
+      "height": 10,
+      "weight": 300,
+      "description": "Vive entre las sombras de altos árboles, donde come insectos. Le atrae la luz por la noche",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/48.png",
+      "generation": 1,
+      "evolvesFrom": null,
+      "evolvesTo": [
+        "venomoth"
+      ]
+    },
+    {
+      "id": 49,
+      "name": "VENOMOTH",
+      "nameEn": "venomoth",
+      "displayName": "Venomoth",
+      "types": [
+        "bug",
+        "poison"
+      ],
+      "height": 15,
+      "weight": 125,
+      "description": "El polvillo que cubre sus alas es de distinto color según el tipo de veneno que lleve",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/49.png",
+      "generation": 1,
+      "evolvesFrom": "venonat",
+      "evolvesTo": []
+    },
+    {
+      "id": 50,
+      "name": "DIGLETT",
+      "nameEn": "diglett",
+      "displayName": "Diglett",
+      "types": [
+        "ground"
+      ],
+      "height": 2,
+      "weight": 8,
+      "description": "Vive un metro por debajo del suelo, donde se alimenta de raíces. También aparece en la superficie",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/50.png",
+      "generation": 1,
+      "evolvesFrom": null,
+      "evolvesTo": [
+        "dugtrio"
+      ]
+    },
+    {
+      "id": 51,
+      "name": "DUGTRIO",
+      "nameEn": "dugtrio",
+      "displayName": "Dugtrio",
+      "types": [
+        "ground"
+      ],
+      "height": 7,
+      "weight": 333,
+      "description": "Un trío de DIGLETTs. Causa enormes terremotos cavando 80 km por debajo del suelo",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/51.png",
+      "generation": 1,
+      "evolvesFrom": "diglett",
+      "evolvesTo": []
+    },
+    {
+      "id": 52,
+      "name": "MEOWTH",
+      "nameEn": "meowth",
+      "displayName": "Meowth",
+      "types": [
+        "normal"
+      ],
+      "height": 4,
+      "weight": 42,
+      "description": "Adora los objetos redondos. Camina de noche por las calles en busca de monedas perdidas",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/52.png",
+      "generation": 1,
+      "evolvesFrom": null,
+      "evolvesTo": [
+        "persian"
+      ]
+    },
+    {
+      "id": 53,
+      "name": "PERSIAN",
+      "nameEn": "persian",
+      "displayName": "Persian",
+      "types": [
+        "normal"
+      ],
+      "height": 10,
+      "weight": 320,
+      "description": "Aunque es muy admirado por su pelo, es difícil de entrenar como mascota por su voluble maldad",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/53.png",
+      "generation": 1,
+      "evolvesFrom": "meowth",
+      "evolvesTo": []
+    },
+    {
+      "id": 54,
+      "name": "PSYDUCK",
+      "nameEn": "psyduck",
+      "displayName": "Psyduck",
+      "types": [
+        "water"
+      ],
+      "height": 8,
+      "weight": 196,
+      "description": "Aunque calma al enemigo con su vacía mirada, este POKéMON usará poderes psicoquinéticos",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/54.png",
+      "generation": 1,
+      "evolvesFrom": null,
+      "evolvesTo": [
+        "golduck"
+      ]
+    },
+    {
+      "id": 55,
+      "name": "GOLDUCK",
+      "nameEn": "golduck",
+      "displayName": "Golduck",
+      "types": [
+        "water"
+      ],
+      "height": 17,
+      "weight": 766,
+      "description": "Suele ser visto nadando elegante por los lagos. Es confundido con el monstruo japonés, Kappa",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/55.png",
+      "generation": 1,
+      "evolvesFrom": "psyduck",
+      "evolvesTo": []
+    },
+    {
+      "id": 56,
+      "name": "MANKEY",
+      "nameEn": "mankey",
+      "displayName": "Mankey",
+      "types": [
+        "fighting"
+      ],
+      "height": 5,
+      "weight": 280,
+      "description": "Se enfada muy fácilmente. Puede pasar de la tranquilidad a la ira en apenas un segundo",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/56.png",
+      "generation": 1,
+      "evolvesFrom": null,
+      "evolvesTo": [
+        "primeape"
+      ]
+    },
+    {
+      "id": 57,
+      "name": "PRIMEAPE",
+      "nameEn": "primeape",
+      "displayName": "Primeape",
+      "types": [
+        "fighting"
+      ],
+      "height": 10,
+      "weight": 320,
+      "description": "Siempre furioso y tenaz con sus patadas. Perseguirá a su presa hasta que la atrape",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/57.png",
+      "generation": 1,
+      "evolvesFrom": "mankey",
+      "evolvesTo": []
+    },
+    {
+      "id": 58,
+      "name": "GROWLITHE",
+      "nameEn": "growlithe",
+      "displayName": "Growlithe",
+      "types": [
+        "fire"
+      ],
+      "height": 7,
+      "weight": 190,
+      "description": "Gran defensor de su territorio. Ladrará y morderá para echar a los intrusos de su espacio",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/58.png",
+      "generation": 1,
+      "evolvesFrom": null,
+      "evolvesTo": [
+        "arcanine"
+      ]
+    },
+    {
+      "id": 59,
+      "name": "ARCANINE",
+      "nameEn": "arcanine",
+      "displayName": "Arcanine",
+      "types": [
+        "fire"
+      ],
+      "height": 19,
+      "weight": 1550,
+      "description": "Un POKéMON muy admirado desde la antigüedad por su belleza. Corre ágilmente como si tuviera alas",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/59.png",
+      "generation": 1,
+      "evolvesFrom": "growlithe",
+      "evolvesTo": []
+    },
+    {
+      "id": 60,
+      "name": "POLIWAG",
+      "nameEn": "poliwag",
+      "displayName": "Poliwag",
+      "types": [
+        "water"
+      ],
+      "height": 6,
+      "weight": 124,
+      "description": "Sus nuevas y pequeñas patas no le dejan correr. Parece que prefiere nadar a estar de pie",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/60.png",
+      "generation": 1,
+      "evolvesFrom": null,
+      "evolvesTo": [
+        "poliwhirl"
+      ]
+    },
+    {
+      "id": 61,
+      "name": "POLIWHIRL",
+      "nameEn": "poliwhirl",
+      "displayName": "Poliwhirl",
+      "types": [
+        "water"
+      ],
+      "height": 10,
+      "weight": 200,
+      "description": "Capaz de vivir dentro o fuera del agua. Fuera del agua suda para mantener su cuerpo baboso",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/61.png",
+      "generation": 1,
+      "evolvesFrom": "poliwag",
+      "evolvesTo": [
+        "poliwrath"
+      ]
+    },
+    {
+      "id": 62,
+      "name": "POLIWRATH",
+      "nameEn": "poliwrath",
+      "displayName": "Poliwrath",
+      "types": [
+        "water",
+        "fighting"
+      ],
+      "height": 13,
+      "weight": 540,
+      "description": "Experto nadador tanto en braza como en crawl. Gana fácilmente a todo nadador humano",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/62.png",
+      "generation": 1,
+      "evolvesFrom": "poliwhirl",
+      "evolvesTo": []
+    },
+    {
+      "id": 63,
+      "name": "ABRA",
+      "nameEn": "abra",
+      "displayName": "Abra",
+      "types": [
+        "psychic"
+      ],
+      "height": 9,
+      "weight": 195,
+      "description": "Con su capacidad de leer la mente, detecta cualquier peligro y se TELETRANSPORTA a un lugar seguro",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/63.png",
+      "generation": 1,
+      "evolvesFrom": null,
+      "evolvesTo": [
+        "kadabra"
+      ]
+    },
+    {
+      "id": 64,
+      "name": "KADABRA",
+      "nameEn": "kadabra",
+      "displayName": "Kadabra",
+      "types": [
+        "psychic"
+      ],
+      "height": 13,
+      "weight": 565,
+      "description": "Emite ondas-alfa especiales de su cuerpo que causan jaquecas a todo aquel que se acerca",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/64.png",
+      "generation": 1,
+      "evolvesFrom": "abra",
+      "evolvesTo": [
+        "alakazam"
+      ]
+    },
+    {
+      "id": 65,
+      "name": "ALAKAZAM",
+      "nameEn": "alakazam",
+      "displayName": "Alakazam",
+      "types": [
+        "psychic"
+      ],
+      "height": 15,
+      "weight": 480,
+      "description": "Su cerebro puede ganar al de un súper-ordenador. Tiene un cociente intelectual de 5000",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/65.png",
+      "generation": 1,
+      "evolvesFrom": "kadabra",
+      "evolvesTo": []
+    },
+    {
+      "id": 66,
+      "name": "MACHOP",
+      "nameEn": "machop",
+      "displayName": "Machop",
+      "types": [
+        "fighting"
+      ],
+      "height": 8,
+      "weight": 195,
+      "description": "Le encanta ser musculoso. Se entrena en todo tipo de arte marcial para ser aún más fuerte",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/66.png",
+      "generation": 1,
+      "evolvesFrom": null,
+      "evolvesTo": [
+        "machoke"
+      ]
+    },
+    {
+      "id": 67,
+      "name": "MACHOKE",
+      "nameEn": "machoke",
+      "displayName": "Machoke",
+      "types": [
+        "fighting"
+      ],
+      "height": 15,
+      "weight": 705,
+      "description": "Su musculoso cuerpo es tan fuerte que usa un cinto anti-fuerza para controlar sus movimientos",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/67.png",
+      "generation": 1,
+      "evolvesFrom": "machop",
+      "evolvesTo": [
+        "machamp"
+      ]
+    },
+    {
+      "id": 68,
+      "name": "MACHAMP",
+      "nameEn": "machamp",
+      "displayName": "Machamp",
+      "types": [
+        "fighting"
+      ],
+      "height": 16,
+      "weight": 1300,
+      "description": "Con sus fuertes músculos, lanza bestiales puñetazos y envía a su víctima al lejano horizonte",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/68.png",
+      "generation": 1,
+      "evolvesFrom": "machoke",
+      "evolvesTo": []
+    },
+    {
+      "id": 69,
+      "name": "BELLSPROUT",
+      "nameEn": "bellsprout",
+      "displayName": "Bellsprout",
+      "types": [
+        "grass",
+        "poison"
+      ],
+      "height": 7,
+      "weight": 40,
+      "description": "Un POKéMON carnívoro que caza insectos. Usa sus raíces para absorber humedad",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/69.png",
+      "generation": 1,
+      "evolvesFrom": null,
+      "evolvesTo": [
+        "weepinbell"
+      ]
+    },
+    {
+      "id": 70,
+      "name": "WEEPINBELL",
+      "nameEn": "weepinbell",
+      "displayName": "Weepinbell",
+      "types": [
+        "grass",
+        "poison"
+      ],
+      "height": 10,
+      "weight": 64,
+      "description": "Escupe POLVO- VENENO para envenenar al enemigo, y luego lo liquida con su ÁCIDO",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/70.png",
+      "generation": 1,
+      "evolvesFrom": "bellsprout",
+      "evolvesTo": [
+        "victreebel"
+      ]
+    },
+    {
+      "id": 71,
+      "name": "VICTREEBEL",
+      "nameEn": "victreebel",
+      "displayName": "Victreebel",
+      "types": [
+        "grass",
+        "poison"
+      ],
+      "height": 17,
+      "weight": 155,
+      "description": "Vive en grandes colonias en el interior de las junglas, aunque nadie ha podido verificarlo",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/71.png",
+      "generation": 1,
+      "evolvesFrom": "weepinbell",
+      "evolvesTo": []
+    },
+    {
+      "id": 72,
+      "name": "TENTACOOL",
+      "nameEn": "tentacool",
+      "displayName": "Tentacool",
+      "types": [
+        "water",
+        "poison"
+      ],
+      "height": 9,
+      "weight": 455,
+      "description": "Va a la deriva a poca profundidad. Si es pescado por accidente, el castigo será su punzante ácido",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/72.png",
+      "generation": 1,
+      "evolvesFrom": null,
+      "evolvesTo": [
+        "tentacruel"
+      ]
+    },
+    {
+      "id": 73,
+      "name": "TENTACRUEL",
+      "nameEn": "tentacruel",
+      "displayName": "Tentacruel",
+      "types": [
+        "water",
+        "poison"
+      ],
+      "height": 16,
+      "weight": 550,
+      "description": "De tentáculos cortos, cuando caza los extiende para atrapar e inmovilizar a su presa",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/73.png",
+      "generation": 1,
+      "evolvesFrom": "tentacool",
+      "evolvesTo": []
+    },
+    {
+      "id": 74,
+      "name": "GEODUDE",
+      "nameEn": "geodude",
+      "displayName": "Geodude",
+      "types": [
+        "rock",
+        "ground"
+      ],
+      "height": 4,
+      "weight": 200,
+      "description": "Aparece en llanos y montañas. Semejantes a las rocas, la gente se tropieza con ellos o los pisa",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/74.png",
+      "generation": 1,
+      "evolvesFrom": null,
+      "evolvesTo": [
+        "graveler"
+      ]
+    },
+    {
+      "id": 75,
+      "name": "GRAVELER",
+      "nameEn": "graveler",
+      "displayName": "Graveler",
+      "types": [
+        "rock",
+        "ground"
+      ],
+      "height": 10,
+      "weight": 1050,
+      "description": "Se mueve rodando cuesta abajo. Rueda sobre todo obstáculo sin frenar o cambiar de dirección",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/75.png",
+      "generation": 1,
+      "evolvesFrom": "geodude",
+      "evolvesTo": [
+        "golem"
+      ]
+    },
+    {
+      "id": 76,
+      "name": "GOLEM",
+      "nameEn": "golem",
+      "displayName": "Golem",
+      "types": [
+        "rock",
+        "ground"
+      ],
+      "height": 14,
+      "weight": 3000,
+      "description": "Su cuerpo rocoso es súper duro. Soporta las explosiones de dinamita sin sufrir daños",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/76.png",
+      "generation": 1,
+      "evolvesFrom": "graveler",
+      "evolvesTo": []
+    },
+    {
+      "id": 77,
+      "name": "PONYTA",
+      "nameEn": "ponyta",
+      "displayName": "Ponyta",
+      "types": [
+        "fire"
+      ],
+      "height": 10,
+      "weight": 300,
+      "description": "Sus cascos son 10 veces más duros que el diamante. Puede pisotear cualquier cosa en poco tiempo",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/77.png",
+      "generation": 1,
+      "evolvesFrom": null,
+      "evolvesTo": [
+        "rapidash"
+      ]
+    },
+    {
+      "id": 78,
+      "name": "RAPIDASH",
+      "nameEn": "rapidash",
+      "displayName": "Rapidash",
+      "types": [
+        "fire"
+      ],
+      "height": 17,
+      "weight": 950,
+      "description": "Muy competitivo, este POKéMON perseguirá a todo lo que se mueva rápido, esperando ganarle",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/78.png",
+      "generation": 1,
+      "evolvesFrom": "ponyta",
+      "evolvesTo": []
+    },
+    {
+      "id": 79,
+      "name": "SLOWPOKE",
+      "nameEn": "slowpoke",
+      "displayName": "Slowpoke",
+      "types": [
+        "water",
+        "psychic"
+      ],
+      "height": 12,
+      "weight": 360,
+      "description": "Increíblemente lento y torpe. Tardará 5 segundos en sentir dolor si es atacado",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/79.png",
+      "generation": 1,
+      "evolvesFrom": null,
+      "evolvesTo": [
+        "slowbro"
+      ]
+    },
+    {
+      "id": 80,
+      "name": "SLOWBRO",
+      "nameEn": "slowbro",
+      "displayName": "Slowbro",
+      "types": [
+        "water",
+        "psychic"
+      ],
+      "height": 16,
+      "weight": 785,
+      "description": "Dicen que el SHELLDER pegado a la cola de SLOWPOKE se nutre de los residuos del anfitrión",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/80.png",
+      "generation": 1,
+      "evolvesFrom": "slowpoke",
+      "evolvesTo": []
+    },
+    {
+      "id": 81,
+      "name": "MAGNEMITE",
+      "nameEn": "magnemite",
+      "displayName": "Magnemite",
+      "types": [
+        "electric",
+        "steel"
+      ],
+      "height": 3,
+      "weight": 60,
+      "description": "Anula la gravedad para mantenerse en el aire. Sin previo aviso usa la ONDATRUENO y parecidos",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/81.png",
+      "generation": 1,
+      "evolvesFrom": null,
+      "evolvesTo": [
+        "magneton"
+      ]
+    },
+    {
+      "id": 82,
+      "name": "MAGNETON",
+      "nameEn": "magneton",
+      "displayName": "Magneton",
+      "types": [
+        "electric",
+        "steel"
+      ],
+      "height": 10,
+      "weight": 600,
+      "description": "Están formados por MAGNEMITEs unidos. Suelen aparecer cuando arden las manchas solares",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/82.png",
+      "generation": 1,
+      "evolvesFrom": "magnemite",
+      "evolvesTo": []
+    },
+    {
+      "id": 83,
+      "name": "FARFETCHD",
+      "nameEn": "farfetchd",
+      "displayName": "Farfetch’d",
+      "types": [
+        "normal",
+        "flying"
+      ],
+      "height": 8,
+      "weight": 150,
+      "description": "La ramita de cebollas verdes que lleva es su arma. Suele usarla como una espada",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/83.png",
+      "generation": 1,
+      "evolvesFrom": null,
+      "evolvesTo": []
+    },
+    {
+      "id": 84,
+      "name": "DODUO",
+      "nameEn": "doduo",
+      "displayName": "Doduo",
+      "types": [
+        "normal",
+        "flying"
+      ],
+      "height": 14,
+      "weight": 392,
+      "description": "Un pájaro que compensa su pobre vuelo caminando muy rápidamente. Deja enormes huellas",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/84.png",
+      "generation": 1,
+      "evolvesFrom": null,
+      "evolvesTo": [
+        "dodrio"
+      ]
+    },
+    {
+      "id": 85,
+      "name": "DODRIO",
+      "nameEn": "dodrio",
+      "displayName": "Dodrio",
+      "types": [
+        "normal",
+        "flying"
+      ],
+      "height": 18,
+      "weight": 852,
+      "description": "Para tramar sus planes usa sus tres cerebros. Cuando 2 cabezas duermen, la otra sigue despierta",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/85.png",
+      "generation": 1,
+      "evolvesFrom": "doduo",
+      "evolvesTo": []
+    },
+    {
+      "id": 86,
+      "name": "SEEL",
+      "nameEn": "seel",
+      "displayName": "Seel",
+      "types": [
+        "water"
+      ],
+      "height": 11,
+      "weight": 900,
+      "description": "El cuerno que sobresale de su cabeza es muy duro. Suele usarlo para romper el hielo",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/86.png",
+      "generation": 1,
+      "evolvesFrom": null,
+      "evolvesTo": [
+        "dewgong"
+      ]
+    },
+    {
+      "id": 87,
+      "name": "DEWGONG",
+      "nameEn": "dewgong",
+      "displayName": "Dewgong",
+      "types": [
+        "water",
+        "ice"
+      ],
+      "height": 17,
+      "weight": 1200,
+      "description": "Guarda energía térmica en su cuerpo. Nada a 8 nudos sin parar hasta en aguas muy frías",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/87.png",
+      "generation": 1,
+      "evolvesFrom": "seel",
+      "evolvesTo": []
+    },
+    {
+      "id": 88,
+      "name": "GRIMER",
+      "nameEn": "grimer",
+      "displayName": "Grimer",
+      "types": [
+        "poison"
+      ],
+      "height": 9,
+      "weight": 300,
+      "description": "Aparece en zonas asquerosas. Crece absorbiendo los residuos tóxicos expulsados por las fábricas",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/88.png",
+      "generation": 1,
+      "evolvesFrom": null,
+      "evolvesTo": [
+        "muk"
+      ]
+    },
+    {
+      "id": 89,
+      "name": "MUK",
+      "nameEn": "muk",
+      "displayName": "Muk",
+      "types": [
+        "poison"
+      ],
+      "height": 12,
+      "weight": 300,
+      "description": "Está cubierto por un repugnante lodo. Es tan tóxico que hasta sus huellas son venenosas",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/89.png",
+      "generation": 1,
+      "evolvesFrom": "grimer",
+      "evolvesTo": []
+    },
+    {
+      "id": 90,
+      "name": "SHELLDER",
+      "nameEn": "shellder",
+      "displayName": "Shellder",
+      "types": [
+        "water"
+      ],
+      "height": 3,
+      "weight": 40,
+      "description": "Su caparazón repele cualquier tipo de ataque. Sólo cuando abre su caparazón es vulnerable",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/90.png",
+      "generation": 1,
+      "evolvesFrom": null,
+      "evolvesTo": [
+        "cloyster"
+      ]
+    },
+    {
+      "id": 91,
+      "name": "CLOYSTER",
+      "nameEn": "cloyster",
+      "displayName": "Cloyster",
+      "types": [
+        "water",
+        "ice"
+      ],
+      "height": 15,
+      "weight": 1325,
+      "description": "Cuando es atacado lanza sus cuernos con gran rapidez. Sus entrañas jamás han sido vistas",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/91.png",
+      "generation": 1,
+      "evolvesFrom": "shellder",
+      "evolvesTo": []
+    },
+    {
+      "id": 92,
+      "name": "GASTLY",
+      "nameEn": "gastly",
+      "displayName": "Gastly",
+      "types": [
+        "ghost",
+        "poison"
+      ],
+      "height": 13,
+      "weight": 1,
+      "description": "Casi invisible, este gaseoso POKéMON cubre al enemigo y lo adormece sin previo aviso",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/92.png",
+      "generation": 1,
+      "evolvesFrom": null,
+      "evolvesTo": [
+        "haunter"
+      ]
+    },
+    {
+      "id": 93,
+      "name": "HAUNTER",
+      "nameEn": "haunter",
+      "displayName": "Haunter",
+      "types": [
+        "ghost",
+        "poison"
+      ],
+      "height": 16,
+      "weight": 1,
+      "description": "Por su habilidad para atravesar muros de piedra, se dice que viene de otra dimensión",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/93.png",
+      "generation": 1,
+      "evolvesFrom": "gastly",
+      "evolvesTo": [
+        "gengar"
+      ]
+    },
+    {
+      "id": 94,
+      "name": "GENGAR",
+      "nameEn": "gengar",
+      "displayName": "Gengar",
+      "types": [
+        "ghost",
+        "poison"
+      ],
+      "height": 15,
+      "weight": 405,
+      "description": "En luna llena, a este POKéMON le gusta imitar las sombras de la gente y burlarse de sus miedos",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/94.png",
+      "generation": 1,
+      "evolvesFrom": "haunter",
+      "evolvesTo": []
+    },
+    {
+      "id": 95,
+      "name": "ONIX",
+      "nameEn": "onix",
+      "displayName": "Onix",
+      "types": [
+        "rock",
+        "ground"
+      ],
+      "height": 88,
+      "weight": 2100,
+      "description": "Cuando crece, las partes rocosas de su cuerpo se endurecen. Acaba pareciéndose a un diamante negro",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/95.png",
+      "generation": 1,
+      "evolvesFrom": null,
+      "evolvesTo": []
+    },
+    {
+      "id": 96,
+      "name": "DROWZEE",
+      "nameEn": "drowzee",
+      "displayName": "Drowzee",
+      "types": [
+        "psychic"
+      ],
+      "height": 10,
+      "weight": 324,
+      "description": "Adormece a sus enemigos y se come sus sueños. A veces se pone enfermo si come pesadillas",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/96.png",
+      "generation": 1,
+      "evolvesFrom": null,
+      "evolvesTo": [
+        "hypno"
+      ]
+    },
+    {
+      "id": 97,
+      "name": "HYPNO",
+      "nameEn": "hypno",
+      "displayName": "Hypno",
+      "types": [
+        "psychic"
+      ],
+      "height": 16,
+      "weight": 756,
+      "description": "Cuando mira al enemigo, usa una mezcla de movimientos PSI, como la HIPNOSIS y la CONFUSIÓN",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/97.png",
+      "generation": 1,
+      "evolvesFrom": "drowzee",
+      "evolvesTo": []
+    },
+    {
+      "id": 98,
+      "name": "KRABBY",
+      "nameEn": "krabby",
+      "displayName": "Krabby",
+      "types": [
+        "water"
+      ],
+      "height": 4,
+      "weight": 65,
+      "description": "Sus pinzas son potentes armas, además de usarlas para equilibrarse cuando camina lateralmente",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/98.png",
+      "generation": 1,
+      "evolvesFrom": null,
+      "evolvesTo": [
+        "kingler"
+      ]
+    },
+    {
+      "id": 99,
+      "name": "KINGLER",
+      "nameEn": "kingler",
+      "displayName": "Kingler",
+      "types": [
+        "water"
+      ],
+      "height": 13,
+      "weight": 600,
+      "description": "La pinza más grande tiene una enorme potencia, pero su gran tamaño la hace poco manejable",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/99.png",
+      "generation": 1,
+      "evolvesFrom": "krabby",
+      "evolvesTo": []
+    },
+    {
+      "id": 100,
+      "name": "VOLTORB",
+      "nameEn": "voltorb",
+      "displayName": "Voltorb",
+      "types": [
+        "electric"
+      ],
+      "height": 5,
+      "weight": 104,
+      "description": "Suele vivir en centrales de energía. Mucha gente muere al confundirlo con una # BALL",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/100.png",
+      "generation": 1,
+      "evolvesFrom": null,
+      "evolvesTo": [
+        "electrode"
+      ]
+    },
+    {
+      "id": 101,
+      "name": "ELECTRODE",
+      "nameEn": "electrode",
+      "displayName": "Electrode",
+      "types": [
+        "electric"
+      ],
+      "height": 12,
+      "weight": 666,
+      "description": "Almacena energía eléctrica a gran presión. Suele explosionar ante la más mínima provocación",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/101.png",
+      "generation": 1,
+      "evolvesFrom": "voltorb",
+      "evolvesTo": []
+    },
+    {
+      "id": 102,
+      "name": "EXEGGCUTE",
+      "nameEn": "exeggcute",
+      "displayName": "Exeggcute",
+      "types": [
+        "grass",
+        "psychic"
+      ],
+      "height": 4,
+      "weight": 25,
+      "description": "Son muy parecidos a los huevos. Cuando se les molesta, se agrupan y atacan todos juntos",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/102.png",
+      "generation": 1,
+      "evolvesFrom": null,
+      "evolvesTo": [
+        "exeggutor"
+      ]
+    },
+    {
+      "id": 103,
+      "name": "EXEGGUTOR",
+      "nameEn": "exeggutor",
+      "displayName": "Exeggutor",
+      "types": [
+        "grass",
+        "psychic"
+      ],
+      "height": 20,
+      "weight": 1200,
+      "description": "Dice la leyenda que en raras ocasiones una de sus cabezas cae y sobrevive como un EXEGGCUTE",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/103.png",
+      "generation": 1,
+      "evolvesFrom": "exeggcute",
+      "evolvesTo": []
+    },
+    {
+      "id": 104,
+      "name": "CUBONE",
+      "nameEn": "cubone",
+      "displayName": "Cubone",
+      "types": [
+        "ground"
+      ],
+      "height": 4,
+      "weight": 65,
+      "description": "Como no se quita nunca su casco- calavera, nadie le ha visto la cara a este POKéMON",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/104.png",
+      "generation": 1,
+      "evolvesFrom": null,
+      "evolvesTo": [
+        "marowak"
+      ]
+    },
+    {
+      "id": 105,
+      "name": "MAROWAK",
+      "nameEn": "marowak",
+      "displayName": "Marowak",
+      "types": [
+        "ground"
+      ],
+      "height": 10,
+      "weight": 450,
+      "description": "El hueso que lleva es su gran arma. Lo lanza hábilmente como un boomerang dejándolos KO",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/105.png",
+      "generation": 1,
+      "evolvesFrom": "cubone",
+      "evolvesTo": []
+    },
+    {
+      "id": 106,
+      "name": "HITMONLEE",
+      "nameEn": "hitmonlee",
+      "displayName": "Hitmonlee",
+      "types": [
+        "fighting"
+      ],
+      "height": 15,
+      "weight": 498,
+      "description": "Si tiene prisa, sus patas se extenderán. Corre suavemente con zancadas extra-largas",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/106.png",
+      "generation": 1,
+      "evolvesFrom": "tyrogue",
+      "evolvesTo": []
+    },
+    {
+      "id": 107,
+      "name": "HITMONCHAN",
+      "nameEn": "hitmonchan",
+      "displayName": "Hitmonchan",
+      "types": [
+        "fighting"
+      ],
+      "height": 14,
+      "weight": 502,
+      "description": "Aunque parezca que no hace nada, sus rápidos puñetazos-voleas son imposibles de ver",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/107.png",
+      "generation": 1,
+      "evolvesFrom": "tyrogue",
+      "evolvesTo": []
+    },
+    {
+      "id": 108,
+      "name": "LICKITUNG",
+      "nameEn": "lickitung",
+      "displayName": "Lickitung",
+      "types": [
+        "normal"
+      ],
+      "height": 12,
+      "weight": 655,
+      "description": "Su lengua se extiende como la de un camaleón. Cuando lame a sus enemigos, éstos se estremecen",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/108.png",
+      "generation": 1,
+      "evolvesFrom": null,
+      "evolvesTo": []
+    },
+    {
+      "id": 109,
+      "name": "KOFFING",
+      "nameEn": "koffing",
+      "displayName": "Koffing",
+      "types": [
+        "poison"
+      ],
+      "height": 6,
+      "weight": 10,
+      "description": "Como encierra varios tipos de gases tóxicos en su cuerpo, suele explosionar sin previo aviso",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/109.png",
+      "generation": 1,
+      "evolvesFrom": null,
+      "evolvesTo": [
+        "weezing"
+      ]
+    },
+    {
+      "id": 110,
+      "name": "WEEZING",
+      "nameEn": "weezing",
+      "displayName": "Weezing",
+      "types": [
+        "poison"
+      ],
+      "height": 12,
+      "weight": 95,
+      "description": "Donde se junten 2 tipos de gases venenosos, 2 KOFFINGs podrán fusionarse en un WEEZING",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/110.png",
+      "generation": 1,
+      "evolvesFrom": "koffing",
+      "evolvesTo": []
+    },
+    {
+      "id": 111,
+      "name": "RHYHORN",
+      "nameEn": "rhyhorn",
+      "displayName": "Rhyhorn",
+      "types": [
+        "ground",
+        "rock"
+      ],
+      "height": 10,
+      "weight": 1150,
+      "description": "Sus huesos son 1000 veces más macizos que los humanos. Famoso por su gran fuerza",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/111.png",
+      "generation": 1,
+      "evolvesFrom": null,
+      "evolvesTo": [
+        "rhydon"
+      ]
+    },
+    {
+      "id": 112,
+      "name": "RHYDON",
+      "nameEn": "rhydon",
+      "displayName": "Rhydon",
+      "types": [
+        "ground",
+        "rock"
+      ],
+      "height": 19,
+      "weight": 1200,
+      "description": "Protegido por una piel tipo-escudo, puede vivir en lava líquida a 3.600 grados de temperatura",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/112.png",
+      "generation": 1,
+      "evolvesFrom": "rhyhorn",
+      "evolvesTo": []
+    },
+    {
+      "id": 113,
+      "name": "CHANSEY",
+      "nameEn": "chansey",
+      "displayName": "Chansey",
+      "types": [
+        "normal"
+      ],
+      "height": 11,
+      "weight": 346,
+      "description": "Un raro y evasivo POKéMON que, según dicen, trae la felicidad a aquellos que lo atrapan",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/113.png",
+      "generation": 1,
+      "evolvesFrom": "happiny",
+      "evolvesTo": []
+    },
+    {
+      "id": 114,
+      "name": "TANGELA",
+      "nameEn": "tangela",
+      "displayName": "Tangela",
+      "types": [
+        "grass"
+      ],
+      "height": 10,
+      "weight": 350,
+      "description": "Todo su cuerpo está cubierto con anchas cintas del tipo-alga. Éstas se mueven cuando camina",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/114.png",
+      "generation": 1,
+      "evolvesFrom": null,
+      "evolvesTo": []
+    },
+    {
+      "id": 115,
+      "name": "KANGASKHAN",
+      "nameEn": "kangaskhan",
+      "displayName": "Kangaskhan",
+      "types": [
+        "normal"
+      ],
+      "height": 22,
+      "weight": 800,
+      "description": "El bebé no suele salir de la segura bolsa de su madre hasta que cumple los tres años",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/115.png",
+      "generation": 1,
+      "evolvesFrom": null,
+      "evolvesTo": []
+    },
+    {
+      "id": 116,
+      "name": "HORSEA",
+      "nameEn": "horsea",
+      "displayName": "Horsea",
+      "types": [
+        "water"
+      ],
+      "height": 4,
+      "weight": 80,
+      "description": "Famoso por derribar a bichos volantes lanzando tinta desde la superficie del agua",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/116.png",
+      "generation": 1,
+      "evolvesFrom": null,
+      "evolvesTo": [
+        "seadra"
+      ]
+    },
+    {
+      "id": 117,
+      "name": "SEADRA",
+      "nameEn": "seadra",
+      "displayName": "Seadra",
+      "types": [
+        "water"
+      ],
+      "height": 12,
+      "weight": 250,
+      "description": "Puede nadar hacia atrás moviendo rápidamente sus aletas pectorales y su robusta cola",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/117.png",
+      "generation": 1,
+      "evolvesFrom": "horsea",
+      "evolvesTo": []
+    },
+    {
+      "id": 118,
+      "name": "GOLDEEN",
+      "nameEn": "goldeen",
+      "displayName": "Goldeen",
+      "types": [
+        "water"
+      ],
+      "height": 6,
+      "weight": 150,
+      "description": "La aleta de su cola se hincha como un elegante traje de baile. Es llamado Reina del Agua",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/118.png",
+      "generation": 1,
+      "evolvesFrom": null,
+      "evolvesTo": [
+        "seaking"
+      ]
+    },
+    {
+      "id": 119,
+      "name": "SEAKING",
+      "nameEn": "seaking",
+      "displayName": "Seaking",
+      "types": [
+        "water"
+      ],
+      "height": 13,
+      "weight": 390,
+      "description": "En otoño, cuando se reproducen, pueden ser vistos nadando con energía por ríos y arroyos",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/119.png",
+      "generation": 1,
+      "evolvesFrom": "goldeen",
+      "evolvesTo": []
+    },
+    {
+      "id": 120,
+      "name": "STARYU",
+      "nameEn": "staryu",
+      "displayName": "Staryu",
+      "types": [
+        "water"
+      ],
+      "height": 8,
+      "weight": 345,
+      "description": "Un enigmático POKéMON que puede regenerar con facilidad todo apéndice que pierda luchando",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/120.png",
+      "generation": 1,
+      "evolvesFrom": null,
+      "evolvesTo": [
+        "starmie"
+      ]
+    },
+    {
+      "id": 121,
+      "name": "STARMIE",
+      "nameEn": "starmie",
+      "displayName": "Starmie",
+      "types": [
+        "water",
+        "psychic"
+      ],
+      "height": 11,
+      "weight": 800,
+      "description": "Su núcleo central brilla con los 7 colores del arco iris. Es valorado como gema por algunos",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/121.png",
+      "generation": 1,
+      "evolvesFrom": "staryu",
+      "evolvesTo": []
+    },
+    {
+      "id": 122,
+      "name": "MRMIME",
+      "nameEn": "mr-mime",
+      "displayName": "Mr. Mime",
+      "types": [
+        "psychic",
+        "fairy"
+      ],
+      "height": 13,
+      "weight": 545,
+      "description": "Si alguien lo interrumpe mientras excava, él le abofeteará con sus enormes manos",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/122.png",
+      "generation": 1,
+      "evolvesFrom": "mime-jr",
+      "evolvesTo": []
+    },
+    {
+      "id": 123,
+      "name": "SCYTHER",
+      "nameEn": "scyther",
+      "displayName": "Scyther",
+      "types": [
+        "bug",
+        "flying"
+      ],
+      "height": 15,
+      "weight": 560,
+      "description": "Con una agilidad y velocidad tipo- ninja, puede crear la ilusión de que hay más de uno",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/123.png",
+      "generation": 1,
+      "evolvesFrom": null,
+      "evolvesTo": []
+    },
+    {
+      "id": 124,
+      "name": "JYNX",
+      "nameEn": "jynx",
+      "displayName": "Jynx",
+      "types": [
+        "ice",
+        "psychic"
+      ],
+      "height": 14,
+      "weight": 406,
+      "description": "Mueve sus caderas seductoramente al caminar. Puede hacer que la gente baile con él al unísono",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/124.png",
+      "generation": 1,
+      "evolvesFrom": "smoochum",
+      "evolvesTo": []
+    },
+    {
+      "id": 125,
+      "name": "ELECTABUZZ",
+      "nameEn": "electabuzz",
+      "displayName": "Electabuzz",
+      "types": [
+        "electric"
+      ],
+      "height": 11,
+      "weight": 300,
+      "description": "Suelen andar por las centrales eléctricas, pero también merodean y causan grandes apagones",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/125.png",
+      "generation": 1,
+      "evolvesFrom": "elekid",
+      "evolvesTo": []
+    },
+    {
+      "id": 126,
+      "name": "MAGMAR",
+      "nameEn": "magmar",
+      "displayName": "Magmar",
+      "types": [
+        "fire"
+      ],
+      "height": 13,
+      "weight": 445,
+      "description": "Su cuerpo siempre arde con un brillo naranja, con el que se oculta entre las llamas",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/126.png",
+      "generation": 1,
+      "evolvesFrom": "magby",
+      "evolvesTo": []
+    },
+    {
+      "id": 127,
+      "name": "PINSIR",
+      "nameEn": "pinsir",
+      "displayName": "Pinsir",
+      "types": [
+        "bug"
+      ],
+      "height": 15,
+      "weight": 550,
+      "description": "Si no consigue triturar a su víctima con sus pinzas, le dará vueltas y le arrojará lejos",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/127.png",
+      "generation": 1,
+      "evolvesFrom": null,
+      "evolvesTo": []
+    },
+    {
+      "id": 128,
+      "name": "TAUROS",
+      "nameEn": "tauros",
+      "displayName": "Tauros",
+      "types": [
+        "normal"
+      ],
+      "height": 14,
+      "weight": 884,
+      "description": "Cuando ve a un enemigo, carga ferozmente con su cuerpo azotando sus largas colas",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/128.png",
+      "generation": 1,
+      "evolvesFrom": null,
+      "evolvesTo": []
+    },
+    {
+      "id": 129,
+      "name": "MAGIKARP",
+      "nameEn": "magikarp",
+      "displayName": "Magikarp",
+      "types": [
+        "water"
+      ],
+      "height": 9,
+      "weight": 100,
+      "description": "En un pasado lejano, era más fuerte que sus horribles descendientes de hoy en día",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/129.png",
+      "generation": 1,
+      "evolvesFrom": null,
+      "evolvesTo": [
+        "gyarados"
+      ]
+    },
+    {
+      "id": 130,
+      "name": "GYARADOS",
+      "nameEn": "gyarados",
+      "displayName": "Gyarados",
+      "types": [
+        "water",
+        "flying"
+      ],
+      "height": 65,
+      "weight": 2350,
+      "description": "Poco visto en la naturaleza. Enorme y malo, es capaz de destruir ciudades enteras de un ataque",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/130.png",
+      "generation": 1,
+      "evolvesFrom": "magikarp",
+      "evolvesTo": []
+    },
+    {
+      "id": 131,
+      "name": "LAPRAS",
+      "nameEn": "lapras",
+      "displayName": "Lapras",
+      "types": [
+        "water",
+        "ice"
+      ],
+      "height": 25,
+      "weight": 2200,
+      "description": "Un POKéMON que ha sido cazado casi hasta la extinción. Puede llevar a la gente por el agua",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/131.png",
+      "generation": 1,
+      "evolvesFrom": null,
+      "evolvesTo": []
+    },
+    {
+      "id": 132,
+      "name": "DITTO",
+      "nameEn": "ditto",
+      "displayName": "Ditto",
+      "types": [
+        "normal"
+      ],
+      "height": 3,
+      "weight": 40,
+      "description": "Puede copiar el código genético de un enemigo y transformarse en una réplica de éste",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/132.png",
+      "generation": 1,
+      "evolvesFrom": null,
+      "evolvesTo": []
+    },
+    {
+      "id": 133,
+      "name": "EEVEE",
+      "nameEn": "eevee",
+      "displayName": "Eevee",
+      "types": [
+        "normal"
+      ],
+      "height": 3,
+      "weight": 65,
+      "description": "De irregular código genético, puede mutar si se le expone a la radiación de los elementos-ROCA",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/133.png",
+      "generation": 1,
+      "evolvesFrom": null,
+      "evolvesTo": [
+        "vaporeon",
+        "jolteon",
+        "flareon"
+      ]
+    },
+    {
+      "id": 134,
+      "name": "VAPOREON",
+      "nameEn": "vaporeon",
+      "displayName": "Vaporeon",
+      "types": [
+        "water"
+      ],
+      "height": 10,
+      "weight": 290,
+      "description": "Vive cerca del agua. Su larga cola termina en una aleta muy parecida a la de una sirena",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/134.png",
+      "generation": 1,
+      "evolvesFrom": "eevee",
+      "evolvesTo": []
+    },
+    {
+      "id": 135,
+      "name": "JOLTEON",
+      "nameEn": "jolteon",
+      "displayName": "Jolteon",
+      "types": [
+        "electric"
+      ],
+      "height": 8,
+      "weight": 245,
+      "description": "Acumula iones negativos en la atmósfera para lanzar rayos de 10000 voltios de potencia",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/135.png",
+      "generation": 1,
+      "evolvesFrom": "eevee",
+      "evolvesTo": []
+    },
+    {
+      "id": 136,
+      "name": "FLAREON",
+      "nameEn": "flareon",
+      "displayName": "Flareon",
+      "types": [
+        "fire"
+      ],
+      "height": 9,
+      "weight": 250,
+      "description": "Cuando almacena energía térmica en su cuerpo, su temperatura puede subir a más de 1600 grados",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/136.png",
+      "generation": 1,
+      "evolvesFrom": "eevee",
+      "evolvesTo": []
+    },
+    {
+      "id": 137,
+      "name": "PORYGON",
+      "nameEn": "porygon",
+      "displayName": "Porygon",
+      "types": [
+        "normal"
+      ],
+      "height": 8,
+      "weight": 365,
+      "description": "Un POKéMON formado por códigos de programación. Se mueve libre en el ciberespacio",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/137.png",
+      "generation": 1,
+      "evolvesFrom": null,
+      "evolvesTo": []
+    },
+    {
+      "id": 138,
+      "name": "OMANYTE",
+      "nameEn": "omanyte",
+      "displayName": "Omanyte",
+      "types": [
+        "rock",
+        "water"
+      ],
+      "height": 4,
+      "weight": 75,
+      "description": "Aunque extinto, en algunas ocasiones puede ser resucitado genéticamente de los fósiles",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/138.png",
+      "generation": 1,
+      "evolvesFrom": null,
+      "evolvesTo": [
+        "omastar"
+      ]
+    },
+    {
+      "id": 139,
+      "name": "OMASTAR",
+      "nameEn": "omastar",
+      "displayName": "Omastar",
+      "types": [
+        "rock",
+        "water"
+      ],
+      "height": 10,
+      "weight": 350,
+      "description": "Un prehistórico POKéMON que murió cuando su pesada concha le impidió atrapar a sus presas",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/139.png",
+      "generation": 1,
+      "evolvesFrom": "omanyte",
+      "evolvesTo": []
+    },
+    {
+      "id": 140,
+      "name": "KABUTO",
+      "nameEn": "kabuto",
+      "displayName": "Kabuto",
+      "types": [
+        "rock",
+        "water"
+      ],
+      "height": 5,
+      "weight": 115,
+      "description": "Un POKéMON resucitado de un fósil, encontrado en lo que hace eones fuera el fondo oceánico",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/140.png",
+      "generation": 1,
+      "evolvesFrom": null,
+      "evolvesTo": [
+        "kabutops"
+      ]
+    },
+    {
+      "id": 141,
+      "name": "KABUTOPS",
+      "nameEn": "kabutops",
+      "displayName": "Kabutops",
+      "types": [
+        "rock",
+        "water"
+      ],
+      "height": 13,
+      "weight": 405,
+      "description": "Con su impecable forma es un gran nadador. Corta a su presa con sus garras y absorbe sus fluidos",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/141.png",
+      "generation": 1,
+      "evolvesFrom": "kabuto",
+      "evolvesTo": []
+    },
+    {
+      "id": 142,
+      "name": "AERODACTYL",
+      "nameEn": "aerodactyl",
+      "displayName": "Aerodactyl",
+      "types": [
+        "rock",
+        "flying"
+      ],
+      "height": 18,
+      "weight": 590,
+      "description": "Un prehistórico y feroz POKéMON que ataca con sus colmillos la garganta del enemigo",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/142.png",
+      "generation": 1,
+      "evolvesFrom": null,
+      "evolvesTo": []
+    },
+    {
+      "id": 143,
+      "name": "SNORLAX",
+      "nameEn": "snorlax",
+      "displayName": "Snorlax",
+      "types": [
+        "normal"
+      ],
+      "height": 21,
+      "weight": 4600,
+      "description": "Es muy vago. Sólo come y duerme. A medida que engorda se vuelve cada vez más perezoso",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/143.png",
+      "generation": 1,
+      "evolvesFrom": "munchlax",
+      "evolvesTo": []
+    },
+    {
+      "id": 144,
+      "name": "ARTICUNO",
+      "nameEn": "articuno",
+      "displayName": "Articuno",
+      "types": [
+        "ice",
+        "flying"
+      ],
+      "height": 17,
+      "weight": 554,
+      "description": "Un legendario pájaro POKéMON. Se aparece a la gente que se ha perdido en las heladas montañas",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/144.png",
+      "generation": 1,
+      "evolvesFrom": null,
+      "evolvesTo": []
+    },
+    {
+      "id": 145,
+      "name": "ZAPDOS",
+      "nameEn": "zapdos",
+      "displayName": "Zapdos",
+      "types": [
+        "electric",
+        "flying"
+      ],
+      "height": 16,
+      "weight": 526,
+      "description": "Un legendario pájaro POKéMON. Dicen que aparece entre las nubes lanzando enormes rayos brillantes",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/145.png",
+      "generation": 1,
+      "evolvesFrom": null,
+      "evolvesTo": []
+    },
+    {
+      "id": 146,
+      "name": "MOLTRES",
+      "nameEn": "moltres",
+      "displayName": "Moltres",
+      "types": [
+        "fire",
+        "flying"
+      ],
+      "height": 20,
+      "weight": 600,
+      "description": "Más conocido como el legendario pájaro de fuego. Con cada aleteo crea brillantes llamas",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/146.png",
+      "generation": 1,
+      "evolvesFrom": null,
+      "evolvesTo": []
+    },
+    {
+      "id": 147,
+      "name": "DRATINI",
+      "nameEn": "dratini",
+      "displayName": "Dratini",
+      "types": [
+        "dragon"
+      ],
+      "height": 18,
+      "weight": 33,
+      "description": "Considerado como un mítico POKéMON durante años hasta que fue encontrada una colonia submarina",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/147.png",
+      "generation": 1,
+      "evolvesFrom": null,
+      "evolvesTo": [
+        "dragonair"
+      ]
+    },
+    {
+      "id": 148,
+      "name": "DRAGONAIR",
+      "nameEn": "dragonair",
+      "displayName": "Dragonair",
+      "types": [
+        "dragon"
+      ],
+      "height": 40,
+      "weight": 165,
+      "description": "Un místico POKéMON rodeado de una sutil aura y con capacidad de cambiar la climatología",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/148.png",
+      "generation": 1,
+      "evolvesFrom": "dratini",
+      "evolvesTo": [
+        "dragonite"
+      ]
+    },
+    {
+      "id": 149,
+      "name": "DRAGONITE",
+      "nameEn": "dragonite",
+      "displayName": "Dragonite",
+      "types": [
+        "dragon",
+        "flying"
+      ],
+      "height": 22,
+      "weight": 2100,
+      "description": "Un POKéMON marino que es muy raro de ver. Dicen que es tan inteligente como los humanos",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/149.png",
+      "generation": 1,
+      "evolvesFrom": "dragonair",
+      "evolvesTo": []
+    },
+    {
+      "id": 150,
+      "name": "MEWTWO",
+      "nameEn": "mewtwo",
+      "displayName": "Mewtwo",
+      "types": [
+        "psychic"
+      ],
+      "height": 20,
+      "weight": 1220,
+      "description": "Fue creado por un científico tras años de horribles experimentos de ingeniería genética",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/150.png",
+      "generation": 1,
+      "evolvesFrom": null,
+      "evolvesTo": []
+    },
+    {
+      "id": 151,
+      "name": "MEW",
+      "nameEn": "mew",
+      "displayName": "Mew",
+      "types": [
+        "psychic"
+      ],
+      "height": 4,
+      "weight": 40,
+      "description": "Es tan raro que muchos expertos opinan que es sólo una ilusión. Sólo unos pocos lo han visto",
+      "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/151.png",
+      "generation": 1,
+      "evolvesFrom": null,
+      "evolvesTo": []
+    }
+  ]
+}

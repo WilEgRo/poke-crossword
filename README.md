@@ -1,0 +1,146 @@
+# Poke-Crucigrama
+
+Crucigrama por turnos con Pokémon. Fangame no oficial, hecho por fans,
+sin fines de lucro, sin publicidad, sin login obligatorio y sin tracking.
+
+> **Disclaimer:** Poke-Crucigrama es un fangame no oficial. No está
+> afiliado a Nintendo, Game Freak ni The Pokémon Company, y no tiene
+> ninguna relación comercial con ellos. Pokémon y sus personajes son
+> marcas registradas de sus respectivos dueños. Este proyecto es solo
+> para aprender y jugar, sin lucro y sin publicidad.
+
+## Cómo se juega
+
+1. Elegí una generación (en el MVP solo está habilitada la Gen 1 · Kanto).
+2. Tocá una casilla del tablero y después una letra del mazo de 5.
+   Solo entra la letra correcta.
+3. Cada letra correcta suma **1 punto**. Al completar una palabra,
+   ganás puntos extra iguales a su longitud.
+4. El botón **Pista** revela una letra de la palabra seleccionada
+   (esa letra no suma punto, pero la palabra completada sí da su bonus).
+5. **Comprobar** te dice cuántas palabras te faltan. **Nueva partida**
+   genera otro crucigrama.
+6. No hay límite de tiempo. La partida se guarda sola en tu navegador
+   (localStorage) y el historial queda guardado en tu dispositivo.
+
+Las pistas son descripciones de la Pokédex y datos del Pokémon
+(tipo, evolución, rasgos). Además, la palabra seleccionada muestra
+su sprite como pista visual.
+
+## La dinámica, inspirada sin copiar
+
+La dinámica está inspirada en Crossword Master de Easybrain
+(crucigrama por turnos, mazo de letras, puntos por letra y extra por
+palabra, pistas, autoguardado), según el análisis clean-room en
+`~/workspace/reverse-lab/notes/crossword-puzzles.md`.
+
+No se copió su código, sus assets, sus gráficos ni su interfaz pixel
+por pixel: la mecánica se reimplementó desde cero y la interfaz es
+propia, con componentes, colores y textos nuestros.
+
+## Cómo correrlo
+
+Requisitos: Node.js 20+ y npm.
+
+```bash
+npm install
+npm run dev
+```
+
+Abrí http://localhost:5173 en el navegador.
+
+Para producción:
+
+```bash
+npm run build
+npm run preview
+```
+
+## Estructura
+
+```
+src/
+  main.tsx            Entrada de React
+  App.tsx             Pantalla principal y flujo del juego
+  index.css           Estilos (Tailwind)
+  lib/
+    pokemon.ts        Tipos + catálogo embebido de respaldo
+    pokemon-data.ts   CAPA DE DATOS: getPokemonById, getPokemonByGeneration,
+                      searchPokemon (único punto de acceso a datos)
+    crossword.ts      Generador de crucigramas (código propio)
+    game.ts           Puntos, mazo, pistas, autoguardado e historial
+  data/
+    gen1.json         Base local Gen 1 (generada con el seed, no a mano)
+scripts/
+  seed-pokeapi.mjs   Genera src/data/gen1.json desde PokéAPI (una sola vez)
+  components/
+    CrosswordBoard.tsx   Tablero 13x13
+    LetterDeck.tsx       Mazo de 5 letras
+    CluesPanel.tsx       Pistas horizontales y verticales
+    GenerationSelector.tsx  Selector de generación
+    HistoryPanel.tsx     Historial local de partidas
+```
+
+## Capa de datos (decisión de arquitectura)
+
+**MVP: JSON local.** Para la Gen 1 el JSON local está bien: son 151
+Pokémon, unos cientos de KB. No vale la pena una base de datos
+todavía.
+
+**El acceso a datos está aislado detrás de una capa:**
+`src/lib/pokemon-data.ts`, con funciones como `getPokemonById`,
+`getPokemonByGeneration` y `searchPokemon`. El juego y la UI nunca
+leen el JSON directamente ni llaman a ninguna API: todo pasa por
+esa capa.
+
+**Migración a base de datos, decidida después:** cuando estén las
+9 generaciones (más de 1.000 Pokémon), la fuente podrá cambiar a
+SQLite, Postgres o IndexedDB. Solo cambiará `pokemon-data.ts`
+(y, si la fuente pasa a ser asíncrona, el punto de carga en
+`App.newGame`). El generador de crucigramas, las reglas del juego
+y la UI no se tocan.
+
+## Cómo funciona la generación de pistas (datos locales, sin llamadas en vivo a PokéAPI)
+
+**El juego no llama a PokéAPI al jugar: cero llamadas en vivo.**
+Todos los datos viven en `src/data/gen1.json`, una base local con,
+por cada Pokémon de la Gen 1: id, nombre en español e inglés, tipos,
+altura, peso, descripción de Pokédex en español, URL del sprite,
+generación y evoluciones básicas.
+
+Esa base se genera **una sola vez** con el script:
+
+```bash
+node scripts/seed-pokeapi.mjs
+```
+
+El script descarga los datos desde PokéAPI (https://pokeapi.co),
+una API REST pública y gratuita, y escribe `src/data/gen1.json`.
+Respeta su límite (100 peticiones por minuto) con holgura: espera
+700 ms entre peticiones (~85/min) y reintenta si falla. Son 2
+peticiones por Pokémon (especie + Pokémon) x 151, unos 4 minutos.
+El script es solo para regenerar la base, no se corre al jugar.
+
+Si el JSON no existe (por ejemplo, en un clon fresco sin correr el
+seed), el juego usa un catálogo embebido de 29 Pokémon de la Gen 1
+en `src/lib/pokemon.ts`, con pistas propias basadas en su tipo y
+rasgos, así que siempre se puede jugar sin conexión. Los sprites se
+cargan de la URL pública de sprites de PokéAPI cuando hay red; sin
+red, el juego funciona igual, solo sin la imagen.
+
+## Qué queda para después
+
+- Generaciones 2 a 9 (el selector ya las lista como "próximamente").
+- Oponente virtual, como en el original.
+- Modo contra un amigo (local o en línea).
+- Ocultar las respuestas de verificación hasta terminar la partida.
+- Pistas con imagen (silueta del Pokémon) y más variedad de pistas.
+- Guardado en la nube con login opcional (hoy el historial es local).
+
+## Licencia y notas legales
+
+Código propio del proyecto, para uso no comercial. Los datos de
+Pokémon provienen de PokéAPI (descargados una sola vez con el seed
+y guardados en local, sin llamadas en vivo al jugar); los sprites
+se cargan desde la URL pública de sprites de PokéAPI. No se
+incluyen assets, código ni gráficos del juego original.
