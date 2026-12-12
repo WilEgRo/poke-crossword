@@ -202,6 +202,35 @@ de recortes no es la causa (con el tope levantado, Fácil A sigue
 0/10). Las plantillas de bandas anteriores sí se llenaban 20/20,
 pero violaban las reglas de Wilson (preguntas verticales en la
 columna 1 y ~45 respuestas de 1 letra por tablero) y se borraron.
+
+**Ataque al primer vertical (2026-12-12, aprobado por Wilson):
+14 diseños nuevos probados, ninguno se llena.** Se probó
+acortar el primer vertical (columna 1 corta, vertical de 6 en
+10x10 y de 5 en 7x7), que empiece más abajo (barra de pistas en
+la columna 1 o 2), partirlo con una pista interior, romper el
+rectángulo con escaleras y quiebres centrales (10x10 y 12x12),
+liberar celdas del vertical con abreviaturas de 1 letra,
+elegir el vertical primero en el solver, recortes de 2 letras
+y quitar el tope de recortes: **todos 0/20**. El efecto es
+"pegarle al topo": acortar el vertical solo mueve el asesino a
+la siguiente columna (con la barra, el asesino pasa a la
+columna 2; liberando 2 celdas, la columna 1 se arregla pero el
+asesino pasa a la columna 3). El que más se acercó fue la barra
+en la columna 1 (10/18 huecos llenos antes de morir), pero
+viola la regla de Wilson (pregunta vertical en la columna 1);
+entre los que respetan las reglas, el mejor es partir la
+columna 2 en la fila 3 (9/19 huecos). **Prueba de
+insatisfacibilidad**: Fácil A no tiene ningún llenado ni sin
+tope de candidatos ni de recortes (búsqueda exhaustiva, el
+árbol se agota en 27.946 nodos); Clásica exploró 1.258.600
+nodos en 900 s sin encontrar llenado. La geometría no deja
+romper el rectángulo: con 100% de llenado, sin huecos de 3-4
+y con tope de 4 de 1 letra y 3 de 2, como mucho se rompen 2-3
+columnas y siempre quedan 4 o más columnas completas de 9
+letras cruzando 9 horizontales de 9 (un cuadrado de palabras
+9x9). Ver `docs/vocabulario-investigacion.md`, última sección,
+con la tabla completa de los 14 diseños.
+
 El camino para que las plantillas se llenen es ampliar el
 vocabulario no-Pokémon (ciudades, líderes y objetos de Gen 2-9,
 que hoy siguen siendo solo Gen 1) o aceptar más huecos de 1

@@ -87,3 +87,42 @@ Mecánica implementada en `src/lib/crossword.ts` (`fillTemplate`):
 - **Pista con patrón (corrección de Wilson)**: la pista NUNCA muestra el nombre completo en texto, eso sería regalar la pregunta. Solo el sprite + un patrón con la mayoría de las letras ocultas y 1-2 reveladas: palabra completa corta (<= 6 letras) -> primera y última (EEVEE -> `E___E`); palabra completa larga -> solo la primera (CHARIZARD -> `C________`); recorte por prefijo -> las letras colocadas + `…` (`CHARIZAR…`); comodín -> las letras fijas + `_` (`CHARIZAR_`). El patrón del recorte muestra letras que ya están en el tablero, así que no regala nada que el jugador no vea en la cuadrícula. `validatePuzzle` verifica que el patrón nunca sea el nombre completo. Clave de guardado v6 -> v7 (las partidas viejas no cargan, como en los cambios de versión anteriores).
 
 Resultado medido (2026-12-12, `scripts/test-generator.ts`, 20 intentos por plantilla, 50 partidas por dificultad, 150/150 válidas, 0 errores): **las plantillas SIGUEN sin llenarse ni con recortes y comodines: 0/20 en las 5**. El hueco que las mata es siempre el primer vertical de la izquierda (en los 20 intentos de cada plantilla): Fácil A y B, vertical de 6 en (1,2); Clásica, vertical de 9 en (1,1); Rincón, vertical de 9 en (1,4); Esquina, vertical de 9 en (1,2). Sus letras son las primeras letras de las palabras horizontales que lo cruzan, y ninguna palabra del vocabulario (ni completa, ni recortada, ni comodín) encaja con esa combinación. El tope de recortes NO es la causa: con el tope levantado (12 recortes en Fácil A) sigue 0/10 con los mismos nodos. El generador cae al respaldo por cruces en las 3 dificultades (recortes 0,00 por partida ahí, porque el respaldo no usa recortes): Fácil fill mediano 0,60 con 5 palabras, Medio 0,56 con 8, Difícil 0,53 con 11. Regresión Starmie OK: ninguna pista ni patrón revela el nombre.
+
+## Ataque al primer vertical de la izquierda (2026-12-12, aprobado por Wilson)
+
+Wilson aprobó atacar el punto exacto que mata las plantillas: el primer vertical de la izquierda. Se probaron 14 diseños nuevos en Python con una réplica fiel del solver TS (MRV + completas + recortes + comodines + abreviaturas, tope 6+6 y tope de recortes real), validada contra el solver TS real: **los nodos y el hueco que mata coinciden exactamente** (D4 1.057, D6 860, D1 924, E1 1.283 nodos/intento, mismo hueco que mata). Los finalistas se verificaron además con `fillTemplate` real (0/5 en D4, D6, D1 y E1).
+
+### Diseños probados (20 intentos c/u, tope 6+6 y tope de recortes real)
+
+| Diseño | Reglas | Éxito | Nodos/intento | Profundidad máx. | Hueco que mata |
+|---|---|---|---|---|---|
+| D1 columna 1 corta (vertical de 6) | 3 separadoras en col 0 | 0/20 | 924 | 7/18 | vertical de 6 en (1,1) |
+| D2 D1 + escalera derecha | 5 separadoras en col 0 | 0/20 | 734 | 7/20 | vertical de 6 en (1,1) |
+| D3 barra en col 1 filas 1-2 (vertical arranca fila 3) | **VIOLA regla: pregunta vertical en col 1** | 0/20 | 1.192 | 10/18 | vertical de 9 en (1,2) |
+| D3' barra en col 2 filas 1-2 | 1 separadora | 0/20 | 637 | 7/18 | vertical de 9 en (1,3) |
+| D4 split col 2 en fila 3 (2+6) | OK | 0/20 | 1.057 | 9/19 | vertical de 9 en (1,1) |
+| D6 D1 + escalera + split (3,2) | 5 separadoras en col 0 | 0/20 | 860 | 7/19 | vertical de 6 en (1,1) |
+| D7 fila 3 triple pista (2,3,4) + D1 | 3 separadoras en col 0 | 0/20 | 880 | 6/21 | vertical de 6 en (1,1) |
+| D9 cocina-completa (barra + col 2 corta + split col 3 + escalera) | **VIOLA regla (barra en col 1)** | 0/20 | 1.348 | 7/20 | vertical de 7 en (1,2) |
+| G1 Clásica + 2 celdas libres en el vertical (filas 2 y 8) | OK | 0/20 | 1.067 | 7/18 | vertical de 9 en (1,3) |
+| G2 Clásica + 3 celdas libres (filas 2, 5, 8) | 5 huecos de 1 (máx 4) | 0/20 | 1.063 | 8/19 | vertical de 9 en (1,3) |
+| E1 Fácil col 1 corta (vertical de 5) | 1 separadora | 0/20 | 1.283 | 8/12 | vertical de 6 en (1,2) |
+| E2 E1 + doble split col 6 | 1 separadora | 0/20 | 1.084 | 7/12 | vertical de 6 en (1,2) |
+| F1 Difícil col 1 corta (vertical de 8) | 3 separadoras | 0/20 | 757 | 6/22 | vertical de 8 en (1,1) |
+| F2 Difícil quiebres centrales (3,6),(6,3),(6,9) | OK | 0/20 | 799 | 5/28 | vertical de 11 en (1,1) |
+
+### Hallazgos
+
+- **Efecto "whack-a-mole" (pegarle al topo)**: acortar el primer vertical NO lo arregla, solo mueve el asesino a la siguiente columna. D1/D2/D6/D7 acortan el vertical de la columna 1 de 9 a 6 y el asesino pasa a ser ese mismo vertical de 6. D3 (barra) lo baja a 7 en la columna 1 y el asesino pasa a la columna 2 (9 letras). G1 libera 2 celdas del vertical con abreviaturas de 1 letra y la columna 1 deja de ser el problema, pero el asesino pasa a la columna 3. Cada arreglo local mueve el problema a la derecha; para arreglar TODAS las columnas harían falta celdas libres en cada una, o sea el diseño de bandas que Wilson ya rechazó.
+- **El que más se acercó**: D3 (barra en col 1, 10/18 huecos llenos antes de morir) y E1 (8/12, el 67% del tablero), pero D3 viola la regla de Wilson (pregunta vertical en la columna 1) y E1 igual muere en el vertical de 6 de la columna 2. Entre los que respetan las reglas, el mejor es D4 (9/19 huecos, vertical de 9 en (1,1)).
+- **Orden del solver (vertical primero)**: no ayuda. Con el vertical primero, las 5 plantillas viejas siguen 0/20 (solo cambia el hueco que mata y suben los nodos). Si la geometría es insatisfacible, el orden no la salva.
+- **Recorte de 2 letras (palabra L+2 recortada a L)**: tampoco ayuda (Clásica, D6 y D9 siguen 0/20). Y sería estirar la regla de Wilson (él dijo que queda fuera UNA letra).
+- **Sin tope de recortes**: tampoco (D4, D6, D1 y E1 siguen 0/20). El tope no es la causa.
+- **Por qué muere el primer vertical (medido)**: en el rectángulo 6x5 de Fácil A, cada columna del vertical necesita una palabra cuyas letras sean letras que los horizontales tienen en esa posición. En la columna 1 (segunda letra de los horizontales de 5) solo hay 15 letras distintas posibles, y solo 38 de las 216 palabras de 6 letras son compatibles. En el 9x9 cada columna por separado tiene 201-285 verticales compatibles de 285, así que el problema no es una columna sola: es la restricción CONJUNTA de las 9 columnas a la vez (un cuadrado de palabras 9x9).
+- **Prueba de insatisfacibilidad (Fácil A)**: búsqueda exhaustiva SIN tope de candidatos ni de recortes: **no existe ningún llenado, el árbol se agota en 27.946 nodos (3,8 s), profundidad máxima 8/11 huecos**. No es el tope 6+6 del solver: sin tope tampoco se llena. Clásica (10x10) exhaustiva: 1.258.600 nodos en 900 s sin encontrar llenado y sin agotar el árbol (tiempo agotado, no es prueba, pero el solver con tope agota su árbol en 1.038 nodos).
+- **Por qué la geometría no deja romper el rectángulo**: con 100% de llenado, sin huecos de 3-4 y con tope de 4 de 1 letra y 3 de 2, una columna de 10x10 solo se puede partir en las filas 2, 3, 7 u 8 (una sola pista: 1+7, 2+6, 6+2, 7+1) o en 2 y 8 (1+5+1), y cada pista interior necesita compañeras en su fila para no crear huecos de 3-4, lo que quema el presupuesto de huecos de 1-2 letras. Como mucho se rompen 2-3 columnas; siempre quedan 4 o más columnas completas de 9 letras cruzando 9 horizontales de 9: un cuadrado de palabras 9x9 que el vocabulario no puede llenar.
+- **Conflictos de reglas encontrados**: acortar la columna 1 desde abajo (D1, D2, D6, D7, E1, E2, F1) deja 1-5 celdas separadoras azules sin pista en la columna 0 (la columna de preguntas deja de ser toda preguntas); es el mismo defecto que ya tienen Fácil A/B. La barra en la columna 1 (D3, D9) crea una pregunta vertical en la columna 1, contra la regla de Wilson. Ninguna de las dos cosas es error de `validatePuzzle`, pero van contra lo que Wilson pidió.
+
+### Conclusión (2026-12-12)
+
+Ninguna de las 14 plantillas nuevas se llena. No se implementó ninguna en `src/lib/crossword.ts` (las 5 viejas se mantienen: no estorban, el generador las prueba y cae al respaldo). El tablero que juega hoy es el del generador por cruces (Fácil 0,60/5 palabras, Medio 0,56/8, Difícil 0,53/11, 150/150 válidas). Para que una plantilla densa se llene hace falta una decisión de Wilson: ampliar el vocabulario no-Pokémon (ciudades, líderes y objetos de Gen 2-9), aceptar más huecos de 1 letra como el original, o relajar alguna regla de las plantillas (por ejemplo, permitir la barra con pregunta vertical en la columna 1, que es el diseño que más se acercó: D3, 10/18 huecos).
