@@ -25,29 +25,92 @@ sin fines de lucro, sin publicidad, sin login obligatorio y sin tracking.
    tu navegador (localStorage) y el historial queda guardado en tu
    dispositivo.
 
-Las pistas son descripciones de la Pokédex y datos del Pokémon
-(tipo, evolución, rasgos). Además, la palabra seleccionada muestra
-su sprite como pista visual.
+Las pistas viven **dentro del tablero**, en casillas de pista
+justo antes de cada palabra, como en el crucigrama escandinavo:
+un sprite del Pokémon o un texto corto con su tipo (por ejemplo
+`TIPO BICHO`). La pista **nunca dice el nombre ni el N.º** del
+Pokémon: adivinar el nombre es el juego. Cuando una palabra se
+completa, ahí sí se muestra su nombre.
+
+## Reglas escandinavas (código propio, en `src/lib/crossword.ts`)
+
+1. **Cada palabra tiene una sola pista**, en la casilla justo
+   antes de su primera letra, con flecha ▶ (horizontal) o ▼
+   (vertical).
+2. **La pista nunca revela la respuesta**: ni el nombre en inglés
+   ni en español, ni el N.º.
+3. **Todo tramo de letras de largo ≥ 2 es una palabra
+   registrada**: no quedan letras sueltas ni palabras sin pista.
+4. **Dos palabras de la misma dirección no comparten casilla de
+   pista**, y una casilla de pista nunca es casilla de letra.
+5. **El resto del tablero son casillas bloqueadas** (azul, sin
+   contenido), como en la referencia. Medido en 50 partidas: el
+   llenado mediano de letras+pistas es 0,56 — con nombres largos
+   (mediana 7 letras) el rectángulo no se llena al 100%, ni en el
+   original (su fila superior y varios huecos son celdas
+   bloqueadas vacías). El generador busca el tablero más denso
+   posible: corrige los cruces, apila palabras en la misma
+   columna/fila (mediana 8 palabras por partida, máx 10) y dibuja
+   el resto como bloqueado.
+
+El panel inferior muestra **la misma pista que la casilla del
+tablero** (una sola fuente de verdad): si la pista es un sprite,
+se ve el mismo sprite; si es texto, el mismo texto. No hay una
+descripción de Pokédex distinta en el panel que contradiga al
+tablero.
+
+Validación automática: `scripts/test-generator.ts` genera partidas
+y comprueba las reglas 1–4 en cada una, más una regresión que
+verifica que ninguna pista contenga el nombre de su Pokémon
+(última corrida: 50/50 válidas, 0 errores).
 
 ## La dinámica, inspirada sin copiar
 
 La dinámica está inspirada en Crossword Master de Easybrain
 (crucigrama por turnos, mazo de letras, puntos por letra y extra por
 palabra, pistas, autoguardado), según el análisis clean-room en
-`~/workspace/reverse-lab/notes/crossword-puzzles.md`.
+`~/workspace/reverse-lab/notes/crossword-puzzles.md` (sección 9).
+
+Lo que el análisis con REA encontró en el APK (sin descompilar
+código ni extraer assets, solo listado del zip y `strings` sobre
+los metadatos):
+
+- Unity 2022.3.62f2 con IL2CPP; las pantallas viven dentro de
+  Unity, no como actividades de Android.
+- **Los niveles NO se generan en el dispositivo: vienen
+  pre-autorizados.** El APK trae 270 archivos de nivel
+  (`assets/BuiltInData/Android/Levels/<idioma>/cmcs_level_<id>_<timestamp>.bytes`,
+  20 por idioma) con rejilla `RLevel` / `Cell2`, y descarga
+  catálogos remotos desde `s3-ca-cmcs.easybrain.com`.
+- Cada palabra tiene **una pista, de un solo tipo** (`ClueType`:
+  `ClueVideo`, `ClueOdd`, `ClueConnection`), en un mapa
+  palabra→pista (`BuildClueWordMap`).
+- Las pistas son objetos dentro de las casillas (`GridCellView`,
+  `TextHintObjectsPool`, `ICellHintAnimator`), no un panel aparte.
+- El mazo se rellena de forma pseudoaleatoria con las letras que
+  quedan (`PseudorandomRefillEasyLettersProvider` /
+  `PseudorandomRefillHardLettersProvider`).
+- El oponente no juega en vivo: sus jugadas están precalculadas y
+  se reproducen con animación (`OpponentMove`,
+  `ExtractOpponentMoves`).
+
+Nuestro juego aplica lo mismo con código propio: niveles
+generados en el momento (porque no tenemos niveles pre-autorizados),
+una pista por palabra dentro de la casilla, mazo pseudoaleatorio y
+oponente que hoy solo suma puntos al pasar (el oponente que juega
+letras queda para después).
 
 ## La interfaz, igual pero diferente
 
 La pantalla del juego sigue la disposición de la captura de
 referencia que eligió Wilson (Crossword Master adaptado a Pokémon):
 barra superior con atrás y ajustes, marcador **Tú vs Oponente**,
-cinta **Poké Cruci / Nivel**, tablero estilo escandinavo con una
-columna de pistas a la izquierda (sprite + nombre + N.º del Pokémon,
-o un texto corto tipo TIPO...), palabra seleccionada resaltada en
-amarillo, mazo de 5 fichas beige con el botón **+**, instrucción
-"¡Toca una casilla del tablero y después una letra!" y barra de
-acciones **Cambiar / Pasar / Palabra / Pista**, cada una con 1 uso
-por partida.
+cinta **Poké Cruci / Nivel** en flujo normal sobre el tablero
+(sin tapar ninguna casilla), tablero estilo escandinavo con las
+pistas dentro de las casillas (sprite o texto corto con flecha),
+palabra seleccionada resaltada en amarillo, mazo de 5 fichas beige
+con el botón **+**, y barra de acciones **Cambiar / Pasar /
+Palabra / Pista**, cada una con 1 uso por partida.
 
 **Sin monedas**: no hay píldora de monedas ni tienda, por decisión
 de Wilson.
@@ -91,10 +154,11 @@ src/
     gen1.json         Base local Gen 1 (generada con el seed, no a mano)
 scripts/
   seed-pokeapi.mjs   Genera src/data/gen1.json desde PokéAPI (una sola vez)
+  test-generator.ts  Valida las reglas escandinavas en muchas partidas
   components/
-    CrosswordBoard.tsx   Tablero 10x10 estilo escandinavo, con columna de pistas
+    CrosswordBoard.tsx   Tablero 10x10 estilo escandinavo, pistas dentro de las casillas
     LetterDeck.tsx       Mazo de 5 fichas beige + botón +
-    CluesPanel.tsx       Pistas horizontales y verticales
+    CluesPanel.tsx       Lista de pistas (la misma pista del tablero)
     GenerationSelector.tsx  Selector de generación
     HistoryPanel.tsx     Historial local de partidas
 ```
@@ -153,7 +217,7 @@ red, el juego funciona igual, solo sin la imagen.
   2 puntos cuando se pasa el turno).
 - Modo contra un amigo (local o en línea).
 - Ocultar las respuestas de verificación hasta terminar la partida.
-- Pistas con imagen (silueta del Pokémon) y más variedad de pistas.
+- Más variedad de pistas (silueta del Pokémon, pista por evolución o rasgos).
 - Guardado en la nube con login opcional (hoy el historial es local).
 
 ## Licencia y notas legales

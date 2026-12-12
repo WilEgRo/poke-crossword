@@ -260,9 +260,10 @@ export default function App() {
               <span className="font-medium text-slate-500">Oponente</span>
             </div>
 
-            {/* Tablero con cinta de nivel, como en la referencia. */}
-            <div className="relative pt-3">
-              <div className="absolute -left-1 top-0 z-10 -rotate-2 shadow">
+            {/* Cinta de nivel en flujo normal, arriba del tablero:
+                antes era absoluta y tapaba la casilla de pista. */}
+            <div className="flex justify-start">
+              <div className="-rotate-2 shadow">
                 <div className="bg-[#2a75bb] px-2 py-0.5 text-xs font-extrabold text-white">
                   Poké Cruci
                 </div>
@@ -270,8 +271,8 @@ export default function App() {
                   Nivel {level}
                 </div>
               </div>
-              <CrosswordBoard game={game} puzzle={game.puzzle} onSelectCell={handleSelectCell} />
             </div>
+            <CrosswordBoard game={game} puzzle={game.puzzle} onSelectCell={handleSelectCell} />
 
             {/* Mazo de letras + botón +. */}
             <LetterDeck
@@ -346,27 +347,43 @@ export default function App() {
               </button>
             </div>
 
-            {/* Palabra seleccionada. */}
+            {/* Palabra seleccionada: LA MISMA pista que su casilla
+                del tablero (una sola fuente de verdad). La casilla
+                nunca muestra el nombre, así que el panel tampoco:
+                si la pista es el sprite, el panel muestra ese mismo
+                sprite y pregunta el nombre; si es texto, muestra
+                ese mismo texto. El nombre solo aparece cuando la
+                palabra está completa. */}
             {selectedWord && (
               <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-3 shadow-sm">
-                <img
-                  src={selectedWord.pokemon.spriteUrl}
-                  alt={`Sprite de ${selectedWord.pokemon.displayName}`}
-                  width={72}
-                  height={72}
-                  loading="lazy"
-                  className="h-16 w-16 object-contain"
-                />
+                {selectedWord.clue.kind === 'sprite' && selectedWord.clue.spriteUrl && (
+                  <img
+                    src={selectedWord.clue.spriteUrl}
+                    alt="Pista: sprite del Pokémon"
+                    width={72}
+                    height={72}
+                    loading="lazy"
+                    className="h-16 w-16 object-contain"
+                  />
+                )}
                 <div>
                   <p className="text-xs font-bold text-slate-500">
-                    Palabra {selectedWord.number} · {selectedWord.direction === 'across' ? 'Horizontal' : 'Vertical'}
+                    Palabra {selectedWord.number} ·{' '}
+                    {selectedWord.direction === 'across' ? 'Horizontal' : 'Vertical'} ·{' '}
+                    {selectedWord.word.length} letras
                   </p>
-                  <p className="font-bold">
-                    {game.completedWordIds.includes(selectedWord.id)
-                      ? selectedWord.pokemon.displayName
-                      : '¿Quién es este Pokémon?'}
-                  </p>
-                  <p className="text-sm text-slate-600">{selectedWord.pokemon.description}</p>
+                  {game.completedWordIds.includes(selectedWord.id) ? (
+                    <p className="font-bold">{selectedWord.pokemon.displayName} ¡Completada!</p>
+                  ) : selectedWord.clue.kind === 'sprite' ? (
+                    <p className="font-bold">Adiviná el nombre de este Pokémon</p>
+                  ) : (
+                    <p className="whitespace-pre-line font-bold">{selectedWord.clue.text}</p>
+                  )}
+                  {selectedWord.clue.kind === 'text' && (
+                    <p className="text-sm text-slate-600">
+                      Esa es la pista de la casilla azul. Escribí el nombre con las letras del mazo.
+                    </p>
+                  )}
                 </div>
               </div>
             )}
