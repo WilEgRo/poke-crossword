@@ -24,6 +24,13 @@
 import wordsData from '../data/words.json'
 
 export type WordCategory = 'pokemon' | 'ataque' | 'ciudad' | 'lider' | 'objeto' | 'tipo'
+export type Difficulty = 'facil' | 'medio' | 'dificil'
+
+export const DIFFICULTY_REVEAL: Record<Difficulty, { sprite: number; text: number }> = {
+  facil: { sprite: 2, text: 2 },
+  medio: { sprite: 1, text: 1 },
+  dificil: { sprite: 0, text: 1 },
+}
 
 export interface WordEntry {
   /** Id único, p. ej. "pokemon-25" o "pokemon-25-abbr". */
@@ -120,24 +127,37 @@ export function getWordById(id: string): WordEntry | undefined {
 /**
  * Pista de una palabra: LA pista que se muestra en su casilla del
  * tablero (y en el botón Palabra). Nunca contiene el nombre.
- * - Pokémon: el sprite solo (sin nombre) o un texto corto de tipo.
+ * - Fácil: Pokémon puede usar su tipo y ataques incluyen tipo y
+ *   potencia; Medio y Difícil ocultan esos detalles.
  * - Abreviatura de Pokémon: siempre el sprite de su Pokémon
  *   (regla de Wilson: la pista es Pikachu, la respuesta es P).
- * - Lo demás: su texto corto (ataque: tipo y potencia; ciudad,
- *   líder, objeto o tipo: su descripción).
+ * - Ciudades, líderes, objetos y tipos conservan su descripción.
  */
-export function makeClueFor(entry: WordEntry, index: number): Clue {
+export function makeClueFor(entry: WordEntry, index: number, difficulty: Difficulty = 'facil'): Clue {
   if (entry.category === 'pokemon') {
     if (entry.isAbbrev) {
       return { kind: 'sprite', spriteUrl: entry.spriteUrl }
     }
-    if (index % 3 === 2) {
+    if (difficulty === 'facil' && index % 3 === 2) {
       return {
         kind: 'text',
         text: `TIPO\n${entry.types.map((t) => TYPE_ES[t] ?? t.toUpperCase()).join('/')}`,
       }
     }
     return { kind: 'sprite', spriteUrl: entry.spriteUrl }
+  }
+  if (entry.category === 'ataque') {
+    const [attackLabel, typeLine, powerLine] = entry.clueText.split('\n')
+    if (difficulty === 'dificil') {
+      return { kind: 'text', text: typeLine ?? entry.clueText }
+    }
+    if (difficulty === 'medio') {
+      return { kind: 'text', text: [attackLabel, typeLine].filter(Boolean).join('\n') }
+    }
+    return {
+      kind: 'text',
+      text: [attackLabel, typeLine, powerLine].filter(Boolean).join('\n'),
+    }
   }
   return { kind: 'text', text: entry.clueText }
 }

@@ -327,6 +327,20 @@ assert(cortadaPattern('CHARMELEON', 3, 3, 0) === '__________', `Difícil (0): __
 assert(DIFFICULTY_REVEAL.facil.sprite === 2 && DIFFICULTY_REVEAL.facil.text === 2, 'Fácil revela hasta 2 letras')
 assert(DIFFICULTY_REVEAL.medio.sprite === 1 && DIFFICULTY_REVEAL.medio.text === 1, 'Medio revela 1 letra como mucho')
 assert(DIFFICULTY_REVEAL.dificil.sprite === 0 && DIFFICULTY_REVEAL.dificil.text === 1, 'Difícil revela 0 con sprite y 1 con texto')
+const pokemonClueEntry = pool.find((entry) => entry.category === 'pokemon' && !entry.isAbbrev && entry.types.length > 0)
+assert(!!pokemonClueEntry, 'hay un Pokémon con tipos para probar la dificultad de pistas')
+assert(makeClueFor(pokemonClueEntry!, 2, 'facil').kind === 'text', 'Fácil puede mostrar el tipo del Pokémon')
+assert(makeClueFor(pokemonClueEntry!, 2, 'medio').kind === 'sprite', 'Medio oculta el texto de tipo del Pokémon')
+const attackClueEntry = pool.find(
+  (entry) => entry.category === 'ataque' && !entry.isAbbrev && entry.clueText.includes('\nPOT '),
+)
+assert(!!attackClueEntry, 'hay un ataque con potencia para probar la dificultad de pistas')
+const easyAttackClue = makeClueFor(attackClueEntry!, 0, 'facil').text ?? ''
+const mediumAttackClue = makeClueFor(attackClueEntry!, 0, 'medio').text ?? ''
+const hardAttackClue = makeClueFor(attackClueEntry!, 0, 'dificil').text ?? ''
+assert(easyAttackClue.includes('POT '), 'Fácil muestra la potencia del ataque')
+assert(mediumAttackClue.includes('ATAQUE') && !mediumAttackClue.includes('POT '), 'Medio oculta la potencia')
+assert(hardAttackClue.startsWith('TIPO ') && !hardAttackClue.includes('ATAQUE'), 'Difícil muestra solo el tipo del ataque')
 
 // --- Escenario 12: hueco de 3 letras llenado por cortada (2026-12-12, opción (a) de Wilson) ---
 // La plantilla '8x8 A' tiene huecos de 3 letras (la barra en col 4 parte las filas en 3+3)
