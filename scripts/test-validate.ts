@@ -2,7 +2,7 @@
     Simula: colocar provisorias (una correcta y una incorrecta),
     validar, y comprobar puntos, fijado y devolución al mazo. */
 import { getWordPool } from '../src/lib/words'
-import { generatePuzzle, wordCells, cellKey, cluePattern, validatePuzzle, type BoardCell, type PlacedWord, type Puzzle } from '../src/lib/crossword'
+import { generatePuzzle, wordCells, cellKey, cluePattern, cortadaPattern, validatePuzzle, type BoardCell, type PlacedWord, type Puzzle } from '../src/lib/crossword'
 import { makeClueFor } from '../src/lib/words'
 import {
   createGame,
@@ -170,12 +170,16 @@ function placedWord(
   row: number,
   col: number,
   direction: 'across' | 'down',
-  kind: 'full' | 'truncated' | 'wildcard',
+  kind: 'full' | 'truncated' | 'wildcard' | 'cortada',
   wildcardIndex?: number,
+  cutStart?: number,
 ): PlacedWord {
   const entry = findEntry(entryWord)
   const clue = makeClueFor(entry, id)
-  clue.pattern = cluePattern(word, kind)
+  clue.pattern =
+    kind === 'cortada'
+      ? cortadaPattern(entry.word, cutStart ?? 0, word.length)
+      : cluePattern(word, kind)
   return {
     id,
     entry,
@@ -190,6 +194,7 @@ function placedWord(
     kind,
     pattern: clue.pattern,
     ...(wildcardIndex !== undefined ? { wildcardIndex } : {}),
+    ...(cutStart !== undefined ? { cutStart } : {}),
   }
 }
 
@@ -253,6 +258,35 @@ assert(v8b.correct === 4, `las 4 letras de XATU son correctas (${v8b.correct})`)
 assert(v8b.completedWords.length === 1 && v8b.completedWords[0].id === wordX.id, 'se completa XATU')
 assert(v8b.state.filled[cellKey(1, 9)] === 'X', 'la casilla comodín queda con la X del cruce')
 assert(v8b.state.score === 24, `puntaje = 16 + 4 letras + 4 de bonus de XATU = 24 (fue ${v8b.state.score})`)
+
+// --- Escenario 9: completar una palabra CORTADA da bonus por sus letras del tablero ---
+// Tablero sintético (ejemplo de Wilson): C = CHARMELEON cortado a
+// RME (trozo en la posición 3, horizontal, fila 1, casillas 1-3),
+// cruzado por M = MUK (vertical, columna 2), que pone la M en (1,2).
+// La pista es CHA___LEON con el dibujo de Charmeleon. Validar las 3
+// letras del trozo completa C con bonus 3.
+assert(cortadaPattern('CHARMELEON', 3, 3) === 'CHA___LEON', `el patrón de la cortada es CHA___LEON (fue ${cortadaPattern('CHARMELEON', 3, 3)})`)
+assert(cortadaPattern('PIKACHU', 0, 3) === '___ACHU', `el patrón de un trozo al principio es ___ACHU (fue ${cortadaPattern('PIKACHU', 0, 3)})`)
+assert(cortadaPattern('PIKACHU', 4, 3) === 'PIKA___', `el patrón de un trozo al final es PIKA___ (fue ${cortadaPattern('PIKACHU', 4, 3)})`)
+const wordC = placedWord(0, 'CHARMELEON', 'RME', 1, 1, 'across', 'cortada', undefined, 3)
+const wordM = placedWord(1, 'MUK', 'MUK', 1, 2, 'down', 'full')
+const puzzleCortada = buildPuzzle([wordC, wordM])
+assert(validatePuzzle(puzzleCortada).length === 0, `el tablero sintético con cortada es válido (${validatePuzzle(puzzleCortada).join(' | ')})`)
+assert(wordC.pattern === 'CHA___LEON', `el patrón de la cortada es CHA___LEON (fue ${wordC.pattern})`)
+let state9: GameState = { ...createGame(puzzleCortada, 1), score: 0, deck: ['R', 'M', 'E'] }
+const cellsC = wordCells(wordC)
+for (let i = 0; i < cellsC.length; i++) {
+  const idx = state9.deck.indexOf(cellsC[i].letter)
+  const rr = placePending(state9, cellsC[i].row, cellsC[i].col, idx)
+  assert(rr.ok, `colocar provisoria ${i + 1}/3 de la cortada RME`)
+  state9 = rr.state
+}
+const v9 = validatePending(state9)
+assert(v9.correct === 3, `las 3 letras del trozo son correctas (${v9.correct})`)
+assert(v9.completedWords.length === 1 && v9.completedWords[0].id === wordC.id, 'se completa la cortada CHARMELEON con el trozo RME')
+assert(v9.bonus === 3, `el bonus de la cortada es 3 (letras del tablero) (fue ${v9.bonus})`)
+assert(v9.state.score === 6, `puntaje = 3 letras + 3 de bonus = 6 (fue ${v9.state.score})`)
+assert(!v9.state.completedWordIds.includes(wordM.id), 'MUK no se completa con solo la M')
 
 // --- Escenario 6: Validar sin provisorias no hace nada ---
 const v6 = validatePending(createGame(puzzle, 1))

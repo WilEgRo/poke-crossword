@@ -527,7 +527,7 @@ export default function App() {
                   <li key={w.id}>
                     {w.number}. {w.entry.displayName} ({w.entry.category}, {w.word.length} letras,{' '}
                     {w.direction === 'across' ? 'horizontal' : 'vertical'}
-                    {w.kind !== 'full' ? `, ${w.kind === 'truncated' ? 'recorte' : 'comodín'} ${w.pattern}` : ''})
+                    {w.kind !== 'full' ? `, ${w.kind === 'truncated' ? 'recorte' : w.kind === 'wildcard' ? 'comodín' : 'cortada'} ${w.pattern}` : ''})
                   </li>
                 ))}
               </ul>

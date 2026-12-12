@@ -22,6 +22,7 @@
 import {
   cellKey,
   cluePattern,
+  cortadaPattern,
   fixedWordCells,
   wordCells,
   wordFixedLength,
@@ -71,7 +72,7 @@ export interface GameState {
   difficulty: Difficulty
 }
 
-export const SAVE_KEY = 'poke-crossword:save:v7'
+export const SAVE_KEY = 'poke-crossword:save:v8'
 export const HISTORY_KEY = 'poke-crossword:history:v1'
 export const DECK_SIZE = 5
 
@@ -544,14 +545,37 @@ export function loadGame(): GameState | null {
         pending[key] = letter
       }
     }
-    // Palabras recortadas (v7): las partidas viejas no tienen
-    // `kind` ni `pattern`; se normalizan a palabra completa con
-    // su patrón (nunca el nombre entero).
-    const words = parsed.puzzle.words.map((w) => ({
-      ...w,
-      kind: w.kind === 'truncated' || w.kind === 'wildcard' ? w.kind : ('full' as const),
-      pattern: typeof w.pattern === 'string' ? w.pattern : cluePattern(w.word, 'full'),
-    }))
+    // Palabras recortadas (v7) y cortadas (v8): las partidas viejas
+    // no tienen `kind` ni `pattern`; se normalizan a palabra
+    // completa con su patrón (nunca el nombre entero). Una cortada
+    // sin `cutStart` válido es incompatible: se descarta la
+    // partida, en vez de romper al validar.
+    const words = parsed.puzzle.words.map((w) => {
+      const kind =
+        w.kind === 'truncated' || w.kind === 'wildcard' || w.kind === 'cortada' ? w.kind : ('full' as const)
+      if (kind === 'cortada') {
+        const cutStart = (w as PlacedWord).cutStart
+        const okCut =
+          Number.isInteger(cutStart) &&
+          (cutStart as number) >= 0 &&
+          (cutStart as number) + w.word.length <= w.entry.word.length &&
+          w.entry.word.slice(cutStart as number, (cutStart as number) + w.word.length) === w.word
+        if (!okCut) throw new Error('cortada sin cutStart válido')
+        return {
+          ...w,
+          kind,
+          pattern:
+            typeof w.pattern === 'string'
+              ? w.pattern
+              : cortadaPattern(w.entry.word, cutStart as number, w.word.length),
+        }
+      }
+      return {
+        ...w,
+        kind,
+        pattern: typeof w.pattern === 'string' ? w.pattern : cluePattern(w.word, 'full'),
+      }
+    })
     return {
       ...parsed,
       puzzle: { ...parsed.puzzle, words },
@@ -561,7 +585,7 @@ export function loadGame(): GameState | null {
       wordHintUses: parsed.wordHintUses ?? 1,
       swapUses: parsed.swapUses ?? 1,
       plusUses: parsed.plusUses ?? 1,
-      // La clave pasó a v7: las partidas v6 (sin recortes) no se
+      // La clave pasó a v8: las partidas v7 (sin cortadas) no se
       // cargan con esta clave; el fallback cubre cualquier guardado
       // sin dificultad, que se toma como 'medio'.
       difficulty:

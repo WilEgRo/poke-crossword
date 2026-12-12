@@ -32,9 +32,10 @@ for (const template of TEMPLATES) {
   let dups = 0
   let truncTotal = 0
   let wildTotal = 0
+  let cortTotal = 0
   const deadSlots = new Map<string, number>()
   for (let i = 0; i < 20; i++) {
-    const { puzzle, nodes, duplicateClues, truncated, wildcard, deadSlot } = fillTemplate(template, pool)
+    const { puzzle, nodes, duplicateClues, truncated, wildcard, cortada, deadSlot } = fillTemplate(template, pool)
     nodesTotal += nodes
     if (deadSlot) {
       const key = `${deadSlot.direction} ${deadSlot.length} en (${deadSlot.row},${deadSlot.col})`
@@ -53,12 +54,13 @@ for (const template of TEMPLATES) {
     dups = duplicateClues
     truncTotal += truncated
     wildTotal += wildcard
+    cortTotal += cortada
   }
   const deadStr = [...deadSlots.entries()].sort((a, b) => b[1] - a[1]).slice(0, 2).map(([k, n]) => `${k} (${n}x)`).join(', ')
   console.log(
     `  ${template.name} (${template.difficulty} ${template.rows.length}x${template.rows.length}): huecos=${slots.length} [${lensStr}] éxito=${ok}/20 (${((ok / 20) * 100).toFixed(0)}%)` +
       ` nodos/intento=${Math.round(nodesTotal / 20)}` +
-      (ok > 0 ? ` palabras=${words} recortes=${(truncTotal / ok).toFixed(1)}/partida comodines=${(wildTotal / ok).toFixed(1)}/partida separadoras=${seps} fill=${fill.toFixed(2)} pistas-duplicadas=${dups}` : '') +
+      (ok > 0 ? ` palabras=${words} recortes=${(truncTotal / ok).toFixed(1)}/partida comodines=${(wildTotal / ok).toFixed(1)}/partida cortadas=${(cortTotal / ok).toFixed(1)}/partida separadoras=${seps} fill=${fill.toFixed(2)} pistas-duplicadas=${dups}` : '') +
       (deadStr ? ` hueco-que-mata: ${deadStr}` : ''),
   )
 }
@@ -83,6 +85,7 @@ for (const difficulty of DIFFICULTIES) {
   const twosCounts: number[] = []
   const truncCounts: number[] = []
   const wildCounts: number[] = []
+  const cortCounts: number[] = []
   const lengthDist = new Map<number, number>()
   let templateGames = 0
   for (let i = 0; i < TRIALS; i++) {
@@ -98,6 +101,7 @@ for (const difficulty of DIFFICULTIES) {
     twosCounts.push(puzzle.words.filter((w) => w.word.length === 2).length)
     truncCounts.push(puzzle.words.filter((w) => w.kind === 'truncated').length)
     wildCounts.push(puzzle.words.filter((w) => w.kind === 'wildcard').length)
+    cortCounts.push(puzzle.words.filter((w) => w.kind === 'cortada').length)
     for (const w of puzzle.words) lengthDist.set(w.word.length, (lengthDist.get(w.word.length) ?? 0) + 1)
     if (errors.length === 0) perfect++
     for (const e of errors) {
@@ -119,6 +123,7 @@ for (const difficulty of DIFFICULTIES) {
   console.log(`palabras de 2 letras por partida: promedio ${(twosCounts.reduce((a, b) => a + b, 0) / TRIALS).toFixed(2)}, máx ${Math.max(...twosCounts)}`)
   console.log(`recortes por partida: promedio ${(truncCounts.reduce((a, b) => a + b, 0) / TRIALS).toFixed(2)}, máx ${Math.max(...truncCounts)}`)
   console.log(`comodines por partida: promedio ${(wildCounts.reduce((a, b) => a + b, 0) / TRIALS).toFixed(2)}, máx ${Math.max(...wildCounts)}`)
+  console.log(`cortadas por partida: promedio ${(cortCounts.reduce((a, b) => a + b, 0) / TRIALS).toFixed(2)}, máx ${Math.max(...cortCounts)}`)
   console.log(`separadoras por partida: mediana ${median(sepsCounts)}`)
   console.log(`distribución de longitudes (total ${TRIALS} partidas): ${distStr}`)
 }

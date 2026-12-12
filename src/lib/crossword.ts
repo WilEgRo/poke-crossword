@@ -91,6 +91,22 @@
  *    nombre completo en texto (corrección de Wilson, ver
  *    `cluePattern`).
  *
+ * PALABRA CORTADA (2026-12-12, corrección de Wilson a la
+ *    "trampa" anterior): la cortada se usa SOLO si hace falta,
+ *    cuando el crucigrama se atasca en un hueco (ej. quedan 3
+ *    casillas y en el medio está la letra M de un cruce, y ningún
+ *    Pokémon tiene la M en el medio en esa posición). Ahí se busca
+ *    una palabra que tenga esa letra en su vocabulario (ej.
+ *    CHARMELEON) y se pone en la pista CHA___LEON (con el dibujo),
+ *    mientras en el tablero van solo las 3 letras del trozo: RME
+ *    (con la M fijada por el cruce). Regla general: cualquier
+ *    palabra puede llenar un hueco con un TROZO CONTIGUO de sus
+ *    letras (un substring, que puede empezar en cualquier
+ *    posición), y el resto se revela en la pista (prefijo +
+ *    sufijo alrededor del trozo) con el dibujo. Cuando la palabra
+ *    completa encaja, va completa; la cortada es solo cuando hace
+ *    falta. La pista NUNCA revela las letras del trozo.
+ *
  * Vocabulario: Gen 1-9 en español (`src/data/words.json`, ver
  * `src/lib/words.ts`): 1.025 Pokémon, 938 ataques, ciudades de
  * Kanto, líderes de gimnasio, objetos y tipos (estos últimos
@@ -103,9 +119,9 @@ export type { Clue }
 
 export type Direction = 'across' | 'down'
 
-/** Cómo se colocó la palabra en el tablero (mecánica "palabra
-    recortada", idea de Wilson, 2026-12-12). */
-export type WordKind = 'full' | 'truncated' | 'wildcard'
+/** Cómo se colocó la palabra en el tablero (mecánicas de Wilson,
+    2026-12-12: "palabra recortada" y "palabra cortada"). */
+export type WordKind = 'full' | 'truncated' | 'wildcard' | 'cortada'
 
 /** La pista (tipo en `./words`): sprite sin nombre, o texto corto. */
 export interface PlacedWord {
@@ -136,6 +152,10 @@ export interface PlacedWord {
       `kind` es 'wildcard'. Su letra la fija la palabra que la
       cruza; esta palabra se completa con sus letras fijas. */
   wildcardIndex?: number
+  /** Posición del trozo dentro del nombre completo, solo si
+      `kind` es 'cortada': `word` es
+      `entry.word.slice(cutStart, cutStart + word.length)`. */
+  cutStart?: number
 }
 
 /** Patrón que se muestra en la pista de una palabra (corrección
@@ -156,8 +176,28 @@ export function cluePattern(placed: string, kind: WordKind): string {
   if (kind === 'truncated') return `${placed}…`
   if (kind === 'wildcard') return `${placed.slice(0, -1)}_`
   if (placed.length <= 1) return '_'
+  // 2 letras: revelar primera y última revelaría la respuesta
+  // entera (no hay letra del medio que tapar); se revela solo
+  // la primera. Antes devolvía el nombre completo y
+  // `validatePuzzle` lo marcaba como que revelaba la respuesta:
+  // nunca se vio porque ningún tablero de plantilla se llenaba
+  // (los de respaldo no tienen palabras de 2 letras).
+  if (placed.length === 2) return placed[0] + '_'
   if (placed.length <= 6) return placed[0] + '_'.repeat(placed.length - 2) + placed[placed.length - 1]
   return placed[0] + '_'.repeat(placed.length - 1)
+}
+
+/** Patrón que se muestra en la pista de una palabra CORTADA
+ * (corrección de Wilson, 2026-12-12): el prefijo y el sufijo
+ * del nombre completo, con el trozo en blanco (nunca revela
+ * las letras del trozo). Ej. CHARMELEON con trozo RME en la
+ * posición 3: `CHA___LEON`. Si el trozo está en un extremo se
+ * revela solo el otro lado (ej. trozo al principio: `___LEON`).
+ * El largo del patrón es el del nombre completo. */
+export function cortadaPattern(fullWord: string, cutStart: number, length: number): string {
+  return (
+    fullWord.slice(0, cutStart) + '_'.repeat(length) + fullWord.slice(cutStart + length)
+  )
 }
 
 /** Celdas con letra FIJA de una palabra (sin la casilla comodín).
@@ -425,10 +465,27 @@ function slotCells(slot: Slot): Array<{ row: number; col: number }> {
  *   cruce pone una X el tablero dice CHARIZARX). La pista
  *   muestra CHARIZAR_ y el jugador deduce esa letra por el
  *   cruce. Dos comodines nunca comparten la misma casilla.
- * Hay un TOPE de recortes por tablero (por defecto, un tercio
- * de los huecos largos): son una herramienta más, no la única;
- * sin tope el tablero saldría todo de recortes. Las palabras se
- * eligen entre las más baratas en "escasez": una palabra es cara
+ * - CORTADA ("cortada", corrección de Wilson 2026-12-12): un
+ *   TROZO CONTIGUO de largo L de una palabra más larga, que
+ *   puede empezar en cualquier posición (CHARMELEON aporta RME,
+ *   HAR, ARM...). Solo se prueba cuando el hueco se queda sin
+ *   candidatos completos/recortes (los huecos de 3-4 letras son
+ *   los que más la necesitan: hay poquísimas palabras completas
+ *   de 3-4, pero cientos de trozos de 3-4 de palabras largas).
+ *   La pista muestra el prefijo y el sufijo con el trozo en
+ *   blanco (CHA___LEON) y nunca revela las letras del trozo.
+ * Hay un TOPE de recortes por tablero para los recortes por
+ * prefijo y los comodines (por defecto, un tercio de los huecos
+ * largos): son una herramienta más, no la única; sin tope el
+ * tablero saldría todo de recortes. Las CORTADAS no tienen ese
+ * tope (2026-12-12, medido): son la mecánica de Wilson para que
+ * el tablero se llene, y los llenados que existen las necesitan
+ * en 2/3 o más de los huecos (Fácil B se llena con 6-8 cortadas
+ * de 12 huecos largos; con el tope de un tercio no se llena
+ * ninguna plantilla). El orden igual las pone últimas: primero
+ * completas, después recortes/comodines, y cortadas solo cuando
+ * el hueco se queda sin candidatos. Las palabras se eligen
+ * entre las más baratas en "escasez": una palabra es cara
  * si tiene letras que pocas abreviaturas pueden responder (I, J,
  * Z, W, O tienen pocas entradas; con Gen 1-9 todas las letras
  * tienen alguna). Una palabra larga solo se descarta por una
@@ -461,6 +518,8 @@ export interface FillResult {
   truncated: number
   /** Comodines usados (0 si no se llenó). */
   wildcard: number
+  /** Palabras cortadas (trozo de un nombre más largo) usadas (0 si no se llenó). */
+  cortada: number
   /** Hueco que más veces se quedó sin candidatos en la búsqueda. */
   deadSlot?: { length: number; direction: Direction; row: number; col: number }
 }
@@ -480,7 +539,7 @@ export function fillTemplate(
   // Cada hueco tiene que tener su casilla de pista dentro del tablero.
   for (const s of slots) {
     if (s.clueRow < 0 || s.clueCol < 0)
-      return { puzzle: null, nodes: 0, duplicateClues: 0, truncated: 0, wildcard: 0 }
+      return { puzzle: null, nodes: 0, duplicateClues: 0, truncated: 0, wildcard: 0, cortada: 0 }
   }
 
   const longSlots = slots.filter((s) => s.length >= 2)
@@ -508,20 +567,24 @@ export function fillTemplate(
   for (const s of shortSlots) {
     for (const cell of slotCells(s)) oneLetterCells.add(`${cell.row},${cell.col}`)
   }
-  // Tope de recortes por tablero (completas primero, recortes
-  // después, y nunca todo el tablero de recortes).
+  // Tope de recortes por tablero (recortes por prefijo y
+  // comodines; las cortadas NO cuentan para este tope, ver
+  // arriba). Las completas van primero y las cortadas solo
+  // cuando el hueco se queda sin candidatos.
   const maxRecortes = options?.maxRecortes ?? Math.max(2, Math.ceil(longSlots.length / 3))
 
   /** Un candidato para un hueco: la entrada, cómo se coloca y
       las letras que van al tablero. `placed` es lo que se escribe
       en el tablero (prefijo si es recorte; nombre completo si es
       comodín, con la última letra provisional hasta que el cruce
-      la resuelva). */
+      la resuelva; trozo contiguo si es cortada, con `cutStart`
+      = su posición dentro del nombre completo). */
   interface Candidate {
     entry: WordEntry
     kind: WordKind
     placed: string
     wildcardIndex?: number
+    cutStart?: number
   }
   const fixedLettersOf = (c: Candidate): string =>
     c.wildcardIndex === undefined ? c.placed : c.placed.slice(0, c.wildcardIndex)
@@ -539,8 +602,22 @@ export function fillTemplate(
   // y con recortes el espacio es mucho mayor: eso hacía cada
   // intento 10-50 veces más lento. Filtrar por patrón y por uso
   // es lo único que se hace por nodo.
-  const candidatesByLength = new Map<number, Candidate[]>()
-  const allCandidatesForLength = (L: number): Candidate[] => {
+  //
+  // ÍNDICE por (posición, letra) (2026-12-12, con las cortadas):
+  // con cortadas el árbol es mucho más grande y cada nodo evalúa
+  // todos los huecos sin asignar; escanear la lista entera por
+  // hueco y por nodo hacía cada intento de Clásica 80 s. Con el
+  // índice, un hueco con letras fijadas por los cruces solo
+  // escanea el balde de su letra fijada más rara (que contiene
+  // TODOS los candidatos que pueden encajar ahí). Sin letras
+  // fijadas se escanea la lista desde el principio y el bucle
+  // corta enseguida al llegar a los 6+6.
+  interface CandidateData {
+    list: Candidate[]
+    index: Map<string, Candidate[]>
+  }
+  const candidatesByLength = new Map<number, CandidateData>()
+  const allCandidatesForLength = (L: number): CandidateData => {
     const cached = candidatesByLength.get(L)
     if (cached) return cached
     const list: Candidate[] = []
@@ -549,8 +626,74 @@ export function fillTemplate(
     for (const e of byLength.get(L) ?? []) list.push({ entry: e, kind: 'wildcard', placed: e.word, wildcardIndex: L - 1 })
     const rank = (k: WordKind): number => (k === 'full' ? 0 : k === 'truncated' ? 1 : 2)
     list.sort((a, b) => rank(a.kind) - rank(b.kind) || scarcityCost(a) - scarcityCost(b))
-    candidatesByLength.set(L, list)
-    return list
+    const index = new Map<string, Candidate[]>()
+    for (const c of list) {
+      for (let pos = 0; pos < L; pos++) {
+        const key = `${pos}:${c.placed[pos]}`
+        const bucket = index.get(key) ?? []
+        bucket.push(c)
+        index.set(key, bucket)
+      }
+    }
+    const data: CandidateData = { list, index }
+    candidatesByLength.set(L, data)
+    return data
+  }
+  // CORTADAS: trozos contiguos de largo L de palabras más largas
+  // (hasta L+8: CHARMELEON de 10 aporta RME de 3, con un gap de 7;
+  // más allá el trozo es tan chico frente a la palabra que la
+  // pista revela casi todo y no vale la pena). Lista APARTE de la
+  // de arriba: son miles por largo y solo se consultan cuando el
+  // hueco se queda sin candidatos completos/recortes (ver
+  // `candidatesFor`); si estuvieran en la lista principal, cada
+  // nodo del backtracking escanearía miles de trozos sin necesidad.
+  // Se desduplica por trozo (el mismo trozo sale de muchas
+  // palabras): se queda la primera en orden de escasez, que es
+  // la misma para el mismo trozo. Se acota a las 4.000 más baratas
+  // por largo: escanear listas más grandes en cada nodo hacía
+  // cada intento de plantilla 10 veces más lento sin mejorar el
+  // tablero (las baratas son las que encajan).
+  //
+  // ÍNDICE por (posición, letra): para no escanear toda la lista
+  // en cada nodo, cada trozo se indexa por cada una de sus letras
+  // (`${pos}:${letra}`); cuando el hueco ya tiene letras fijadas
+  // por los cruces, solo se escanea el balde de la letra fijada
+  // más rara (el más chico), que contiene TODOS los trozos que
+  // pueden encajar ahí. Los baldes conservan el orden de escasez.
+  interface CortadaData {
+    list: Candidate[]
+    index: Map<string, Candidate[]>
+  }
+  const cortadaByLength = new Map<number, CortadaData>()
+  const cortadaDataForLength = (L: number): CortadaData => {
+    const cached = cortadaByLength.get(L)
+    if (cached) return cached
+    const list: Candidate[] = []
+    const seen = new Set<string>()
+    for (let N = L + 1; N <= L + 8; N++) {
+      for (const e of byLength.get(N) ?? []) {
+        for (let s = 0; s + L <= N; s++) {
+          const placed = e.word.slice(s, s + L)
+          if (seen.has(placed)) continue
+          seen.add(placed)
+          list.push({ entry: e, kind: 'cortada', placed, cutStart: s })
+        }
+      }
+    }
+    list.sort((a, b) => scarcityCost(a) - scarcityCost(b))
+    const capped = list.slice(0, 4000)
+    const index = new Map<string, Candidate[]>()
+    for (const c of capped) {
+      for (let pos = 0; pos < L; pos++) {
+        const key = `${pos}:${c.placed[pos]}`
+        const bucket = index.get(key) ?? []
+        bucket.push(c)
+        index.set(key, bucket)
+      }
+    }
+    const data: CortadaData = { list: capped, index }
+    cortadaByLength.set(L, data)
+    return data
   }
 
   const cellToSlots = new Map<string, number[]>()
@@ -601,6 +744,26 @@ export function fillTemplate(
       pattern.every((ch, k) => ch === null || c.placed[k] === ch) &&
       (c.wildcardIndex === undefined ||
         !wildcardCells.has(`${slotCells(slot)[c.wildcardIndex].row},${slotCells(slot)[c.wildcardIndex].col}`))
+    // Si el hueco ya tiene letras fijadas por los cruces, solo se
+    // escanea el balde del índice de su letra fijada más rara
+    // (ver `allCandidatesForLength`): todo candidato que encaje
+    // tiene que estar ahí. Sin letras fijadas se escanea la lista
+    // desde el principio.
+    const data = allCandidatesForLength(slot.length)
+    let mainPool: Candidate[] = data.list
+    let rarestMain: { pos: number; letter: string } | null = null
+    let rarestMainSize = Infinity
+    for (let pos = 0; pos < pattern.length; pos++) {
+      const ch = pattern[pos]
+      if (ch === null) continue
+      const bucket = data.index.get(`${pos}:${ch}`)
+      const size = bucket?.length ?? 0
+      if (size < rarestMainSize) {
+        rarestMainSize = size
+        rarestMain = { pos, letter: ch }
+      }
+    }
+    if (rarestMain) mainPool = data.index.get(`${rarestMain.pos}:${rarestMain.letter}`) ?? []
     // Se toman los 6 más baratos completos y los 6 más baratos
     // recortes (la lista ya viene ordenada, así que se corta
     // temprano). Para el MRV basta el conteo acotado a 12: si un
@@ -608,7 +771,7 @@ export function fillTemplate(
     // que todos tengan más de 12, y ahí da igual cuál se elija.
     let fullTaken = 0
     let recTaken = 0
-    for (const c of allCandidatesForLength(slot.length)) {
+    for (const c of mainPool) {
       if (c.kind === 'full') {
         if (fullTaken >= 6) continue
       } else if (!allowRecortes || recTaken >= 6) {
@@ -619,6 +782,43 @@ export function fillTemplate(
       if (c.kind === 'full') fullTaken++
       else recTaken++
       if (fullTaken >= 6 && recTaken >= 6) break
+    }
+    // CORTADAS (solo si hacen falta): si el hueco se quedó con
+    // menos de 6 recortes, se completa la lista con trozos de
+    // palabras más largas (los más baratos en escasez). Así los
+    // huecos de 3-4 letras, que casi no tienen palabras completas
+    // (2 de 3, 25 de 4 en Gen 1-9), consiguen candidatos de los
+    // cientos de trozos de palabras largas. Las cortadas NO
+    // cuentan para el tope de recortes (ver arriba): el tope es
+    // solo para recortes por prefijo y comodines.
+    if (recTaken < 6) {
+      // Para no escanear miles de trozos por nodo, si el hueco ya
+      // tiene letras fijadas por los cruces se usa el balde del
+      // índice de la letra fijada más rara (ver arriba): solo esos
+      // trozos pueden encajar. Sin letras fijadas se escanea la
+      // lista desde el principio (los primeros 6 que encajan
+      // cortan el bucle enseguida).
+      const data = cortadaDataForLength(slot.length)
+      let pool: Candidate[] = data.list
+      let rarest: { pos: number; letter: string } | null = null
+      let rarestSize = Infinity
+      for (let pos = 0; pos < pattern.length; pos++) {
+        const ch = pattern[pos]
+        if (ch === null) continue
+        const bucket = data.index.get(`${pos}:${ch}`)
+        const size = bucket?.length ?? 0
+        if (size < rarestSize) {
+          rarestSize = size
+          rarest = { pos, letter: ch }
+        }
+      }
+      if (rarest) pool = data.index.get(`${rarest.pos}:${rarest.letter}`) ?? []
+      for (const c of pool) {
+        if (recTaken >= 6) break
+        if (!fits(c)) continue
+        out.push(c)
+        recTaken++
+      }
     }
     return out
   }
@@ -670,14 +870,16 @@ export function fillTemplate(
         wildcardKey = `${cell.row},${cell.col}`
         wildcardCells.add(wildcardKey)
       }
-      if (e.kind !== 'full') recortesUsed++
+      // El tope de recortes cuenta solo recortes por prefijo y
+      // comodines; las cortadas no cuentan (ver arriba).
+      if (e.kind === 'truncated' || e.kind === 'wildcard') recortesUsed++
       if (solve()) return true
       assigned[best] = null
       usedWords.delete(e.entry.word)
       usedPlaced.delete(e.placed)
       usedSources.delete(e.entry.sourceId ?? e.entry.id)
       if (wildcardKey) wildcardCells.delete(wildcardKey)
-      if (e.kind !== 'full') recortesUsed--
+      if (e.kind === 'truncated' || e.kind === 'wildcard') recortesUsed--
       if (nodes > nodeBudget) return false
     }
     return false
@@ -693,7 +895,7 @@ export function fillTemplate(
         deadSlot = { length: s.length, direction: s.direction, row: s.row, col: s.col }
       }
     }
-    return { puzzle: null, nodes, duplicateClues: 0, truncated: 0, wildcard: 0, deadSlot }
+    return { puzzle: null, nodes, duplicateClues: 0, truncated: 0, wildcard: 0, cortada: 0, deadSlot }
   }
 
   // Fase 2: huecos de 1 letra (abreviaturas).
@@ -703,12 +905,18 @@ export function fillTemplate(
   const words: PlacedWord[] = longSlots.map((slot, i) => {
     const cand = assigned[i]!
     const clue = makeClueFor(cand.entry, i)
-    clue.pattern = cluePattern(cand.placed, cand.kind)
+    // La pista de una cortada muestra el prefijo y el sufijo con
+    // el trozo en blanco (CHA___LEON) y nunca revela el trozo.
+    clue.pattern =
+      cand.kind === 'cortada'
+        ? cortadaPattern(cand.entry.word, cand.cutStart ?? 0, cand.placed.length)
+        : cluePattern(cand.placed, cand.kind)
     return {
       id: i,
       entry: cand.entry,
       // Para un comodín, `word` es provisional: su última letra
       // es la del nombre y se resuelve abajo con la del cruce.
+      // Para una cortada, `word` es el trozo que va en el tablero.
       word: cand.placed,
       row: slot.row,
       col: slot.col,
@@ -720,6 +928,7 @@ export function fillTemplate(
       kind: cand.kind,
       pattern: clue.pattern,
       ...(cand.wildcardIndex !== undefined ? { wildcardIndex: cand.wildcardIndex } : {}),
+      ...(cand.cutStart !== undefined ? { cutStart: cand.cutStart } : {}),
     }
   })
   // Se escriben solo las letras FIJAS. La casilla comodín NO se
@@ -866,6 +1075,7 @@ export function fillTemplate(
     duplicateClues,
     truncated: words.filter((w) => w.kind === 'truncated').length,
     wildcard: words.filter((w) => w.kind === 'wildcard').length,
+    cortada: words.filter((w) => w.kind === 'cortada').length,
   }
 }
 
@@ -1370,15 +1580,37 @@ export function validatePuzzle(puzzle: Puzzle): string[] {
     // El patrón tampoco revela el nombre: con los blancos
     // quitados nunca puede ser el nombre completo ni el
     // displayName, y su largo es el de las letras en el tablero
-    // (+1 por el "…" del recorte por prefijo).
+    // (+1 por el "…" del recorte por prefijo; para una cortada
+    // es el del nombre completo, prefijo + trozo en blanco +
+    // sufijo, ej. CHA___LEON).
     const pattern = w.pattern ?? w.clue.pattern ?? ''
     const patternBare = pattern.replace(/[_\u2026]/g, '')
     if (patternBare === w.entry.word || patternBare === display) {
       errors.push(`El patrón de ${w.word} revela el nombre de la respuesta.`)
     }
-    const expectedPatternLen = w.word.length + (w.kind === 'truncated' ? 1 : 0)
+    const expectedPatternLen =
+      w.kind === 'truncated' ? w.word.length + 1 : w.kind === 'cortada' ? w.entry.word.length : w.word.length
     if (pattern.length !== expectedPatternLen) {
       errors.push(`El patrón de ${w.word} no tiene el largo esperado (${pattern.length} vs ${expectedPatternLen}).`)
+    }
+    // Una cortada es un trozo contiguo del nombre completo: su
+    // `word` es el trozo y su patrón es prefijo + blancos +
+    // sufijo, sin revelar el trozo. El trozo nunca es el nombre
+    // entero (si no, sería una palabra completa).
+    if (w.kind === 'cortada') {
+      if (w.entry.word.length <= w.word.length) {
+        errors.push(`La cortada ${w.word} no viene de una palabra más larga que el trozo.`)
+      } else if (
+        w.cutStart === undefined ||
+        !Number.isInteger(w.cutStart) ||
+        w.cutStart < 0 ||
+        w.cutStart + w.word.length > w.entry.word.length ||
+        w.entry.word.slice(w.cutStart, w.cutStart + w.word.length) !== w.word
+      ) {
+        errors.push(`La cortada ${w.word} no es un trozo contiguo de ${w.entry.word} en la posición ${w.cutStart}.`)
+      } else if (pattern !== cortadaPattern(w.entry.word, w.cutStart, w.word.length)) {
+        errors.push(`El patrón de la cortada ${w.word} no es prefijo + blancos + sufijo.`)
+      }
     }
     // Un recorte por prefijo es una palabra de largo L+1 en un
     // hueco de L; un comodín es una palabra de largo L con su
