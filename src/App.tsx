@@ -2,10 +2,15 @@ import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } f
 import CrosswordBoard from './components/CrosswordBoard'
 import LetterDeck from './components/LetterDeck'
 import HistoryPanel from './components/HistoryPanel'
-import GenerationSelector from './components/GenerationSelector'
 import DifficultySelector from './components/DifficultySelector'
-import { getWordPool } from './lib/words'
-import { generatePuzzle, DIFFICULTY_LABEL, type Difficulty, type Puzzle } from './lib/crossword'
+import { getWordPoolForDifficulty } from './lib/words'
+import {
+  DIFFICULTY_LABEL,
+  DIFFICULTY_MAX_GEN,
+  generatePuzzle,
+  type Difficulty,
+  type Puzzle,
+} from './lib/crossword'
 import {
   addLetterToDeck,
   clearSave,
@@ -86,8 +91,7 @@ export default function App() {
   const [game, setGame] = useState<GameState | null>(() => loadGame())
   const [history, setHistory] = useState<HistoryEntry[]>(() => loadHistory())
   const [loading, setLoading] = useState(false)
-  const [generation, setGeneration] = useState(1)
-  const [difficulty, setDifficulty] = useState<Difficulty>(() => loadGame()?.difficulty ?? 'medio')
+  const [difficulty, setDifficulty] = useState<Difficulty>(() => loadGame()?.difficulty ?? 'facil')
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [hasSave, setHasSave] = useState(() => loadGame() !== null)
   // Arrastre de cartas (puntero/táctil, no HTML5 drag): la carta que
@@ -151,19 +155,17 @@ export default function App() {
   // Nivel del tablero: cantidad de palabras - 1 (en la referencia es Nivel 4).
   const level = game ? Math.max(1, Math.min(9, game.puzzle.words.length - 1)) : 4
 
-  function newGame(gen: number, diff: Difficulty = difficulty) {
+  function newGame(diff: Difficulty = difficulty) {
     setLoading(true)
     try {
-      // Vocabulario unificado Gen 1-9, 100% local (src/data/words.json):
-      // Pokémon, ataques, ciudades, líderes, objetos y tipos, más
-      // abreviaturas. Cero llamadas a PokéAPI al jugar.
-      const pool = shuffle(getWordPool())
-      const puzzle: Puzzle = generatePuzzle(pool, diff, 6)
-      setGame(createGame(puzzle, gen, diff))
+      // Vocabulario filtrado por dificultad (Gen 1 en Fácil, Gen 1–3 en Medio,
+      // Gen 1–9 en Difícil), 100% local y palabras completas (~85% Pokémon).
+      const pool = shuffle(getWordPoolForDifficulty(diff))
+      const puzzle: Puzzle = generatePuzzle(pool, diff, 10)
+      setGame(createGame(puzzle, DIFFICULTY_MAX_GEN[diff], diff))
       setSelectedDeckIndex(null)
       setDrag(null)
       setDropTarget(null)
-      setGeneration(gen)
       setDifficulty(diff)
       setHasSave(true)
       setSettingsOpen(false)
@@ -278,15 +280,12 @@ export default function App() {
           <section className="mb-3 rounded-xl border border-slate-200 bg-white p-4 shadow">
             <h2 className="text-sm font-bold">Ajustes</h2>
             <div className="mt-2">
-              <GenerationSelector generation={generation} onSelect={setGeneration} disabled={loading} />
-            </div>
-            <div className="mt-2">
               <DifficultySelector difficulty={difficulty} onSelect={setDifficulty} disabled={loading} />
             </div>
             <div className="mt-3 flex gap-2">
               <button
                 type="button"
-                onClick={() => void newGame(generation)}
+                onClick={() => void newGame(difficulty)}
                 disabled={loading}
                 className="rounded-lg bg-poke-blue px-4 py-2 font-bold text-white disabled:opacity-50"
               >
@@ -313,19 +312,13 @@ export default function App() {
             </p>
             <h1 className="text-3xl font-black">Poke-Crucigrama</h1>
             <p className="mx-auto max-w-xs text-sm text-slate-600">
-              Crucigrama por turnos con Pokémon · Gen 1-9 · Sin publicidad.
-              El tablero se adapta a las palabras (desde 7x7 hasta 12x12)
-              y la dificultad es lo ambiguas que son las pistas: en Fácil
-              son claras, en Medio ambiguas y en Difícil casi solo la
-              imagen. Arrastrá una carta del mazo de 5 a una casilla, o
-              tocá una carta y después una casilla. Las letras quedan
-              provisorias hasta que apretés <b>Validar</b>: cada letra
-              correcta suma 1 punto, cada incorrecta resta 1 (sin bajar
-              de 0), y al completar una palabra ganás puntos extra
-              iguales a su longitud.
+              Autodefinido Pokémon con palabras 100% completas (~85% Pokémon)
+              y bloques de artwork oficial. Elegí la dificultad según cuántas
+              generaciones querés mezclar (Gen 1 en Fácil, Gen 1–3 en Medio,
+              Gen 1–9 en Difícil). Arrastrá una carta del mazo de 5 a una
+              casilla y apretá <b>Validar</b>.
             </p>
             <div className="mx-auto max-w-xs space-y-3 text-left">
-              <GenerationSelector generation={generation} onSelect={setGeneration} disabled={loading} />
               <DifficultySelector difficulty={difficulty} onSelect={setDifficulty} disabled={loading} />
             </div>
             {hasSave && (
@@ -343,7 +336,7 @@ export default function App() {
             )}
             <button
               type="button"
-              onClick={() => void newGame(generation)}
+              onClick={() => void newGame(difficulty)}
               disabled={loading}
               className="w-full max-w-xs rounded-xl bg-[#2a75bb] px-6 py-3 font-bold text-white shadow disabled:opacity-50"
             >
@@ -515,7 +508,7 @@ export default function App() {
               </span>
               <button
                 type="button"
-                onClick={() => void newGame(generation)}
+                onClick={() => void newGame(difficulty)}
                 disabled={loading}
                 className="rounded-full bg-white px-3 py-1 font-bold shadow disabled:opacity-50"
               >
@@ -530,7 +523,7 @@ export default function App() {
                   <li key={w.id}>
                     {w.number}. {w.entry.displayName} ({w.entry.category}, {w.word.length} letras,{' '}
                     {w.direction === 'across' ? 'horizontal' : 'vertical'}
-                    {w.kind !== 'full' ? `, ${w.kind === 'truncated' ? 'recorte' : w.kind === 'wildcard' ? 'comodín' : 'cortada'} ${w.pattern}` : ''})
+                    {w.featured ? ', protagonista' : ''})
                   </li>
                 ))}
               </ul>
