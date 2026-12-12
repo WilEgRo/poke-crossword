@@ -1,8 +1,8 @@
 /** Test de Validar/Pasar con letras provisorias.
     Simula: colocar provisorias (una correcta y una incorrecta),
     validar, y comprobar puntos, fijado y devolución al mazo. */
-import { getWordPool } from '../src/lib/words'
-import { generatePuzzle, wordCells, cellKey, cluePattern, cortadaPattern, validatePuzzle, type BoardCell, type PlacedWord, type Puzzle } from '../src/lib/crossword'
+import { getWordPool, DIFFICULTY_REVEAL } from '../src/lib/words'
+import { generatePuzzle, wordCells, wordFixedLength, cellKey, cluePattern, cortadaPattern, validatePuzzle, TEMPLATES, fillTemplate, countSeparators, type BoardCell, type PlacedWord, type Puzzle } from '../src/lib/crossword'
 import { makeClueFor } from '../src/lib/words'
 import {
   createGame,
@@ -89,15 +89,18 @@ for (let i = 0; i < cells.length; i++) {
 }
 const v3 = validatePending(state3)
 assert(v3.correct === cells.length, `todas las letras correctas (${v3.correct}/${cells.length})`)
-// Se completa la palabra larga. Las palabras que la cruzan no
-// se completan: tienen otras casillas sin llenar (y en los
-// tableros por cruces no hay palabras de 1 letra).
-assert(v3.completedWords.length === 1, `se completa 1 palabra (fueron ${v3.completedWords.length})`)
-assert(v3.completedWords[0].id === word.id, 'la palabra completada es la de prueba')
-assert(
-  v3.state.score === cells.length * 2,
-  `puntaje = ${cells.length} letras + ${cells.length} de bonus (palabra larga) = ${cells.length * 2} (fue ${v3.state.score})`,
-)
+// Se completa la palabra larga. En un tablero de plantilla, al
+// completarla también se pueden completar palabras de 1 letra que
+// la cruzan (su única casilla es el cruce, y no dan bonus). El
+// puntaje es las letras + el bonus de cada palabra completada con
+// 2 o más letras fijas.
+assert(v3.completedWords.some((w) => w.id === word.id), 'la palabra larga se completa')
+const expectedBonus3 = v3.completedWords.reduce((acc, w) => {
+  const fixed = wordFixedLength(w)
+  return acc + (fixed >= 2 ? fixed : 0)
+}, 0)
+assert(v3.bonus === expectedBonus3, `el bonus es la suma de las letras fijas de las completadas (${v3.bonus} vs ${expectedBonus3})`)
+assert(v3.state.score === cells.length + expectedBonus3, `puntaje = ${cells.length} letras + ${expectedBonus3} de bonus = ${cells.length + expectedBonus3} (fue ${v3.state.score})`)
 assert(v3.state.completedWordIds.includes(word.id), 'la palabra queda marcada como completada')
 
 // --- Escenario 4: Pasar devuelve las provisorias sin castigo ---
@@ -287,6 +290,43 @@ assert(v9.completedWords.length === 1 && v9.completedWords[0].id === wordC.id, '
 assert(v9.bonus === 3, `el bonus de la cortada es 3 (letras del tablero) (fue ${v9.bonus})`)
 assert(v9.state.score === 6, `puntaje = 3 letras + 3 de bonus = 6 (fue ${v9.state.score})`)
 assert(!v9.state.completedWordIds.includes(wordM.id), 'MUK no se completa con solo la M')
+
+// --- Escenario 10: tablero de plantilla SIN separadoras ---
+// (2026-12-12, corrección de Wilson: sin puntitos). Se llena la
+// primera plantilla 7x7 y se verifica que TODAS las celdas de la
+// fila 0 y de la columna 0 son pistas reales (con al menos una
+// pista, salvo el logo (0,0)) y que no hay ninguna separadora
+// azul con un punto en todo el tablero.
+const templatePuzzle = fillTemplate(TEMPLATES[0], pool, 20000, { difficulty: 'facil' }).puzzle
+assert(!!templatePuzzle, 'la plantilla Fácil A se llena')
+assert(templatePuzzle!.templateName === 'Fácil A', `la plantilla es Fácil A (fue ${templatePuzzle!.templateName})`)
+assert(countSeparators(templatePuzzle!) === 0, `cero separadoras en el tablero de plantilla (fueron ${countSeparators(templatePuzzle!)})`)
+for (let c = 1; c < templatePuzzle!.size; c++) {
+  const cell = templatePuzzle!.cells[0]?.[c]
+  assert(!!cell && cell.type === 'clue' && cell.clues.length > 0, `la fila 0, columna ${c}, es una pista real`)
+}
+for (let r = 1; r < templatePuzzle!.size; r++) {
+  const cell = templatePuzzle!.cells[r]?.[0]
+  assert(!!cell && cell.type === 'clue' && cell.clues.length > 0, `la columna 0, fila ${r}, es una pista real`)
+}
+assert(validatePuzzle(templatePuzzle!).length === 0, `el tablero de plantilla sin separadoras es válido (${validatePuzzle(templatePuzzle!).join(' | ')})`)
+
+// --- Escenario 11: el patrón revela como mucho lo que permite la dificultad ---
+// (2026-12-12, corrección de Wilson: revelar lo mínimo, la cosa es
+// no regalar la pregunta; lo ideal es solo la imagen).
+assert(cluePattern('EEVEE', 'full', 2) === 'E___E', `Fácil: EEVEE -> E___E (fue ${cluePattern('EEVEE', 'full', 2)})`)
+assert(cluePattern('EEVEE', 'full', 1) === 'E____', `Medio: EEVEE -> E____ (fue ${cluePattern('EEVEE', 'full', 1)})`)
+assert(cluePattern('EEVEE', 'full', 0) === '_____', `Difícil con sprite: EEVEE -> _____ (fue ${cluePattern('EEVEE', 'full', 0)})`)
+assert(cluePattern('CHARIZARD', 'full', 2) === 'C________', `Fácil: CHARIZARD -> C________ (fue ${cluePattern('CHARIZARD', 'full', 2)})`)
+assert(cluePattern('CHARIZARD', 'full', 0) === '_________', `Difícil: CHARIZARD -> _________ (fue ${cluePattern('CHARIZARD', 'full', 0)})`)
+assert(cluePattern('PIKACH', 'truncated', 0) === 'PIKACH…', `el recorte muestra sus letras del tablero + … (fue ${cluePattern('PIKACH', 'truncated', 0)})`)
+assert(cortadaPattern('CHARMELEON', 3, 3) === 'CHA___LEON', `sin límite: CHA___LEON (fue ${cortadaPattern('CHARMELEON', 3, 3)})`)
+assert(cortadaPattern('CHARMELEON', 3, 3, 2) === 'C________N', `Fácil (2): C________N (fue ${cortadaPattern('CHARMELEON', 3, 3, 2)})`)
+assert(cortadaPattern('CHARMELEON', 3, 3, 1) === 'C_________', `Medio (1): C_________ (fue ${cortadaPattern('CHARMELEON', 3, 3, 1)})`)
+assert(cortadaPattern('CHARMELEON', 3, 3, 0) === '__________', `Difícil (0): __________ (fue ${cortadaPattern('CHARMELEON', 3, 3, 0)})`)
+assert(DIFFICULTY_REVEAL.facil.sprite === 2 && DIFFICULTY_REVEAL.facil.text === 2, 'Fácil revela hasta 2 letras')
+assert(DIFFICULTY_REVEAL.medio.sprite === 1 && DIFFICULTY_REVEAL.medio.text === 1, 'Medio revela 1 letra como mucho')
+assert(DIFFICULTY_REVEAL.dificil.sprite === 0 && DIFFICULTY_REVEAL.dificil.text === 1, 'Difícil revela 0 con sprite y 1 con texto')
 
 // --- Escenario 6: Validar sin provisorias no hace nada ---
 const v6 = validatePending(createGame(puzzle, 1))

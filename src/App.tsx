@@ -314,12 +314,15 @@ export default function App() {
             <h1 className="text-3xl font-black">Poke-Crucigrama</h1>
             <p className="mx-auto max-w-xs text-sm text-slate-600">
               Crucigrama por turnos con Pokémon · Gen 1-9 · Sin publicidad.
-              Arrastrá una carta del mazo de 5 a una casilla, o tocá una
-              carta y después una casilla. Las letras quedan provisorias
-              hasta que apretés <b>Validar</b>: cada letra correcta suma
-              1 punto, cada incorrecta resta 1 (sin bajar de 0), y al
-              completar una palabra ganás puntos extra iguales a su
-              longitud.
+              El tablero se adapta a las palabras (desde 7x7 hasta 12x12)
+              y la dificultad es lo ambiguas que son las pistas: en Fácil
+              son claras, en Medio ambiguas y en Difícil casi solo la
+              imagen. Arrastrá una carta del mazo de 5 a una casilla, o
+              tocá una carta y después una casilla. Las letras quedan
+              provisorias hasta que apretés <b>Validar</b>: cada letra
+              correcta suma 1 punto, cada incorrecta resta 1 (sin bajar
+              de 0), y al completar una palabra ganás puntos extra
+              iguales a su longitud.
             </p>
             <div className="mx-auto max-w-xs space-y-3 text-left">
               <GenerationSelector generation={generation} onSelect={setGeneration} disabled={loading} />
@@ -505,7 +508,7 @@ export default function App() {
                 Plantilla: {game.puzzle.templateName ?? 'Por cruces'}
               </span>
               <span className="rounded-full bg-white px-3 py-1 shadow">
-                {DIFFICULTY_LABEL[game.difficulty ?? difficulty]} · {game.puzzle.size}x{game.puzzle.size}
+                {DIFFICULTY_LABEL[game.difficulty ?? difficulty]} · {game.puzzle.size}x{game.puzzle.cols ?? game.puzzle.size}
               </span>
               <span className="rounded-full bg-white px-3 py-1 shadow">
                 Datos locales (sin llamadas a PokéAPI)

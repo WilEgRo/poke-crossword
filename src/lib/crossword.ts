@@ -33,22 +33,49 @@
  *    del Pokémon. La pista es el sprite solo (sin nombre) o un
  *    texto corto (p. ej. "TIPO BICHO"). El nombre solo se revela
  *    cuando la palabra está completa.
- * 5. PLANTILLAS CORREGIDAS (2026-12-12, corrección de Wilson a las
- *    plantillas de bandas): el tablero se llena al 100%: cada celda
- *    es letra o pista, cero casillas nulas. La fila 0 es TODA
- *    casillas de pista SOLO verticales (▼), salvo la (0,0), que es
- *    el LOGO (por ahora un marcador; después Wilson sube ahí una
- *    torre/imagen). La columna 0 es TODA casillas de pista SOLO
- *    horizontales (▶), salvo la (0,0). NO hay preguntas verticales
- *    en la columna 1. Las plantillas tienen 4-6 pistas interiores
- *    POCAS y dispersas (nunca una fila entera de pistas en el
- *    medio: no se puede cerrar en el medio con un techo de solo
- *    preguntas), huecos en su mayoría LARGOS (5 a 9 letras, para
- *    darle dificultad), MÁXIMO 4 huecos de 1 letra y MÁXIMO 3 de
- *    2 por tablero, y ningún hueco de 3 ni de 4. Una palabra puede
+ * 5. PLANTILLAS SIN SEPARADORAS (2026-12-12, corrección de
+ *    Wilson tras probar el Fácil 7x7: "sin puntitos"): el tablero
+ *    se llena al 100%: cada celda es letra o pista, cero casillas
+ *    nulas Y cero separadoras (ninguna casilla de pista sin
+ *    pista). La fila 0 es TODA casillas de pista SOLO verticales
+ *    (▼), salvo la (0,0), que es el LOGO (por ahora un marcador;
+ *    después Wilson sube ahí una torre/imagen). La columna 0 es
+ *    TODA casillas de pista SOLO horizontales (▶), salvo la
+ *    (0,0). NO hay preguntas verticales en la columna 1. Para
+ *    que cada (0,c) y cada (r,0) sea una pista de verdad, la fila
+ *    1 y la columna 1 son todas letras. Las plantillas tienen
+ *    pistas interiores POCAS y dispersas en la columna 6 y la
+ *    fila 6 (nunca una fila entera de pistas en el medio: no se
+ *    puede cerrar en el medio con un techo de solo preguntas),
+ *    huecos en su mayoría LARGOS (5 a 6 letras, para darle
+ *    dificultad), MÁXIMO 4 huecos de 1 letra y MÁXIMO 3 de 2 por
+ *    tablero, y ningún hueco de 3 ni de 4. Una palabra puede
  *    terminar antes del borde y la siguiente celda es una pista
  *    (p. ej. una palabra de 9 termina en la columna 9 y la 10 es
  *    una pregunta).
+ *
+ *    TABLERO ADAPTABLE (2026-12-12, corrección de Wilson: no
+ *    regirse por un tamaño fijo; y NO copiar la pobreza del
+ *    original: el tablero debe CRECER para que quepan palabras
+ *    LARGAS, 5-10 letras, como protagonistas): el generador
+ *    prueba las plantillas en orden DESCENDENTE por área (la
+ *    más grande primero) y usa la primera que se llene; el 7x7
+ *    es el piso, no el objetivo. Solo hay plantillas sin
+ *    separadoras en 7x7 (tres, que llenan 5/5): en 8x8 y más,
+ *    la columna 1 siempre es un hueco de largo size-1 (7 en
+ *    8x8) y ese hueco no se llena en un tiempo jugable (medido
+ *    0/24 en 8x8 y 0/24 en 9x9). Si ninguna
+ *    plantilla se llena en ningún tamaño, se usa el generador
+ *    por cruces a 10x10 como respaldo.
+ *
+ *    DIFICULTAD POR PISTAS (2026-12-12, corrección de Wilson:
+ *    la dificultad ya NO es el tamaño del tablero, es lo
+ *    ambiguas que son las pistas, sin llegar a imposibles):
+ *    Fácil revela hasta 2 letras del patrón, Medio 1 letra,
+ *    Difícil 0 con sprite (solo la imagen) y 1 con texto (ver
+ *    `DIFFICULTY_REVEAL` en `./words`). Los ataques pierden la
+ *    potencia en Medio y quedan solo con el tipo en Difícil; los
+ *    Pokémon en Medio/Difícil muestran solo el sprite.
  * 6. ABREVIATURAS (regla de Wilson): se acepta UNA sola letra
  *    como respuesta (Pikachu -> P, Mewtwo -> M) y abreviaturas
  *    por INICIALES ("Pueblo Paleta" -> PP, "Bici de Carrera"
@@ -113,9 +140,17 @@
  * siguen siendo solo Gen 1), más sus abreviaturas. 3.946
  * entradas en total.
  */
-import { initialAvailability, makeClueFor, type Clue, type WordEntry } from './words'
+import {
+  DIFFICULTY_REVEAL,
+  initialAvailability,
+  makeClueFor,
+  type Clue,
+  type Difficulty,
+  type WordEntry,
+} from './words'
 
-export type { Clue }
+export type { Clue, Difficulty }
+export { DIFFICULTY_REVEAL }
 
 export type Direction = 'across' | 'down'
 
@@ -161,21 +196,31 @@ export interface PlacedWord {
 /** Patrón que se muestra en la pista de una palabra (corrección
  * de Wilson, 2026-12-12): NUNCA el nombre completo en texto,
  * solo el sprite + un patrón con la mayoría de las letras
- * ocultas y 1-2 reveladas.
+ * ocultas y como mucho `maxReveal` reveladas (2026-12-12: revelar
+ * lo mínimo, la cosa es no regalar la pregunta; lo ideal es solo
+ * la imagen. Fácil: 2, Medio: 1, Difícil: 0 con sprite y 1 con
+ * texto; ver `DIFFICULTY_REVEAL` en `./words`).
  * - Palabra completa: primera letra, y la última si es corta
- *   (<= 6 letras): EEVEE -> E___E, CHARIZARD -> C________.
+ *   (<= 6 letras) y `maxReveal` lo permite: EEVEE -> E___E
+ *   (Fácil), E____ (Medio), _____ (Difícil con sprite).
  * - Recorte por prefijo: las letras colocadas + "…" (la letra
  *   que falta queda fuera del tablero): CHARIZAR…
  * - Comodín: las letras fijas + "_" (esa letra la define el
  *   cruce): CHARIZAR_. El "_" también vale si el recorte es
  *   una casilla que el jugador ya ve en el tablero.
+ * Los patrones de recorte y comodín muestran solo letras que ya
+ * están en el tablero, así que `maxReveal` no los toca: no
+ * regalan nada que el jugador no vea en la cuadrícula.
  * `placed` son las letras en el tablero; para un comodín, la
  * última letra de `placed` es la resuelta por el cruce y se
  * oculta en el patrón (se muestra "_" en su lugar). */
-export function cluePattern(placed: string, kind: WordKind): string {
+export function cluePattern(placed: string, kind: WordKind, maxReveal = 2): string {
   if (kind === 'truncated') return `${placed}…`
   if (kind === 'wildcard') return `${placed.slice(0, -1)}_`
   if (placed.length <= 1) return '_'
+  if (maxReveal <= 0) return '_'.repeat(placed.length)
+  if (maxReveal === 1) return placed[0] + '_'.repeat(placed.length - 1)
+  // maxReveal >= 2: lo de antes (Fácil).
   // 2 letras: revelar primera y última revelaría la respuesta
   // entera (no hay letra del medio que tapar); se revela solo
   // la primera. Antes devolvía el nombre completo y
@@ -193,11 +238,40 @@ export function cluePattern(placed: string, kind: WordKind): string {
  * las letras del trozo). Ej. CHARMELEON con trozo RME en la
  * posición 3: `CHA___LEON`. Si el trozo está en un extremo se
  * revela solo el otro lado (ej. trozo al principio: `___LEON`).
- * El largo del patrón es el del nombre completo. */
-export function cortadaPattern(fullWord: string, cutStart: number, length: number): string {
-  return (
-    fullWord.slice(0, cutStart) + '_'.repeat(length) + fullWord.slice(cutStart + length)
-  )
+ * El largo del patrón es el del nombre completo. Con
+ * `maxReveal` (dificultad, ver `DIFFICULTY_REVEAL`) se revelan
+ * como mucho esas letras del prefijo+sufijo, de afuera hacia
+ * adentro (primero la primera letra, después la última, después
+ * la segunda...): CHA___LEON con maxReveal 2 es `C________N`,
+ * con maxReveal 0 es todo blancos. Con el valor por defecto
+ * (sin límite) se revela todo el prefijo y el sufijo, como antes. */
+export function cortadaPattern(fullWord: string, cutStart: number, length: number, maxReveal = Infinity): string {
+  // Se revelan como mucho `maxReveal` letras del prefijo+sufijo,
+  // de afuera hacia adentro: primero la primera letra, después la
+  // última, después la segunda, después la anteúltima... El trozo
+  // nunca se revela (sus posiciones siempre son '_').
+  const reveal = new Set<number>()
+  let left = 0
+  let right = fullWord.length - 1
+  let budget = maxReveal
+  while (budget > 0 && (left < cutStart || right >= cutStart + length)) {
+    if (left < cutStart) {
+      reveal.add(left)
+      left++
+      budget--
+      if (budget <= 0) break
+    }
+    if (right >= cutStart + length) {
+      reveal.add(right)
+      right--
+      budget--
+      if (budget <= 0) break
+    }
+  }
+  return fullWord
+    .split('')
+    .map((ch, i) => (i >= cutStart && i < cutStart + length ? '_' : reveal.has(i) ? ch : '_'))
+    .join('')
 }
 
 /** Celdas con letra FIJA de una palabra (sin la casilla comodín).
@@ -225,7 +299,17 @@ export type BoardCell =
     }
 
 export interface Puzzle {
+  /** Filas del tablero. */
   size: number
+  /** Columnas del tablero (en tableros cuadrados es igual a `size`).
+   * Los tableros pueden ser RECTANGULARES (corrección de Wilson,
+   * 2026-12-12: si hay que hacer el crucigrama más grande para
+   * que entren palabras largas, se hace más grande): un tablero
+   * ancho (p. ej. 12x7) mantiene el primer vertical en 6 letras
+   * (que sí se llena) y las horizontales pasan a ser de 8-11
+   * letras. Las partidas guardadas viejas (v8, cuadradas) no
+   * traen `cols`: al cargar se usa `cols = size`. */
+  cols: number
   /** Rectángulo que ocupa el tablero (letras + pistas). */
   bounds: { minRow: number; maxRow: number; minCol: number; maxCol: number }
   cells: (BoardCell | null)[][]
@@ -253,20 +337,22 @@ export interface Template {
   difficulty: Difficulty
 }
 
-/** Dificultad por tamaño de tablero (regla de Wilson, 2026-12-12):
- * Fácil = tablero chico 7x7, Medio = 10x10, Difícil = tablero grande 12x12. */
-export type Difficulty = 'facil' | 'medio' | 'dificil'
-
-export const DIFFICULTY_SIZE: Record<Difficulty, number> = {
-  facil: 7,
-  medio: 10,
-  dificil: 12,
-}
+/** DIFICULTAD POR PISTAS (2026-12-12, corrección de Wilson: la
+ * dificultad ya NO es el tamaño del tablero, es lo ambiguas que
+ * son las pistas, sin llegar a imposibles). El tamaño del
+ * tablero lo elige el generador adaptable (ver `generatePuzzle`):
+ * prueba las plantillas en orden descendente por área (la más
+ * grande primero, para que quepan palabras largas) y usa la
+ * primera que se llene; si ninguna se llena, cae al generador
+ * por cruces. `Difficulty` se define en `./words` (junto con
+ * `DIFFICULTY_REVEAL`, cuántas letras revela el patrón). */
+export const ADAPTIVE_MIN_SIZE = 7
+export const ADAPTIVE_MAX_SIZE = 12
 
 export const DIFFICULTY_LABEL: Record<Difficulty, string> = {
-  facil: 'Fácil · 7x7',
-  medio: 'Medio · 10x10',
-  dificil: 'Difícil · 12x12',
+  facil: 'Fácil · pistas claras',
+  medio: 'Medio · pistas ambiguas',
+  dificil: 'Difícil · casi solo la imagen',
 }
 
 /** Plantillas de un tamaño (dificultad). */
@@ -275,102 +361,84 @@ export function templatesFor(difficulty: Difficulty): Template[] {
 }
 
 export const TEMPLATES: Template[] = [
-  // ---- Fácil 7x7 (como la captura original, 7 columnas) ----
+  // ---- 7x7 SIN SEPARADORAS (2026-12-12, corrección de Wilson:
+  // sin puntitos) ----
+  // Cada `#` es pista de al menos una palabra (cero separadoras,
+  // verificado con `scripts/test-generator.ts`): la fila 1 y la
+  // columna 1 son todas letras, así cada (0,c) es la pista del
+  // vertical que empieza en (1,c) y cada (r,0) es la pista del
+  // horizontal que empieza en (r,1). Las pistas interiores están
+  // en la columna 6 y en la fila 6 (abajo/derecha), donde parten
+  // los huecos en 5-6 letras más huecos cortos de 1-2 (las
+  // abreviaturas de Wilson). Huecos de cada una: 4 de 1, 2 de 2,
+  // 4 de 5 y 6 de 6 (16 palabras, fill 1,00). Las tres llenan
+  // 5/5 intentos con el solver actual (con cortadas).
+  // 8x8 y más grandes NO tienen plantillas sin separadoras: con
+  // la fila 1 y la columna 1 todas letras, la columna 1 siempre
+  // es un hueco de largo size-1 (7 en 8x8, 8 en 9x9, 9 en 10x10)
+  // y ese hueco no se llena dentro del presupuesto de nodos
+  // (medido: 0/24 en 8x8 y 0/24 en 9x9, con los diseños con menos
+  // huecos largos; el hueco que mata es siempre el vertical de
+  // la columna 1). CORRECCIÓN 2026-12-12: con presupuesto GRANDE
+  // (120.000 nodos, como para un catálogo offline) TAMPOCO se
+  // llenan: los árboles se agotan en 11.000-41.000 nodos, o sea
+  // que NO EXISTE llenado para esos diseños (prueba, no falta
+  // de tiempo). Lo mismo pasa con rectángulos 8-12x7 (puros, con
+  // roturas de borde y con roturas interiores, 0/3 y 0/8 en
+  // todos): el bloque de letras tiene que ser un rectángulo de
+  // palabras válido en las dos direcciones y el vocabulario no
+  // lo tiene más allá de ~6x6 con roturas. Por eso el generador
+  // adaptable prueba las plantillas en orden descendente por
+  // área (la más grande primero) y, si ninguna se llena, cae al
+  // generador por cruces a 10x10; hoy solo hay plantillas 7x7,
+  // así que el juego termina ahí. Para tableros grandes con
+  // palabras de 7-10 letras enteras hace falta una decisión de
+  // Wilson (ver README y docs/vocabulario-investigacion.md).
   {
-    // Pista interior en (6,6). Huecos: 1 de 1, 7 de 5, 4 de 6.
     name: 'Fácil A',
     difficulty: 'facil',
     rows: [
       '#######',
-      '##.....',
-      '##.....',
-      '##.....',
-      '##.....',
-      '##.....',
+      '#......',
       '#.....#',
+      '#......',
+      '#.....#',
+      '#......',
+      '#.#.#..',
     ],
   },
   {
-    // Pistas interiores en (6,3) y (6,6). Huecos: 1 de 1, 2 de 2,
-    // 7 de 5, 3 de 6.
     name: 'Fácil B',
     difficulty: 'facil',
     rows: [
       '#######',
-      '##.....',
-      '##.....',
-      '##.....',
-      '##.....',
-      '##.....',
-      '#..#..#',
-    ],
-  },
-  // ---- Medio 10x10 ----
-  {
-    // Pistas interiores en (2,8), (3,8), (7,9) y (9,7): dispersas,
-    // nunca una fila entera de pistas en el medio. Huecos: 11 de 9,
-    // 2 de 8, 2 de 7, 3 de 6, 2 de 2 y 3 de 1. Corregida 2026-12-12:
-    // la pista (2,9) se movió a (2,8) para no dejar un hueco de 4.
-    name: 'Clásica',
-    difficulty: 'medio',
-    rows: [
-      '##########',
-      '#.........',
-      '#.......#.',
-      '#.......#.',
-      '#.........',
-      '#.........',
-      '#.........',
-      '#........#',
-      '#.........',
-      '#......#..',
+      '#......',
+      '#.....#',
+      '#......',
+      '#.....#',
+      '#......',
+      '#.#..#.',
     ],
   },
   {
-    // Pistas interiores en (1,3), (3,3), (6,1) y (9,1). Huecos:
-    // 12 de 9, 2 de 8, 3 de 6, 1 de 5, 3 de 2 y 1 de 1.
-    name: 'Rincón',
-    difficulty: 'medio',
+    name: 'Fácil C',
+    difficulty: 'facil',
     rows: [
-      '##########',
-      '#..#......',
-      '#.........',
-      '#..#......',
-      '#.........',
-      '#.........',
-      '##........',
-      '#.........',
-      '#.........',
-      '##........',
+      '#######',
+      '#......',
+      '#......',
+      '#.....#',
+      '#......',
+      '#.....#',
+      '#..#.#.',
     ],
   },
-  {
-    // Pistas interiores en (1,1), (2,7), (7,9) y (8,1). Huecos:
-    // 11 de 9, 3 de 8, 1 de 7, 3 de 6, 2 de 2 y 2 de 1.
-    name: 'Esquina',
-    difficulty: 'medio',
-    rows: [
-      '##########',
-      '##........',
-      '#......#..',
-      '#.........',
-      '#.........',
-      '#.........',
-      '#.........',
-      '#........#',
-      '##........',
-      '#.........',
-    ],
-  },
-  // ---- Difícil 12x12: SIN plantillas (nota honesta 2026-12-12) ----
-  // No existe ninguna plantilla 12x12 válida bajo las reglas
-  // (huecos 5-9, sin huecos de 3 ni 4, máx 4 de 1 y 3 de 2, sin fila
-  // entera de pistas en el medio): se probaron cientos de patrones
-  // por muestreo, CSP y annealing, y los únicos "válidos" que salen
-  // son tableros degenerados con ~58 casillas separadoras azules
-  // sin pista (el 40% del tablero vacío de contenido). Por eso el
-  // difícil usa solo el generador por cruces a 12x12, que sí llena
-  // tableros de ese tamaño. Ver docs/vocabulario-investigacion.md.
+  // ---- 8x8 a 12x12: SIN plantillas sin separadoras (ver arriba) ----
+  // Las plantillas viejas (Clásica, Rincón, Esquina en 10x10 y las
+  // Fácil A/B anteriores en 7x7) tenían separadoras azules sin
+  // pista y se borraron en 2026-12-12: `validatePuzzle` ahora las
+  // rechaza. El generador adaptable las salta (no hay plantillas
+  // de esos tamaños) y usa el respaldo por cruces.
 ]
 
 interface Slot {
@@ -394,33 +462,39 @@ interface Slot {
  * libre si no la cruza ninguna.
  */
 export function slotsFromTemplate(template: Template): Slot[] {
-  const size = template.rows.length
+  // El tablero puede ser RECTANGULAR (W x H): las filas son
+  // `rows.length` y las columnas el largo de cada fila. Antes se
+  // usaba `rows.length` para las dos dimensiones y las columnas
+  // de más se ignoraban en silencio (bug encontrado 2026-12-12
+  // al probar rectángulos anchos: un 12x7 se resolvía como 7x7).
+  const rows = template.rows.length
+  const cols = template.rows[0]?.length ?? rows
   const isClue = (r: number, c: number): boolean =>
-    r >= 0 && c >= 0 && r < size && c < size && template.rows[r][c] === '#'
+    r >= 0 && c >= 0 && r < rows && c < cols && template.rows[r][c] === '#'
   const slots: Slot[] = []
-  for (let r = 0; r < size; r++) {
+  for (let r = 0; r < rows; r++) {
     let c = 0
-    while (c < size) {
+    while (c < cols) {
       if (template.rows[r][c] !== '.') {
         c++
         continue
       }
       const start = c
-      while (c < size && template.rows[r][c] === '.') c++
+      while (c < cols && template.rows[r][c] === '.') c++
       if (isClue(r, start - 1)) {
         slots.push({ row: r, col: start, length: c - start, direction: 'across', clueRow: r, clueCol: start - 1 })
       }
     }
   }
-  for (let c = 0; c < size; c++) {
+  for (let c = 0; c < cols; c++) {
     let r = 0
-    while (r < size) {
+    while (r < rows) {
       if (template.rows[r][c] !== '.') {
         r++
         continue
       }
       const start = r
-      while (r < size && template.rows[r][c] === '.') r++
+      while (r < rows && template.rows[r][c] === '.') r++
       if (isClue(start - 1, c)) {
         slots.push({ row: start, col: c, length: r - start, direction: 'down', clueRow: start - 1, clueCol: c })
       }
@@ -528,13 +602,15 @@ export function fillTemplate(
   template: Template,
   pool: WordEntry[],
   nodeBudget = 20000,
-  options?: { maxRecortes?: number },
+  options?: { maxRecortes?: number; difficulty?: Difficulty },
 ): FillResult {
+  const difficulty = options?.difficulty ?? 'facil'
   const slots = slotsFromTemplate(template)
   const full = pool.filter((e) => !e.isAbbrev)
   const abbrevs = pool.filter((e) => e.isAbbrev && e.word.length === 1)
   const availability = initialAvailability()
-  const size = template.rows.length
+  const rows = template.rows.length
+  const cols = template.rows[0]?.length ?? rows
 
   // Cada hueco tiene que tener su casilla de pista dentro del tablero.
   for (const s of slots) {
@@ -899,18 +975,21 @@ export function fillTemplate(
   }
 
   // Fase 2: huecos de 1 letra (abreviaturas).
-  const grid: (BoardCell | null)[][] = Array.from({ length: size }, () =>
-    Array<BoardCell | null>(size).fill(null),
+  const grid: (BoardCell | null)[][] = Array.from({ length: rows }, () =>
+    Array<BoardCell | null>(cols).fill(null),
   )
   const words: PlacedWord[] = longSlots.map((slot, i) => {
     const cand = assigned[i]!
-    const clue = makeClueFor(cand.entry, i)
+    const clue = makeClueFor(cand.entry, i, difficulty)
+    // Cuántas letras revela el patrón: según la dificultad y si
+    // la pista tiene sprite o es texto (ver DIFFICULTY_REVEAL).
+    const maxReveal = DIFFICULTY_REVEAL[difficulty][clue.kind === 'sprite' ? 'sprite' : 'text']
     // La pista de una cortada muestra el prefijo y el sufijo con
     // el trozo en blanco (CHA___LEON) y nunca revela el trozo.
     clue.pattern =
       cand.kind === 'cortada'
-        ? cortadaPattern(cand.entry.word, cand.cutStart ?? 0, cand.placed.length)
-        : cluePattern(cand.placed, cand.kind)
+        ? cortadaPattern(cand.entry.word, cand.cutStart ?? 0, cand.placed.length, maxReveal)
+        : cluePattern(cand.placed, cand.kind, maxReveal)
     return {
       id: i,
       entry: cand.entry,
@@ -1004,8 +1083,8 @@ export function fillTemplate(
       usedSources.add(entry.sourceId ?? entry.id)
     }
     const id = words.length
-    const clue = makeClueFor(entry, id)
-    clue.pattern = cluePattern(chosenLetter, 'full')
+    const clue = makeClueFor(entry, id, difficulty)
+    clue.pattern = cluePattern(chosenLetter, 'full', DIFFICULTY_REVEAL[difficulty].text)
     const placed: PlacedWord = {
       id,
       entry,
@@ -1049,8 +1128,8 @@ export function fillTemplate(
   }
   // El resto de `#` de la plantilla son separadoras azules sin pista
   // (en las plantillas de bandas no debería haber ninguna).
-  for (let r = 0; r < size; r++) {
-    for (let c = 0; c < size; c++) {
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
       if (template.rows[r][c] === '#' && !grid[r][c]) {
         grid[r][c] = { type: 'clue', clues: [] }
       }
@@ -1063,8 +1142,9 @@ export function fillTemplate(
     w.number = i + 1
   })
   const puzzle: Puzzle = {
-    size,
-    bounds: { minRow: 0, maxRow: size - 1, minCol: 0, maxCol: size - 1 },
+    size: rows,
+    cols,
+    bounds: { minRow: 0, maxRow: rows - 1, minCol: 0, maxCol: cols - 1 },
     cells: grid,
     words,
     templateName: template.name,
@@ -1209,6 +1289,7 @@ function tryPlace(
   row: number,
   col: number,
   direction: Direction,
+  difficulty: Difficulty = 'facil',
 ): PlacedWord | null {
   const word = entry.word
   const ok = canPlace(draft.grid, word, row, col, direction, draft.clueTaken)
@@ -1223,6 +1304,8 @@ function tryPlace(
   const set = draft.clueTaken.get(key) ?? new Set<Direction>()
   set.add(direction)
   draft.clueTaken.set(key, set)
+  const clue = makeClueFor(entry, id, difficulty)
+  const maxReveal = DIFFICULTY_REVEAL[difficulty][clue.kind === 'sprite' ? 'sprite' : 'text']
   const placed: PlacedWord = {
     id,
     entry,
@@ -1231,17 +1314,17 @@ function tryPlace(
     col,
     direction,
     number: 0,
-    clue: { ...makeClueFor(entry, id), pattern: cluePattern(word, 'full') },
+    clue: { ...clue, pattern: cluePattern(word, 'full', maxReveal) },
     clueRow,
     clueCol,
     kind: 'full',
-    pattern: cluePattern(word, 'full'),
+    pattern: cluePattern(word, 'full', maxReveal),
   }
   draft.words.push(placed)
   return placed
 }
 
-function tryBuild(pool: WordEntry[], targetCount: number, size: number): Draft | null {
+function tryBuild(pool: WordEntry[], targetCount: number, size: number, difficulty: Difficulty = 'facil'): Draft | null {
   const draft: Draft = { grid: emptyGrid(size), words: [], clueTaken: new Map() }
   // Subconjunto aleatorio y acotado de candidatos (2026-12-12): con
   // Gen 1-9 el pool tiene ~1.973 palabras completas y recorrerlo
@@ -1257,7 +1340,7 @@ function tryBuild(pool: WordEntry[], targetCount: number, size: number): Draft |
   const first = chosen[0]
   const startRow = Math.floor(size / 2)
   const startCol = Math.max(1, Math.floor((size - first.word.length) / 2))
-  if (!tryPlace(draft, first, startRow, startCol, 'across')) return null
+  if (!tryPlace(draft, first, startRow, startCol, 'across', difficulty)) return null
 
   for (let idx = 1; idx < chosen.length && draft.words.length < targetCount; idx++) {
     const entry = chosen[idx]
@@ -1279,7 +1362,7 @@ function tryBuild(pool: WordEntry[], targetCount: number, size: number): Draft |
     }
     if (candidates.length === 0) continue
     const best = shuffle(candidates).sort((a, b) => b.crossings - a.crossings)[0]
-    tryPlace(draft, entry, best.row, best.col, best.direction)
+    tryPlace(draft, entry, best.row, best.col, best.direction, difficulty)
   }
 
   if (draft.words.length < 4) return null
@@ -1335,7 +1418,7 @@ function tryBuild(pool: WordEntry[], targetCount: number, size: number): Draft |
             (p) => p.word.length === len && re.test(p.word) && !used.has(p.word),
           )
           if (!cand) continue
-          if (tryPlace(draft, cand, sr, sc, run.direction)) progress = true
+          if (tryPlace(draft, cand, sr, sc, run.direction, difficulty)) progress = true
         }
       }
     }
@@ -1424,6 +1507,11 @@ export function fillRatio(puzzle: Puzzle): number {
 export function validatePuzzle(puzzle: Puzzle): string[] {
   const errors: string[] = []
   const { minRow, maxRow, minCol, maxCol } = puzzle.bounds
+  // Filas = `size`, columnas = `cols` (los tableros pueden ser
+  // rectangulares; las partidas viejas no traen `cols` y se usa
+  // `size` para las dos dimensiones).
+  const rows = puzzle.size
+  const cols = puzzle.cols ?? puzzle.size
 
   // Reglas 5-7 (solo tableros de plantilla, corrección 2026-12-12):
   // la fila 0 es TODA casillas de pista SOLO verticales (▼) y la
@@ -1434,8 +1522,18 @@ export function validatePuzzle(puzzle: Puzzle): string[] {
   // palabras de 1 letra y MÁXIMO 3 de 2 por tablero, y cada
   // casilla de letra pertenece a al menos una palabra registrada
   // (así los huecos de 1 letra también quedan cubiertos).
+  // SIN PUNTITOS (2026-12-12, corrección de Wilson tras probar el
+  // Fácil 7x7): ninguna casilla de pista puede quedar sin pista
+  // (separadora azul con un punto): cada celda es pista o letra,
+  // nada vacío. Las separadoras desperdician espacio: una palabra
+  // existía en el tablero pero no tenía pregunta porque su
+  // casilla era un punto. Si un tablero de plantilla tiene
+  // separadoras, es inválido (las plantillas nuevas se diseñaron
+  // sin ninguna: cada `#` es pista de al menos una palabra).
   if (puzzle.templateName) {
-    for (let c = 0; c < puzzle.size; c++) {
+    const seps = countSeparators(puzzle)
+    if (seps > 0) errors.push(`Hay ${seps} casillas separadoras sin pista (deben ser 0).`)
+    for (let c = 0; c < cols; c++) {
       const cell = puzzle.cells[0]?.[c]
       if (!cell || cell.type !== 'clue') errors.push(`La fila 0, columna ${c}, no es casilla de pista.`)
     }
@@ -1444,7 +1542,7 @@ export function validatePuzzle(puzzle: Puzzle): string[] {
       errors.push('La casilla (0,0) no es el logo.')
     }
     // Fila 0: solo pistas verticales. Columna 0: solo horizontales.
-    for (let c = 1; c < puzzle.size; c++) {
+    for (let c = 1; c < cols; c++) {
       const cell = puzzle.cells[0]?.[c]
       if (cell?.type === 'clue') {
         for (const x of cell.clues) {
@@ -1452,7 +1550,7 @@ export function validatePuzzle(puzzle: Puzzle): string[] {
         }
       }
     }
-    for (let r = 1; r < puzzle.size; r++) {
+    for (let r = 1; r < rows; r++) {
       const cell = puzzle.cells[r]?.[0]
       if (cell?.type === 'clue') {
         for (const x of cell.clues) {
@@ -1461,12 +1559,12 @@ export function validatePuzzle(puzzle: Puzzle): string[] {
       }
     }
     // Ninguna fila ni columna interior es toda pistas.
-    for (let r = 1; r < puzzle.size; r++) {
+    for (let r = 1; r < rows; r++) {
       if (puzzle.cells[r]?.every((cell) => cell?.type === 'clue')) {
         errors.push(`La fila ${r} es toda casillas de pista (techo en el medio).`)
       }
     }
-    for (let c = 1; c < puzzle.size; c++) {
+    for (let c = 1; c < cols; c++) {
       if (puzzle.cells.every((row) => row[c]?.type === 'clue')) {
         errors.push(`La columna ${c} es toda casillas de pista.`)
       }
@@ -1476,8 +1574,8 @@ export function validatePuzzle(puzzle: Puzzle): string[] {
     if (ones > 4) errors.push(`Hay ${ones} palabras de 1 letra (máximo 4).`)
     const twos = puzzle.words.filter((w) => w.word.length === 2).length
     if (twos > 3) errors.push(`Hay ${twos} palabras de 2 letras (máximo 3).`)
-    for (let r = 0; r < puzzle.size; r++) {
-      for (let c = 0; c < puzzle.size; c++) {
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
         if (!puzzle.cells[r]?.[c]) errors.push(`Casilla vacía en (${r},${c}).`)
       }
     }
@@ -1485,8 +1583,8 @@ export function validatePuzzle(puzzle: Puzzle): string[] {
     for (const w of puzzle.words) {
       for (const cell of wordCells(w)) covered.add(`${cell.row},${cell.col}`)
     }
-    for (let r = 0; r < puzzle.size; r++) {
-      for (let c = 0; c < puzzle.size; c++) {
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
         if (isLetterCell(puzzle.cells[r]?.[c]) && !covered.has(`${r},${c}`)) {
           errors.push(`La letra en (${r},${c}) no pertenece a ninguna palabra.`)
         }
@@ -1509,24 +1607,25 @@ export function validatePuzzle(puzzle: Puzzle): string[] {
     puzzle.words.map((w) => `${w.direction}:${w.row},${w.col}:${w.word.length}`),
   )
   const checkRuns = (direction: Direction): void => {
-    const size = puzzle.size
+    const size = rows
+    const sizeCols = cols
     if (direction === 'across') {
       for (let r = 0; r < size; r++) {
         let c = 0
-        while (c < size) {
+        while (c < sizeCols) {
           if (!isLetterCell(puzzle.cells[r]?.[c])) {
             c++
             continue
           }
           const start = c
-          while (c < size && isLetterCell(puzzle.cells[r]?.[c])) c++
+          while (c < sizeCols && isLetterCell(puzzle.cells[r]?.[c])) c++
           if (c - start >= 2 && !wordKeys.has(`across:${r},${start}:${c - start}`)) {
             errors.push(`Tramo horizontal en fila ${r} (largo ${c - start}) sin palabra registrada.`)
           }
         }
       }
     } else {
-      for (let c = 0; c < size; c++) {
+      for (let c = 0; c < sizeCols; c++) {
         let r = 0
         while (r < size) {
           if (!isLetterCell(puzzle.cells[r]?.[c])) {
@@ -1608,7 +1707,16 @@ export function validatePuzzle(puzzle: Puzzle): string[] {
         w.entry.word.slice(w.cutStart, w.cutStart + w.word.length) !== w.word
       ) {
         errors.push(`La cortada ${w.word} no es un trozo contiguo de ${w.entry.word} en la posición ${w.cutStart}.`)
-      } else if (pattern !== cortadaPattern(w.entry.word, w.cutStart, w.word.length)) {
+      } else if (
+        // El patrón es prefijo + blancos + sufijo, pero con la
+        // dificultad puede revelar SOLO PARTE del prefijo/sufijo
+        // (maxReveal): cada posición del trozo es '_' y cada
+        // posición de fuera es '_' o su letra (nunca otra letra).
+        ![...pattern].every(
+          (ch, i) =>
+            (i >= w.cutStart! && i < w.cutStart! + w.word.length ? ch === '_' : ch === '_' || ch === w.entry.word[i]),
+        )
+      ) {
         errors.push(`El patrón de la cortada ${w.word} no es prefijo + blancos + sufijo.`)
       }
     }
@@ -1660,49 +1768,88 @@ function finishDraft(draft: Draft, size: number): Puzzle {
     }
   }
   const bounds = computeBounds(draft, size)
-  return { size, bounds, cells: grid, words: draft.words }
+  return { size, cols: size, bounds, cells: grid, words: draft.words }
 }
 
-/** Genera un crucigrama de la dificultad pedida: primero intenta
- * las plantillas de ese tamaño (tablero denso, fila 0 y columna 0
- * con pistas, llenado 1,0) y, si ninguna se llena, usa el generador
- * anterior por cruces a ese tamaño. */
+/** Genera un crucigrama de la dificultad pedida (la dificultad
+ * ya NO es el tamaño: es lo ambiguas que son las pistas, ver
+ * `DIFFICULTY_REVEAL`). TABLERO ADAPTABLE (2026-12-12,
+ * corrección de Wilson: no regirse por un tamaño fijo, y NO
+ * copiar la pobreza del original: el tablero debe CRECER para
+ * que quepan palabras LARGAS, 5-10 letras, como protagonistas):
+ * se prueban las plantillas en orden DESCENDENTE por área (la
+ * más grande primero) y se usa la primera que se llene
+ * (tablero denso, fila 0 y columna 0 con pistas, llenado 1,0,
+ * cero separadoras). El 7x7 es el PISO, no el objetivo: si una
+ * plantilla grande se llena, el juego la prefiere. Cuando a un
+ * tamaño le faltan casillas para que quepa una palabra entera,
+ * el tablero crece (se prueba el tamaño siguiente) en vez de
+ * fallar o dejar huecos. Por área se prueban como mucho 3
+ * plantillas (barajadas): un intento de plantilla con cortadas
+ * tarda 0,5-9 s y probar todas haría "Nueva partida" demasiado
+ * lenta. Si ninguna plantilla se llena en ningún tamaño, se usa
+ * el generador anterior por cruces a 10x10.
+ *
+ * TECHO HONESTO (2026-12-12, medido): hoy solo hay plantillas
+ * 7x7 que se llenen. Los tableros más grandes NO se llenan bajo
+ * las reglas actuales: cuadrados 8x8/9x9/10x10 con los mejores
+ * diseños sin separadoras (árboles agotados en 11.000-41.000
+ * nodos, incluso con presupuesto de 120.000: no es falta de
+ * tiempo, es que no existe llenado) y rectángulos 8-12x7 puros,
+ * con roturas de borde y con roturas interiores (0/3 y 0/8 en
+ * todos los casos). El hueco que mata es siempre el primer
+ * vertical: el bloque de letras tiene que ser un rectángulo de
+ * palabras válido en las dos direcciones y el vocabulario no lo
+ * tiene más allá de ~6x6 con roturas. Para que haya tableros
+ * grandes con palabras de 7-10 letras enteras como
+ * protagonistas hace falta una decisión de Wilson (ver README):
+ * permitir huecos de 3-4 letras (hoy prohibidos, pero llenables
+ * con cortadas), permitir la barra en la columna 1, o aceptar
+ * el 7x7 con palabras de 5-6 letras y nombres largos por
+ * cortadas. */
 export function generatePuzzle(
   pool: WordEntry[],
   difficulty: Difficulty = 'medio',
   targetCount = 5,
 ): Puzzle {
-  const size = DIFFICULTY_SIZE[difficulty]
-  const shuffledTemplates = [...templatesFor(difficulty)]
-  for (let i = shuffledTemplates.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1))
-    ;[shuffledTemplates[i], shuffledTemplates[j]] = [shuffledTemplates[j], shuffledTemplates[i]]
+  // Plantillas por área, de mayor a menor: se prefiere el
+  // tablero más grande que se llene (palabras largas primero).
+  const areaOf = (t: Template): number => t.rows.length * (t.rows[0]?.length ?? t.rows.length)
+  const byArea = new Map<number, Template[]>()
+  for (const t of TEMPLATES) {
+    const rows = t.rows.length
+    const cols = t.rows[0]?.length ?? rows
+    if (rows < ADAPTIVE_MIN_SIZE || rows > ADAPTIVE_MAX_SIZE) continue
+    if (cols < ADAPTIVE_MIN_SIZE || cols > ADAPTIVE_MAX_SIZE) continue
+    const list = byArea.get(areaOf(t)) ?? []
+    list.push(t)
+    byArea.set(areaOf(t), list)
   }
-  for (const template of shuffledTemplates) {
-    // Un solo intento por plantilla: la búsqueda agota el árbol
-    // (nodos ~1000, muy por debajo del presupuesto de 20.000), así
-    // que reintentar con otro orden aleatorio no cambia el
-    // resultado; dos intentos solo duplicaban el tiempo de
-    // "Nueva partida" (cada intento con recortes tarda 0,5-2,5 s).
-    const { puzzle, nodes } = fillTemplate(template, pool)
-    void nodes
-    if (!puzzle) continue
-    const errors = validatePuzzle(puzzle)
-    if (errors.length === 0) return puzzle
+  const areas = [...byArea.keys()].sort((a, b) => b - a)
+  for (const area of areas) {
+    const shuffledTemplates = shuffle([...(byArea.get(area) ?? [])]).slice(0, 3)
+    for (const template of shuffledTemplates) {
+      // Un solo intento por plantilla: la búsqueda agota el árbol
+      // (nodos ~1000, muy por debajo del presupuesto de 20.000), así
+      // que reintentar con otro orden aleatorio no cambia el
+      // resultado; dos intentos solo duplicaban el tiempo de
+      // "Nueva partida" (cada intento con recortes tarda 0,5-2,5 s).
+      const { puzzle, nodes } = fillTemplate(template, pool, 20000, { difficulty })
+      void nodes
+      if (!puzzle) continue
+      const errors = validatePuzzle(puzzle)
+      if (errors.length === 0) return puzzle
+    }
   }
-  // Fallback: generador anterior por cruces a este tamaño (válido,
-  // pero con casillas bloqueadas y sin plantilla). En difícil no
-  // hay plantillas (ver la nota en TEMPLATES), así que el 12x12
-  // siempre sale de acá; en fácil y medio, las plantillas tampoco
-  // se llenan con Gen 1-9 (ver la nota honesta arriba: el cuello de
-  // botella es la densidad de cruces, no el tamaño del vocabulario),
-  // así que casi todas las partidas salen de acá. Es el mejor
-  // resultado posible sin violar las reglas de Wilson (huecos de
-  // 5-9, máximo 4 palabras de 1 letra, máximo 3 de 2).
+  // Fallback: generador anterior por cruces a 10x10 (válido,
+  // pero con casillas bloqueadas y sin plantilla). Antes el
+  // respaldo era al tamaño de la dificultad; ahora que el tamaño
+  // es adaptable, el respaldo es siempre 10x10.
+  const size = 10
   let best: Puzzle | null = null
   let bestScore = -1
   for (let attempt = 0; attempt < 150; attempt++) {
-    const draft = tryBuild(pool, targetCount, size)
+    const draft = tryBuild(pool, targetCount, size, difficulty)
     if (!draft) continue
     const puzzle = finishDraft(draft, size)
     const errors = validatePuzzle(puzzle)

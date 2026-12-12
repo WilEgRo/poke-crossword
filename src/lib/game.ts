@@ -578,7 +578,9 @@ export function loadGame(): GameState | null {
     })
     return {
       ...parsed,
-      puzzle: { ...parsed.puzzle, words },
+      // Tableros rectangulares (2026-12-12): las partidas viejas
+      // (v8, cuadradas) no traen `cols`; se usa `cols = size`.
+      puzzle: { ...parsed.puzzle, cols: parsed.puzzle.cols ?? parsed.puzzle.size, words },
       pending,
       opponentScore: parsed.opponentScore ?? 0,
       hintUses: parsed.hintUses ?? 1,

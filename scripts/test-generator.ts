@@ -1,5 +1,5 @@
 /** Test del generador: plantillas + reglas escandinavas en muchas partidas. */
-import { getWordPool } from '../src/lib/words'
+import { getWordPool, DIFFICULTY_REVEAL } from '../src/lib/words'
 import {
   TEMPLATES,
   countSeparators,
@@ -8,7 +8,6 @@ import {
   slotsFromTemplate,
   validatePuzzle,
   fillRatio,
-  DIFFICULTY_SIZE,
   type Difficulty,
 } from '../src/lib/crossword'
 
@@ -65,10 +64,23 @@ for (const template of TEMPLATES) {
   )
 }
 
-// --- Parte 2: generatePuzzle por dificultad (plantilla o fallback) ---
+// --- Parte 2: generatePuzzle por dificultad (tablero adaptable) ---
+// El tamaño ya NO es fijo por dificultad (2026-12-12): el
+// generador prueba plantillas desde 7x7 hasta 12x12 y usa la
+// primera que se llene; si ninguna se llena, cae al respaldo por
+// cruces a 10x10. Acá se reporta en qué tamaño termina cada
+// partida, cuántas salen con plantilla y cuántas caen al respaldo.
 function median(nums: number[]): number {
   const s = [...nums].sort((a, b) => a - b)
   return s[Math.floor(s.length / 2)]
+}
+
+/** Letras reveladas por un patrón: solo cuentan las de palabras
+ * completas y cortadas (los patrones de recorte/comodín muestran
+ * letras que ya están en el tablero, así que no regalan nada). */
+function revealedLetters(pattern: string, kind: string): number {
+  if (kind === 'truncated' || kind === 'wildcard') return 0
+  return [...pattern].filter((ch) => ch >= 'A' && ch <= 'Z').length
 }
 
 const DIFFICULTIES: Difficulty[] = ['facil', 'medio', 'dificil']
@@ -76,7 +88,6 @@ const TRIALS = 50
 let totalErrors = 0
 const errorKinds = new Map<string, number>()
 for (const difficulty of DIFFICULTIES) {
-  const size = DIFFICULTY_SIZE[difficulty]
   let perfect = 0
   const fills: number[] = []
   const wordCounts: number[] = []
@@ -87,10 +98,13 @@ for (const difficulty of DIFFICULTIES) {
   const wildCounts: number[] = []
   const cortCounts: number[] = []
   const lengthDist = new Map<number, number>()
+  const sizeDist = new Map<string, number>()
+  const revealDist = new Map<number, number>()
   let templateGames = 0
-  for (let i = 0; i < TRIALS; i++) {
+  let maxRevealSeen = 0
+  for (const i of Array.from({ length: TRIALS }, (_, k) => k)) {
     const puzzle = generatePuzzle(pool, difficulty, 6)
-    if (puzzle.size !== size) throw new Error(`${difficulty}: generatePuzzle devolvió tamaño ${puzzle.size}, esperaba ${size}`)
+    sizeDist.set(`${puzzle.size}x${puzzle.cols ?? puzzle.size}`, (sizeDist.get(`${puzzle.size}x${puzzle.cols ?? puzzle.size}`) ?? 0) + 1)
     if (puzzle.templateName) templateGames++
     const errors = validatePuzzle(puzzle)
     totalErrors += errors.length
@@ -102,7 +116,20 @@ for (const difficulty of DIFFICULTIES) {
     truncCounts.push(puzzle.words.filter((w) => w.kind === 'truncated').length)
     wildCounts.push(puzzle.words.filter((w) => w.kind === 'wildcard').length)
     cortCounts.push(puzzle.words.filter((w) => w.kind === 'cortada').length)
-    for (const w of puzzle.words) lengthDist.set(w.word.length, (lengthDist.get(w.word.length) ?? 0) + 1)
+    for (const w of puzzle.words) {
+      lengthDist.set(w.word.length, (lengthDist.get(w.word.length) ?? 0) + 1)
+      // El patrón no puede revelar más letras de las que permite
+      // la dificultad para esa pista (sprite o texto).
+      const allowed = DIFFICULTY_REVEAL[difficulty][w.clue.kind === 'sprite' ? 'sprite' : 'text']
+      const revealed = revealedLetters(w.pattern ?? '', w.kind)
+      revealDist.set(revealed, (revealDist.get(revealed) ?? 0) + 1)
+      maxRevealSeen = Math.max(maxRevealSeen, revealed)
+      if (revealed > allowed) {
+        throw new Error(
+          `${difficulty}: el patrón de ${w.word} (${w.pattern}) revela ${revealed} letras, máximo ${allowed} para pista ${w.clue.kind}`,
+        )
+      }
+    }
     if (errors.length === 0) perfect++
     for (const e of errors) {
       const kind = e.replace(/\(.*\)/, '(…)').slice(0, 60)
@@ -114,9 +141,18 @@ for (const difficulty of DIFFICULTIES) {
     .sort((a, b) => a[0] - b[0])
     .map(([l, n]) => `${l}:${n}`)
     .join(' ')
-  console.log(`== generatePuzzle ${difficulty} ${size}x${size}: partidas: ${TRIALS}`)
+  const sizeStr = [...sizeDist.entries()]
+    .sort((a, b) => a[0].localeCompare(b[0]))
+    .map(([s, n]) => `${s}:${n}`)
+    .join(' ')
+  const revealStr = [...revealDist.entries()]
+    .sort((a, b) => a[0] - b[0])
+    .map(([r, n]) => `${r}:${n}`)
+    .join(' ')
+  console.log(`== generatePuzzle ${difficulty}: partidas: ${TRIALS}`)
   console.log(`válidas (0 errores): ${perfect} (${((perfect / TRIALS) * 100).toFixed(1)}%)`)
   console.log(`con plantilla: ${templateGames}/${TRIALS} (${((templateGames / TRIALS) * 100).toFixed(0)}%), resto fallback por cruces`)
+  console.log(`tamaño final (adaptable): ${sizeStr}`)
   console.log(`fill ratio: mediana ${median(fills).toFixed(2)}, p90 ${fills[Math.floor(fills.length * 0.9)].toFixed(2)}, máx ${fills[fills.length - 1].toFixed(2)}`)
   console.log(`palabras por partida: mediana ${median(wordCounts)}, máx ${Math.max(...wordCounts)}`)
   console.log(`palabras de 1 letra por partida: promedio ${(onesCounts.reduce((a, b) => a + b, 0) / TRIALS).toFixed(2)}, máx ${Math.max(...onesCounts)}`)
@@ -124,7 +160,8 @@ for (const difficulty of DIFFICULTIES) {
   console.log(`recortes por partida: promedio ${(truncCounts.reduce((a, b) => a + b, 0) / TRIALS).toFixed(2)}, máx ${Math.max(...truncCounts)}`)
   console.log(`comodines por partida: promedio ${(wildCounts.reduce((a, b) => a + b, 0) / TRIALS).toFixed(2)}, máx ${Math.max(...wildCounts)}`)
   console.log(`cortadas por partida: promedio ${(cortCounts.reduce((a, b) => a + b, 0) / TRIALS).toFixed(2)}, máx ${Math.max(...cortCounts)}`)
-  console.log(`separadoras por partida: mediana ${median(sepsCounts)}`)
+  console.log(`separadoras por partida: mediana ${median(sepsCounts)} (deben ser 0 en tableros de plantilla)`)
+  console.log(`letras reveladas por patrón: ${revealStr} (máximo ${maxRevealSeen})`)
   console.log(`distribución de longitudes (total ${TRIALS} partidas): ${distStr}`)
 }
 console.log(`errores totales: ${totalErrors}`)
