@@ -2,7 +2,8 @@
     Simula: colocar provisorias (una correcta y una incorrecta),
     validar, y comprobar puntos, fijado y devolución al mazo. */
 import { getWordPool } from '../src/lib/words'
-import { generatePuzzle, wordCells, cellKey } from '../src/lib/crossword'
+import { generatePuzzle, wordCells, cellKey, cluePattern, validatePuzzle, type BoardCell, type PlacedWord, type Puzzle } from '../src/lib/crossword'
+import { makeClueFor } from '../src/lib/words'
 import {
   createGame,
   passTurn,
@@ -120,6 +121,138 @@ const back = removePending(r5.state, c0.row, c0.col)
 assert(Object.keys(back.pending).length === 0, 'la provisoria se quita del tablero')
 assert(back.deck.includes(correctLetter), 'la letra vuelve al mazo al tocarla')
 assert(back.score === 0, 'devolver no cambia el puntaje')
+
+// --- Escenario 7: completar una palabra RECORTADA da bonus por sus letras fijas ---
+// Tablero sintético: A = PIKACHU recortado a PIKACH (6 letras,
+// horizontal, fila 1), cruzado por B = PARAS (vertical, columna 1).
+// El recorte se completa con sus 6 letras fijas y da bonus 6.
+function findEntry(word: string) {
+  const e = pool.find((x) => x.word === word && !x.isAbbrev)
+  assert(!!e, `la entrada ${word} existe en el vocabulario`)
+  return e!
+}
+
+function buildPuzzle(words: PlacedWord[]): Puzzle {
+  const size = 12
+  const grid: (BoardCell | null)[][] = Array.from({ length: size }, () => Array<BoardCell | null>(size).fill(null))
+  for (const w of words) {
+    for (const cell of wordCells(w)) {
+      const existing = grid[cell.row]?.[cell.col]
+      if (existing && existing.type === 'letter') {
+        if (!existing.wordIds.includes(w.id)) existing.wordIds.push(w.id)
+      } else {
+        grid[cell.row][cell.col] = { type: 'letter', letter: cell.letter, wordIds: [w.id] }
+      }
+    }
+  }
+  for (const w of words) {
+    const existing = grid[w.clueRow]?.[w.clueCol]
+    if (existing && existing.type === 'clue') {
+      if (!existing.clues.some((x) => x.wordId === w.id)) {
+        existing.clues.push({ wordId: w.id, clue: w.clue, direction: w.direction })
+      }
+    } else {
+      grid[w.clueRow][w.clueCol] = { type: 'clue', clues: [{ wordId: w.id, clue: w.clue, direction: w.direction }] }
+    }
+  }
+  return {
+    size,
+    bounds: { minRow: 0, maxRow: 5, minCol: 0, maxCol: 9 },
+    cells: grid,
+    words,
+  }
+}
+
+function placedWord(
+  id: number,
+  entryWord: string,
+  word: string,
+  row: number,
+  col: number,
+  direction: 'across' | 'down',
+  kind: 'full' | 'truncated' | 'wildcard',
+  wildcardIndex?: number,
+): PlacedWord {
+  const entry = findEntry(entryWord)
+  const clue = makeClueFor(entry, id)
+  clue.pattern = cluePattern(word, kind)
+  return {
+    id,
+    entry,
+    word,
+    row,
+    col,
+    direction,
+    number: id + 1,
+    clue,
+    clueRow: direction === 'across' ? row : row - 1,
+    clueCol: direction === 'across' ? col - 1 : col,
+    kind,
+    pattern: clue.pattern,
+    ...(wildcardIndex !== undefined ? { wildcardIndex } : {}),
+  }
+}
+
+const wordA = placedWord(0, 'PIKACHU', 'PIKACH', 1, 1, 'across', 'truncated')
+const wordB = placedWord(1, 'PARAS', 'PARAS', 1, 1, 'down', 'full')
+const puzzleRecorte = buildPuzzle([wordA, wordB])
+assert(validatePuzzle(puzzleRecorte).length === 0, `el tablero sintético con recorte es válido (${validatePuzzle(puzzleRecorte).join(' | ')})`)
+assert(wordA.pattern === 'PIKACH…', `el patrón del recorte es PIKACH… (fue ${wordA.pattern})`)
+assert(wordB.pattern === 'P___S', `el patrón de PARAS es P___S (fue ${wordB.pattern})`)
+let game7 = createGame(puzzleRecorte, 1)
+const cellsA = wordCells(wordA)
+let state7: GameState = { ...game7, score: 0, deck: cellsA.map((c) => c.letter) }
+for (let i = 0; i < cellsA.length; i++) {
+  const idx = state7.deck.indexOf(cellsA[i].letter)
+  const rr = placePending(state7, cellsA[i].row, cellsA[i].col, idx)
+  assert(rr.ok, `colocar provisoria ${i + 1}/${cellsA.length} del recorte`)
+  state7 = rr.state
+}
+const v7 = validatePending(state7)
+assert(v7.correct === 6, `las 6 letras fijas del recorte son correctas (${v7.correct})`)
+assert(v7.completedWords.length === 1 && v7.completedWords[0].id === wordA.id, 'se completa el recorte PIKACH')
+assert(v7.bonus === 6, `el bonus del recorte es 6 (letras fijas) (fue ${v7.bonus})`)
+assert(v7.state.score === 12, `puntaje = 6 letras + 6 de bonus = 12 (fue ${v7.state.score})`)
+
+// --- Escenario 8: la casilla COMODÍN no da puntos por el recorte ---
+// Tablero sintético: W = CHARIZARD con su última letra como comodín
+// (horizontal, fila 1, casillas 1-9; la casilla (1,9) es "_"), cruzado
+// por X = XATU (vertical, columna 9), que pone la X en (1,9). La
+// palabra en el tablero queda CHARIZARX y su patrón es CHARIZAR_.
+// Validar las 8 letras fijas completa W con bonus 8, sin puntos por
+// la casilla comodín; la X suma recién al validar XATU.
+const wordW = placedWord(0, 'CHARIZARD', 'CHARIZARX', 1, 1, 'across', 'wildcard', 8)
+const wordX = placedWord(1, 'XATU', 'XATU', 1, 9, 'down', 'full')
+const puzzleComodin = buildPuzzle([wordW, wordX])
+assert(validatePuzzle(puzzleComodin).length === 0, `el tablero sintético con comodín es válido (${validatePuzzle(puzzleComodin).join(' | ')})`)
+assert(wordW.pattern === 'CHARIZAR_', `el patrón del comodín es CHARIZAR_ (fue ${wordW.pattern})`)
+let state8: GameState = { ...createGame(puzzleComodin, 1), score: 0, deck: ['C', 'H', 'A', 'R', 'I', 'Z', 'A', 'R'] }
+const fixedW = wordCells(wordW).slice(0, 8)
+for (let i = 0; i < fixedW.length; i++) {
+  const idx = state8.deck.indexOf(fixedW[i].letter)
+  const rr = placePending(state8, fixedW[i].row, fixedW[i].col, idx)
+  assert(rr.ok, `colocar provisoria ${i + 1}/8 de CHARIZAR_`)
+  state8 = rr.state
+}
+const v8 = validatePending(state8)
+assert(v8.correct === 8, `las 8 letras fijas del comodín son correctas (${v8.correct})`)
+assert(v8.completedWords.length === 1 && v8.completedWords[0].id === wordW.id, 'se completa el comodín con solo sus letras fijas')
+assert(v8.bonus === 8, `el bonus del comodín es 8 (letras fijas, sin la casilla comodín) (fue ${v8.bonus})`)
+assert(v8.state.score === 16, `puntaje = 8 letras + 8 de bonus = 16, sin puntos por la casilla comodín (fue ${v8.state.score})`)
+assert(!v8.state.filled[cellKey(1, 9)], 'la casilla comodín sigue vacía después de validar el recorte')
+let state8b: GameState = { ...v8.state, deck: ['X', 'A', 'T', 'U'] }
+const cellsX = wordCells(wordX)
+for (let i = 0; i < cellsX.length; i++) {
+  const idx = state8b.deck.indexOf(cellsX[i].letter)
+  const rr = placePending(state8b, cellsX[i].row, cellsX[i].col, idx)
+  assert(rr.ok, `colocar provisoria ${i + 1}/4 de XATU`)
+  state8b = rr.state
+}
+const v8b = validatePending(state8b)
+assert(v8b.correct === 4, `las 4 letras de XATU son correctas (${v8b.correct})`)
+assert(v8b.completedWords.length === 1 && v8b.completedWords[0].id === wordX.id, 'se completa XATU')
+assert(v8b.state.filled[cellKey(1, 9)] === 'X', 'la casilla comodín queda con la X del cruce')
+assert(v8b.state.score === 24, `puntaje = 16 + 4 letras + 4 de bonus de XATU = 24 (fue ${v8b.state.score})`)
 
 // --- Escenario 6: Validar sin provisorias no hace nada ---
 const v6 = validatePending(createGame(puzzle, 1))

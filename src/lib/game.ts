@@ -19,7 +19,16 @@
  * - Sin límite de tiempo. Autoguardado en localStorage e historial
  *   local de partidas. Sin publicidad, sin login, sin tracking.
  */
-import { cellKey, wordCells, type Difficulty, type PlacedWord, type Puzzle } from './crossword'
+import {
+  cellKey,
+  cluePattern,
+  fixedWordCells,
+  wordCells,
+  wordFixedLength,
+  type Difficulty,
+  type PlacedWord,
+  type Puzzle,
+} from './crossword'
 
 export interface HistoryEntry {
   id: string
@@ -62,7 +71,7 @@ export interface GameState {
   difficulty: Difficulty
 }
 
-export const SAVE_KEY = 'poke-crossword:save:v6'
+export const SAVE_KEY = 'poke-crossword:save:v7'
 export const HISTORY_KEY = 'poke-crossword:history:v1'
 export const DECK_SIZE = 5
 
@@ -125,9 +134,12 @@ export function wordsAt(puzzle: Puzzle, row: number, col: number): PlacedWord[] 
   )
 }
 
-/** ¿Está completa esta palabra con las letras colocadas? */
+/** ¿Está completa esta palabra con las letras colocadas? Una
+    palabra recortada se completa con sus LETRAS FIJAS: la
+    casilla comodín no hace falta (se valida como parte de la
+    palabra que la cruza). */
 export function isWordComplete(word: PlacedWord, filled: Record<string, string>): boolean {
-  return wordCells(word).every((c) => filled[cellKey(c.row, c.col)] === c.letter)
+  return fixedWordCells(word).every((c) => filled[cellKey(c.row, c.col)] === c.letter)
 }
 
 export interface PlaceResult {
@@ -168,14 +180,17 @@ export function placeLetter(state: GameState, row: number, col: number, letter: 
       completedWordIds.push(word.id)
       completedNow.push(word)
       // Sin bonus para palabras de 1 letra (ver validatePending).
-      if (word.word.length >= 2) score += word.word.length
+      // El bonus es la cantidad de LETRAS FIJAS: la casilla
+      // comodín no da puntos por sí misma como letra del recorte.
+      const fixed = wordFixedLength(word)
+      if (fixed >= 2) score += fixed
     }
   }
   const finished = completedWordIds.length === state.puzzle.words.length
   const message = finished
     ? `¡Partida completa! Puntaje final: ${score}.`
     : completedNow.length > 0
-      ? `¡Palabra completa: ${completedNow[0].entry.displayName}! +${completedNow[0].word.length} puntos extra.`
+      ? `¡Palabra completa: ${completedNow[0].entry.displayName}! +${wordFixedLength(completedNow[0])} puntos extra.`
       : 'Bien, +1 punto.'
 
   const next: GameState = {
@@ -311,7 +326,11 @@ export function validatePending(state: GameState): ValidateResult {
       // Las palabras de 1 letra (abreviatura de una inicial, p. ej. P
       // de Pikachu) se marcan completas pero NO dan bonus: si dieran,
       // cada letra correcta valdría +2 y una banda de 9 daría 27.
-      if (word.word.length >= 2) bonus += word.word.length
+      // El bonus es la cantidad de LETRAS FIJAS: la casilla comodín
+      // no da puntos por sí misma como letra del recorte, solo
+      // cuenta cuando se valida la palabra que la cruza.
+      const fixed = wordFixedLength(word)
+      if (fixed >= 2) bonus += fixed
     }
   }
   score += bonus
@@ -356,7 +375,9 @@ export function useHint(state: GameState): GameState {
   const base = returnPending(state)
   const word = base.puzzle.words.find((w) => w.id === base.selectedWordId) ?? base.puzzle.words[0]
   if (!word) return state
-  const empty = wordCells(word).find((c) => !base.filled[cellKey(c.row, c.col)])
+  // La pista revela una letra FIJA vacía: nunca la casilla
+  // comodín (esa letra la deduce el jugador por el cruce).
+  const empty = fixedWordCells(word).find((c) => !base.filled[cellKey(c.row, c.col)])
   if (!empty) return { ...state, message: 'Esa palabra ya está completa.' }
 
   const key = cellKey(empty.row, empty.col)
@@ -367,7 +388,8 @@ export function useHint(state: GameState): GameState {
   if (isWordComplete(word, filled) && !completedWordIds.includes(word.id)) {
     completedWordIds.push(word.id)
     // Sin bonus para palabras de 1 letra (ver validatePending).
-    if (word.word.length >= 2) score += word.word.length
+    const fixed = wordFixedLength(word)
+    if (fixed >= 2) score += fixed
   }
   const finished = completedWordIds.length === base.puzzle.words.length
   return {
@@ -395,17 +417,20 @@ export function useWordHint(state: GameState): GameState {
   const word = state.puzzle.words.find((w) => w.id === state.selectedWordId) ?? state.puzzle.words[0]
   if (!word) return state
   // La pista de palabra muestra LA MISMA pista que la casilla del
-  // tablero (nunca el nombre): el sprite o el texto corto.
+  // tablero (nunca el nombre): el sprite o el texto corto, más el
+  // patrón con la mayoría de las letras ocultas (E___E, C________,
+  // CHARIZAR_, CHARIZAR…).
   const clueText =
     word.clue?.kind === 'text'
       ? word.clue.text ?? ''
       : 'La pista es el sprite de su casilla azul.'
+  const pattern = word.pattern ? ` ${word.pattern}` : ''
   return {
     ...state,
     wordHintUses: (state.wordHintUses ?? 1) - 1,
     selectedWordId: word.id,
     selectedCell: { row: word.row, col: word.col },
-    message: `Palabra ${word.number}: ${clueText}`,
+    message: `Palabra ${word.number}:${pattern} · ${clueText}`,
   }
 }
 
@@ -519,15 +544,24 @@ export function loadGame(): GameState | null {
         pending[key] = letter
       }
     }
+    // Palabras recortadas (v7): las partidas viejas no tienen
+    // `kind` ni `pattern`; se normalizan a palabra completa con
+    // su patrón (nunca el nombre entero).
+    const words = parsed.puzzle.words.map((w) => ({
+      ...w,
+      kind: w.kind === 'truncated' || w.kind === 'wildcard' ? w.kind : ('full' as const),
+      pattern: typeof w.pattern === 'string' ? w.pattern : cluePattern(w.word, 'full'),
+    }))
     return {
       ...parsed,
+      puzzle: { ...parsed.puzzle, words },
       pending,
       opponentScore: parsed.opponentScore ?? 0,
       hintUses: parsed.hintUses ?? 1,
       wordHintUses: parsed.wordHintUses ?? 1,
       swapUses: parsed.swapUses ?? 1,
       plusUses: parsed.plusUses ?? 1,
-      // La clave pasó a v6: las partidas v5 (siempre 10x10) no se
+      // La clave pasó a v7: las partidas v6 (sin recortes) no se
       // cargan con esta clave; el fallback cubre cualquier guardado
       // sin dificultad, que se toma como 'medio'.
       difficulty:

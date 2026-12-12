@@ -74,10 +74,22 @@
  *    (huecos de 1 letra perpendiculares, que no restringen nada),
  *    que Wilson rechazó. Por eso `generatePuzzle` cae al generador
  *    anterior por cruces como respaldo (tablero válido, llenado
- *    ~0,56-0,57, cero palabras de 1 letra). Las plantillas se
- *    mantienen: si un día el vocabulario crece (más ciudades,
- *    líderes u objetos de otras generaciones), el solver las
- *    puede llenar sin cambiar el código.
+ *    ~0,56-0,57, cero palabras de 1 letra).
+ *
+ * PALABRA RECORTADA (2026-12-12, idea de Wilson: "hacer trampa"
+ *    en vez de decir "no se puede"): cuando un hueco no se llena
+ *    con nombres completos, el solver prueba recortes y comodines
+ *    (ver `fillTemplate`): un hueco de largo L también acepta una
+ *    palabra de largo L+1 recortada a sus primeras L letras
+ *    (CHARIZARD -> CHARIZAR, la última letra queda fuera del
+ *    tablero), o una palabra de largo L con su última letra como
+ *    casilla comodín "_" (CHARIZAR_, esa letra la fija la palabra
+ *    que la cruza y el jugador la deduce por el cruce). Son una
+ *    herramienta más, no la única: primero se prueban palabras
+ *    completas y hay un tope de recortes por tablero. La pista
+ *    muestra el sprite (si es Pokémon) y el patrón, nunca el
+ *    nombre completo en texto (corrección de Wilson, ver
+ *    `cluePattern`).
  *
  * Vocabulario: Gen 1-9 en español (`src/data/words.json`, ver
  * `src/lib/words.ts`): 1.025 Pokémon, 938 ataques, ciudades de
@@ -91,11 +103,20 @@ export type { Clue }
 
 export type Direction = 'across' | 'down'
 
+/** Cómo se colocó la palabra en el tablero (mecánica "palabra
+    recortada", idea de Wilson, 2026-12-12). */
+export type WordKind = 'full' | 'truncated' | 'wildcard'
+
 /** La pista (tipo en `./words`): sprite sin nombre, o texto corto. */
 export interface PlacedWord {
   id: number
   /** La entrada del vocabulario unificado (Pokémon, ataque, ciudad...). */
   entry: WordEntry
+  /** Letras tal como van en el tablero. Para un recorte por prefijo
+      es el prefijo (CHARIZAR); para un comodín es el nombre
+      completo con la letra de la casilla comodín ya resuelta por
+      la palabra que la cruza (p. ej. CHARIZARX si el cruce pone
+      una X). Para una palabra completa es el nombre entero. */
   word: string
   row: number
   col: number
@@ -106,6 +127,51 @@ export interface PlacedWord {
   /** Posición de su casilla de pista (una antes del inicio). */
   clueRow: number
   clueCol: number
+  /** Mecánica de colocación (ver arriba). */
+  kind: WordKind
+  /** Patrón que se muestra en la pista (ver `cluePattern`): nunca
+      el nombre completo en texto, solo 1-2 letras reveladas. */
+  pattern: string
+  /** Índice dentro de `word` de la casilla comodín, solo si
+      `kind` es 'wildcard'. Su letra la fija la palabra que la
+      cruza; esta palabra se completa con sus letras fijas. */
+  wildcardIndex?: number
+}
+
+/** Patrón que se muestra en la pista de una palabra (corrección
+ * de Wilson, 2026-12-12): NUNCA el nombre completo en texto,
+ * solo el sprite + un patrón con la mayoría de las letras
+ * ocultas y 1-2 reveladas.
+ * - Palabra completa: primera letra, y la última si es corta
+ *   (<= 6 letras): EEVEE -> E___E, CHARIZARD -> C________.
+ * - Recorte por prefijo: las letras colocadas + "…" (la letra
+ *   que falta queda fuera del tablero): CHARIZAR…
+ * - Comodín: las letras fijas + "_" (esa letra la define el
+ *   cruce): CHARIZAR_. El "_" también vale si el recorte es
+ *   una casilla que el jugador ya ve en el tablero.
+ * `placed` son las letras en el tablero; para un comodín, la
+ * última letra de `placed` es la resuelta por el cruce y se
+ * oculta en el patrón (se muestra "_" en su lugar). */
+export function cluePattern(placed: string, kind: WordKind): string {
+  if (kind === 'truncated') return `${placed}…`
+  if (kind === 'wildcard') return `${placed.slice(0, -1)}_`
+  if (placed.length <= 1) return '_'
+  if (placed.length <= 6) return placed[0] + '_'.repeat(placed.length - 2) + placed[placed.length - 1]
+  return placed[0] + '_'.repeat(placed.length - 1)
+}
+
+/** Celdas con letra FIJA de una palabra (sin la casilla comodín).
+ * Son las que el jugador debe validar para completarla. */
+export function fixedWordCells(word: PlacedWord): Array<{ row: number; col: number; letter: string }> {
+  return wordCells(word).filter((_, i) => i !== word.wildcardIndex)
+}
+
+/** Cantidad de letras fijas de una palabra: lo que vale su bonus
+ * al completarla (la casilla comodín no da puntos por sí misma
+ * como letra del recorte; solo cuenta cuando se valida la
+ * palabra que la cruza). */
+export function wordFixedLength(word: PlacedWord): number {
+  return fixedWordCells(word).length
 }
 
 export type BoardCell =
@@ -345,17 +411,32 @@ function slotCells(slot: Slot): Array<{ row: number; col: number }> {
  * su letra la fija la palabra que los cruza, o es libre.
  *
  * Fase 1: huecos de largo >= 2. Cada uno lleva una entrada
- * distinta de su longitud exacta, y las letras de los cruces
- * tienen que coincidir. Las palabras se eligen entre las más
- * baratas en "escasez": una palabra es cara si tiene letras que
- * pocas abreviaturas pueden responder (I, J, Z, W, O tienen
- * pocas entradas; con Gen 1-9 todas las letras tienen alguna).
- * Una palabra larga solo se descarta por una letra sin
- * abreviatura si esa letra cae en una casilla de un hueco de 1
- * letra (ahí sí hace falta la abreviatura); en cualquier otro
- * cruce la letra la fija la palabra que cruza, sin abreviatura.
- * Entre las más baratas se elige al azar, así cada partida es
- * distinta.
+ * distinta, y las letras de los cruces tienen que coincidir.
+ * Candidatos por hueco de largo L, en este orden (las completas
+ * primero, los recortes después):
+ * - COMPLETA: una palabra de largo exacto L.
+ * - RECORTE POR PREFIJO ("truncated"): una palabra de largo L+1
+ *   de la que se colocan sus primeras L letras (CHARIZARD ->
+ *   CHARIZAR). La letra que falta queda fuera del tablero y la
+ *   pista muestra el patrón CHARIZAR…
+ * - COMODÍN ("wildcard"): una palabra de largo L cuya ÚLTIMA
+ *   letra es una casilla comodín "_": esa letra NO la fija esta
+ *   palabra, la fija la palabra que la cruza (CHARIZAR_, y si el
+ *   cruce pone una X el tablero dice CHARIZARX). La pista
+ *   muestra CHARIZAR_ y el jugador deduce esa letra por el
+ *   cruce. Dos comodines nunca comparten la misma casilla.
+ * Hay un TOPE de recortes por tablero (por defecto, un tercio
+ * de los huecos largos): son una herramienta más, no la única;
+ * sin tope el tablero saldría todo de recortes. Las palabras se
+ * eligen entre las más baratas en "escasez": una palabra es cara
+ * si tiene letras que pocas abreviaturas pueden responder (I, J,
+ * Z, W, O tienen pocas entradas; con Gen 1-9 todas las letras
+ * tienen alguna). Una palabra larga solo se descarta por una
+ * letra sin abreviatura si esa letra cae en una casilla de un
+ * hueco de 1 letra (ahí sí hace falta la abreviatura); en
+ * cualquier otro cruce la letra la fija la palabra que cruza,
+ * sin abreviatura. Entre las más baratas se elige al azar, así
+ * cada partida es distinta.
  *
  * Fase 2: huecos de 1 letra. Para cada casilla, su letra ya
  * está fijada por la palabra que la cruza (o es libre, como
@@ -366,7 +447,9 @@ function slotCells(slot: Slot): Array<{ row: number; col: number }> {
  * `duplicateClues`); eso casi nunca pasa con la fase 1
  * eligiendo palabras baratas.
  *
- * Devuelve null si la plantilla no se puede llenar.
+ * Devuelve null si la plantilla no se puede llenar. `deadSlot`
+ * es el hueco que más veces se quedó sin candidatos (el que
+ * mata la plantilla, para el diagnóstico del test).
  */
 export interface FillResult {
   puzzle: Puzzle | null
@@ -374,12 +457,19 @@ export interface FillResult {
   nodes: number
   /** Pistas de 1 letra reutilizadas (misma pista dos veces). */
   duplicateClues: number
+  /** Recortes por prefijo usados (0 si no se llenó). */
+  truncated: number
+  /** Comodines usados (0 si no se llenó). */
+  wildcard: number
+  /** Hueco que más veces se quedó sin candidatos en la búsqueda. */
+  deadSlot?: { length: number; direction: Direction; row: number; col: number }
 }
 
 export function fillTemplate(
   template: Template,
   pool: WordEntry[],
   nodeBudget = 20000,
+  options?: { maxRecortes?: number },
 ): FillResult {
   const slots = slotsFromTemplate(template)
   const full = pool.filter((e) => !e.isAbbrev)
@@ -389,7 +479,8 @@ export function fillTemplate(
 
   // Cada hueco tiene que tener su casilla de pista dentro del tablero.
   for (const s of slots) {
-    if (s.clueRow < 0 || s.clueCol < 0) return { puzzle: null, nodes: 0, duplicateClues: 0 }
+    if (s.clueRow < 0 || s.clueCol < 0)
+      return { puzzle: null, nodes: 0, duplicateClues: 0, truncated: 0, wildcard: 0 }
   }
 
   const longSlots = slots.filter((s) => s.length >= 2)
@@ -417,12 +508,50 @@ export function fillTemplate(
   for (const s of shortSlots) {
     for (const cell of slotCells(s)) oneLetterCells.add(`${cell.row},${cell.col}`)
   }
-  const usable = (word: string, slot: (typeof longSlots)[number]): boolean =>
-    slotCells(slot).every(
-      (cell, i) => !oneLetterCells.has(`${cell.row},${cell.col}`) || (availability.get(word[i]) ?? 0) > 0,
-    )
-  const scarcityCost = (word: string): number =>
-    [...word].reduce((acc, ch) => acc + 1 / (availability.get(ch) ?? 0.01), 0)
+  // Tope de recortes por tablero (completas primero, recortes
+  // después, y nunca todo el tablero de recortes).
+  const maxRecortes = options?.maxRecortes ?? Math.max(2, Math.ceil(longSlots.length / 3))
+
+  /** Un candidato para un hueco: la entrada, cómo se coloca y
+      las letras que van al tablero. `placed` es lo que se escribe
+      en el tablero (prefijo si es recorte; nombre completo si es
+      comodín, con la última letra provisional hasta que el cruce
+      la resuelva). */
+  interface Candidate {
+    entry: WordEntry
+    kind: WordKind
+    placed: string
+    wildcardIndex?: number
+  }
+  const fixedLettersOf = (c: Candidate): string =>
+    c.wildcardIndex === undefined ? c.placed : c.placed.slice(0, c.wildcardIndex)
+  const usable = (c: Candidate, slot: (typeof longSlots)[number]): boolean =>
+    slotCells(slot).every((cell, i) => {
+      if (i === c.wildcardIndex) return true // la letra la fija el cruce
+      return !oneLetterCells.has(`${cell.row},${cell.col}`) || (availability.get(c.placed[i]) ?? 0) > 0
+    })
+  const scarcityCost = (c: Candidate): number =>
+    [...fixedLettersOf(c)].reduce((acc, ch) => acc + 1 / (availability.get(ch) ?? 0.01), 0)
+
+  // Candidatos por largo de hueco, pre-ordenados UNA sola vez
+  // (completas primero, luego recortes; dentro de cada grupo por
+  // escasez). Antes se reordenaban en cada nodo del backtracking
+  // y con recortes el espacio es mucho mayor: eso hacía cada
+  // intento 10-50 veces más lento. Filtrar por patrón y por uso
+  // es lo único que se hace por nodo.
+  const candidatesByLength = new Map<number, Candidate[]>()
+  const allCandidatesForLength = (L: number): Candidate[] => {
+    const cached = candidatesByLength.get(L)
+    if (cached) return cached
+    const list: Candidate[] = []
+    for (const e of byLength.get(L) ?? []) list.push({ entry: e, kind: 'full', placed: e.word })
+    for (const e of byLength.get(L + 1) ?? []) list.push({ entry: e, kind: 'truncated', placed: e.word.slice(0, L) })
+    for (const e of byLength.get(L) ?? []) list.push({ entry: e, kind: 'wildcard', placed: e.word, wildcardIndex: L - 1 })
+    const rank = (k: WordKind): number => (k === 'full' ? 0 : k === 'truncated' ? 1 : 2)
+    list.sort((a, b) => rank(a.kind) - rank(b.kind) || scarcityCost(a) - scarcityCost(b))
+    candidatesByLength.set(L, list)
+    return list
+  }
 
   const cellToSlots = new Map<string, number[]>()
   longSlots.forEach((s, i) => {
@@ -433,89 +562,172 @@ export function fillTemplate(
       cellToSlots.set(key, list)
     }
   })
-  const assigned: Array<WordEntry | null> = longSlots.map(() => null)
+  const assigned: Array<Candidate | null> = longSlots.map(() => null)
   const usedWords = new Set<string>()
+  const usedPlaced = new Set<string>()
   const usedSources = new Set<string>()
+  // Casillas comodín ya reclamadas por un comodín (dos comodines
+  // nunca comparten la misma casilla: si no, esa letra quedaría
+  // sin nadie que la fije).
+  const wildcardCells = new Set<string>()
+  let recortesUsed = 0
   let nodes = 0
+  const deadCounts = new Map<number, number>()
 
-  const candidatesFor = (i: number): WordEntry[] => {
+  const candidatesFor = (i: number, allowRecortes: boolean): Candidate[] => {
     const slot = longSlots[i]
+    if (slot.length === 2) {
+      return (abbrevByLength.get(2) ?? [])
+        .filter((e) => !usedWords.has(e.word))
+        .map((e) => ({ entry: e, kind: 'full' as WordKind, placed: e.word }))
+    }
+    // Patrón de letras ya fijadas por los cruces asignados. Una
+    // casilla comodín de otro comodín NO fija letra (es libre).
     const pattern: Array<string | null> = slotCells(slot).map((cell) => {
       for (const j of cellToSlots.get(`${cell.row},${cell.col}`) ?? []) {
         if (j === i || !assigned[j]) continue
         const other = longSlots[j]
         const idx = other.direction === 'across' ? cell.col - other.col : cell.row - other.row
-        return assigned[j]!.word[idx]
+        if (idx === assigned[j]!.wildcardIndex) return null
+        return assigned[j]!.placed[idx]
       }
       return null
     })
-    return (slot.length === 2 ? abbrevByLength.get(2) ?? [] : byLength.get(slot.length) ?? []).filter(
-      (e) =>
-        !usedWords.has(e.word) &&
-        usable(e.word, slot) &&
-        pattern.every((ch, k) => ch === null || e.word[k] === ch),
-    )
+    const out: Candidate[] = []
+    const fits = (c: Candidate): boolean =>
+      !usedWords.has(c.entry.word) &&
+      !usedPlaced.has(c.placed) &&
+      usable(c, slot) &&
+      pattern.every((ch, k) => ch === null || c.placed[k] === ch) &&
+      (c.wildcardIndex === undefined ||
+        !wildcardCells.has(`${slotCells(slot)[c.wildcardIndex].row},${slotCells(slot)[c.wildcardIndex].col}`))
+    // Se toman los 6 más baratos completos y los 6 más baratos
+    // recortes (la lista ya viene ordenada, así que se corta
+    // temprano). Para el MRV basta el conteo acotado a 12: si un
+    // hueco tiene más de 12 candidatos no es el mínimo, salvo
+    // que todos tengan más de 12, y ahí da igual cuál se elija.
+    let fullTaken = 0
+    let recTaken = 0
+    for (const c of allCandidatesForLength(slot.length)) {
+      if (c.kind === 'full') {
+        if (fullTaken >= 6) continue
+      } else if (!allowRecortes || recTaken >= 6) {
+        continue
+      }
+      if (!fits(c)) continue
+      out.push(c)
+      if (c.kind === 'full') fullTaken++
+      else recTaken++
+      if (fullTaken >= 6 && recTaken >= 6) break
+    }
+    return out
   }
 
   const solve = (): boolean => {
     nodes++
     if (nodes > nodeBudget) return false
     if (assigned.every((a) => a !== null)) return true
+    const allowRecortes = recortesUsed < maxRecortes
     let best = -1
-    let bestCandidates: WordEntry[] = []
+    let bestCandidates: Candidate[] = []
     for (let i = 0; i < longSlots.length; i++) {
       if (assigned[i]) continue
-      const cands = candidatesFor(i)
-      if (cands.length === 0) return false
+      const cands = candidatesFor(i, allowRecortes)
+      if (cands.length === 0) {
+        deadCounts.set(i, (deadCounts.get(i) ?? 0) + 1)
+        return false
+      }
       if (best === -1 || cands.length < bestCandidates.length) {
         best = i
         bestCandidates = cands
         if (cands.length === 1) break
       }
     }
-    // Entre las más baratas en escasez, al azar (variedad entre partidas).
-    const cheapest = [...bestCandidates].sort((a, b) => scarcityCost(a.word) - scarcityCost(b.word)).slice(0, 6)
-    const shuffled = [...cheapest]
-    for (let i = shuffled.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1))
-      ;[shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]]
+    // Completas primero, recortes después; dentro de cada grupo,
+    // entre las más baratas en escasez, al azar (variedad). La
+    // lista ya viene ordenada por `candidatesFor`, acá solo se
+    // baraja dentro de cada grupo.
+    const shuffled = <T>(arr: T[]): T[] => {
+      const a = [...arr]
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1))
+        ;[a[i], a[j]] = [a[j], a[i]]
+      }
+      return a
     }
-    for (const e of shuffled) {
+    const ordered = [
+      ...shuffled(bestCandidates.filter((c) => c.kind === 'full')),
+      ...shuffled(bestCandidates.filter((c) => c.kind !== 'full')),
+    ]
+    for (const e of ordered) {
       assigned[best] = e
-      usedWords.add(e.word)
-      usedSources.add(e.sourceId ?? e.id)
+      usedWords.add(e.entry.word)
+      usedPlaced.add(e.placed)
+      usedSources.add(e.entry.sourceId ?? e.entry.id)
+      let wildcardKey: string | null = null
+      if (e.wildcardIndex !== undefined) {
+        const cell = slotCells(longSlots[best])[e.wildcardIndex]
+        wildcardKey = `${cell.row},${cell.col}`
+        wildcardCells.add(wildcardKey)
+      }
+      if (e.kind !== 'full') recortesUsed++
       if (solve()) return true
       assigned[best] = null
-      usedWords.delete(e.word)
-      usedSources.delete(e.sourceId ?? e.id)
+      usedWords.delete(e.entry.word)
+      usedPlaced.delete(e.placed)
+      usedSources.delete(e.entry.sourceId ?? e.entry.id)
+      if (wildcardKey) wildcardCells.delete(wildcardKey)
+      if (e.kind !== 'full') recortesUsed--
       if (nodes > nodeBudget) return false
     }
     return false
   }
 
-  if (!solve() || nodes > nodeBudget) return { puzzle: null, nodes, duplicateClues: 0 }
+  if (!solve() || nodes > nodeBudget) {
+    let deadSlot: FillResult['deadSlot']
+    let maxDead = 0
+    for (const [i, n] of deadCounts) {
+      if (n > maxDead) {
+        maxDead = n
+        const s = longSlots[i]
+        deadSlot = { length: s.length, direction: s.direction, row: s.row, col: s.col }
+      }
+    }
+    return { puzzle: null, nodes, duplicateClues: 0, truncated: 0, wildcard: 0, deadSlot }
+  }
 
   // Fase 2: huecos de 1 letra (abreviaturas).
   const grid: (BoardCell | null)[][] = Array.from({ length: size }, () =>
     Array<BoardCell | null>(size).fill(null),
   )
   const words: PlacedWord[] = longSlots.map((slot, i) => {
-    const entry = assigned[i]!
+    const cand = assigned[i]!
+    const clue = makeClueFor(cand.entry, i)
+    clue.pattern = cluePattern(cand.placed, cand.kind)
     return {
       id: i,
-      entry,
-      word: entry.word,
+      entry: cand.entry,
+      // Para un comodín, `word` es provisional: su última letra
+      // es la del nombre y se resuelve abajo con la del cruce.
+      word: cand.placed,
       row: slot.row,
       col: slot.col,
       direction: slot.direction,
       number: 0,
-      clue: makeClueFor(entry, i),
+      clue,
       clueRow: slot.clueRow,
       clueCol: slot.clueCol,
+      kind: cand.kind,
+      pattern: clue.pattern,
+      ...(cand.wildcardIndex !== undefined ? { wildcardIndex: cand.wildcardIndex } : {}),
     }
   })
+  // Se escriben solo las letras FIJAS. La casilla comodín NO se
+  // escribe acá: su letra la pone la palabra que la cruza
+  // (larga, en este bucle, o de 1 letra, en la fase 2).
   for (const w of words) {
-    for (const cell of wordCells(w)) {
+    for (const [idx, cell] of wordCells(w).entries()) {
+      if (idx === w.wildcardIndex) continue
       const existing = grid[cell.row]?.[cell.col]
       if (existing && existing.type === 'letter') {
         if (!existing.wordIds.includes(w.id)) existing.wordIds.push(w.id)
@@ -524,6 +736,27 @@ export function fillTemplate(
       }
     }
   }
+  // Resuelve la letra de cada comodín con la que ya puso el
+  // cruce en la cuadrícula (y registra la palabra en esa
+  // casilla). Devuelve true si quedó algún comodín sin resolver
+  // (su cruce es un hueco de 1 letra: se resuelve después de
+  // la fase 2).
+  const resolveWildcards = (): boolean => {
+    let pending = false
+    for (const w of words) {
+      if (w.kind !== 'wildcard' || w.wildcardIndex === undefined) continue
+      const cell = wordCells(w)[w.wildcardIndex]
+      const existing = grid[cell.row]?.[cell.col]
+      if (existing && existing.type === 'letter') {
+        w.word = w.word.slice(0, w.wildcardIndex) + existing.letter + w.word.slice(w.wildcardIndex + 1)
+        if (!existing.wordIds.includes(w.id)) existing.wordIds.push(w.id)
+      } else {
+        pending = true
+      }
+    }
+    return pending
+  }
+  resolveWildcards()
 
   // Abreviaturas libres por inicial (las de fuentes ya usadas, fuera).
   const abbrevByInitial = new Map<string, WordEntry[]>()
@@ -562,6 +795,8 @@ export function fillTemplate(
       usedSources.add(entry.sourceId ?? entry.id)
     }
     const id = words.length
+    const clue = makeClueFor(entry, id)
+    clue.pattern = cluePattern(chosenLetter, 'full')
     const placed: PlacedWord = {
       id,
       entry,
@@ -570,9 +805,11 @@ export function fillTemplate(
       col: slot.col,
       direction: slot.direction,
       number: 0,
-      clue: makeClueFor(entry, id),
+      clue,
       clueRow: slot.clueRow,
       clueCol: slot.clueCol,
+      kind: 'full',
+      pattern: clue.pattern,
     }
     words.push(placed)
     const cell = grid[slot.row]?.[slot.col]
@@ -583,6 +820,9 @@ export function fillTemplate(
     }
     void k
   })
+  // Los comodines cuyo cruce es un hueco de 1 letra se resuelven
+  // ahora que la fase 2 ya escribió esas letras.
+  resolveWildcards()
 
   // Casillas de pista: una por palabra, y la casilla (0,0) es el logo.
   for (const w of words) {
@@ -620,7 +860,13 @@ export function fillTemplate(
     words,
     templateName: template.name,
   }
-  return { puzzle, nodes, duplicateClues }
+  return {
+    puzzle,
+    nodes,
+    duplicateClues,
+    truncated: words.filter((w) => w.kind === 'truncated').length,
+    wildcard: words.filter((w) => w.kind === 'wildcard').length,
+  }
 }
 
 /** Casillas de pista sin ninguna pista (separadoras azules). La
@@ -775,9 +1021,11 @@ function tryPlace(
     col,
     direction,
     number: 0,
-    clue: makeClueFor(entry, id),
+    clue: { ...makeClueFor(entry, id), pattern: cluePattern(word, 'full') },
     clueRow,
     clueCol,
+    kind: 'full',
+    pattern: cluePattern(word, 'full'),
   }
   draft.words.push(placed)
   return placed
@@ -1119,6 +1367,37 @@ export function validatePuzzle(puzzle: Puzzle): string[] {
     if (reveals) {
       errors.push(`La pista de ${w.word} revela el nombre de la respuesta.`)
     }
+    // El patrón tampoco revela el nombre: con los blancos
+    // quitados nunca puede ser el nombre completo ni el
+    // displayName, y su largo es el de las letras en el tablero
+    // (+1 por el "…" del recorte por prefijo).
+    const pattern = w.pattern ?? w.clue.pattern ?? ''
+    const patternBare = pattern.replace(/[_\u2026]/g, '')
+    if (patternBare === w.entry.word || patternBare === display) {
+      errors.push(`El patrón de ${w.word} revela el nombre de la respuesta.`)
+    }
+    const expectedPatternLen = w.word.length + (w.kind === 'truncated' ? 1 : 0)
+    if (pattern.length !== expectedPatternLen) {
+      errors.push(`El patrón de ${w.word} no tiene el largo esperado (${pattern.length} vs ${expectedPatternLen}).`)
+    }
+    // Un recorte por prefijo es una palabra de largo L+1 en un
+    // hueco de L; un comodín es una palabra de largo L con su
+    // última letra fijada por el cruce. La casilla comodín
+    // pertenece a la palabra que la cruza (su letra está en el
+    // tablero y es la de esa palabra, no la del nombre).
+    if (w.kind === 'truncated' && w.entry.word.length !== w.word.length + 1) {
+      errors.push(`El recorte ${w.word} no viene de una palabra de ${w.word.length + 1} letras.`)
+    }
+    if (w.kind === 'wildcard') {
+      if (w.entry.word.length !== w.word.length || w.wildcardIndex !== w.word.length - 1) {
+        errors.push(`El comodín ${w.word} no tiene su última letra como casilla comodín.`)
+      }
+      const wc = wordCells(w)[w.word.length - 1]
+      const wcCell = puzzle.cells[wc.row]?.[wc.col]
+      if (!wcCell || wcCell.type !== 'letter' || wcCell.letter !== wc.letter) {
+        errors.push(`La casilla comodín de ${w.word} no tiene la letra del cruce.`)
+      }
+    }
   }
   return errors
 }
@@ -1168,13 +1447,16 @@ export function generatePuzzle(
     ;[shuffledTemplates[i], shuffledTemplates[j]] = [shuffledTemplates[j], shuffledTemplates[i]]
   }
   for (const template of shuffledTemplates) {
-    for (let attempt = 0; attempt < 2; attempt++) {
-      const { puzzle, nodes } = fillTemplate(template, pool)
-      void nodes
-      if (!puzzle) continue
-      const errors = validatePuzzle(puzzle)
-      if (errors.length === 0) return puzzle
-    }
+    // Un solo intento por plantilla: la búsqueda agota el árbol
+    // (nodos ~1000, muy por debajo del presupuesto de 20.000), así
+    // que reintentar con otro orden aleatorio no cambia el
+    // resultado; dos intentos solo duplicaban el tiempo de
+    // "Nueva partida" (cada intento con recortes tarda 0,5-2,5 s).
+    const { puzzle, nodes } = fillTemplate(template, pool)
+    void nodes
+    if (!puzzle) continue
+    const errors = validatePuzzle(puzzle)
+    if (errors.length === 0) return puzzle
   }
   // Fallback: generador anterior por cruces a este tamaño (válido,
   // pero con casillas bloqueadas y sin plantilla). En difícil no

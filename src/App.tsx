@@ -526,7 +526,8 @@ export default function App() {
                 {game.puzzle.words.map((w) => (
                   <li key={w.id}>
                     {w.number}. {w.entry.displayName} ({w.entry.category}, {w.word.length} letras,{' '}
-                    {w.direction === 'across' ? 'horizontal' : 'vertical'})
+                    {w.direction === 'across' ? 'horizontal' : 'vertical'}
+                    {w.kind !== 'full' ? `, ${w.kind === 'truncated' ? 'recorte' : 'comodín'} ${w.pattern}` : ''})
                   </li>
                 ))}
               </ul>

@@ -53,6 +53,13 @@ export interface Clue {
   kind: 'sprite' | 'text'
   text?: string
   spriteUrl?: string
+  /** Patrón que se muestra en la pista (lo pone el generador, no
+      `makeClueFor`): la mayoría de las letras ocultas, solo 1-2
+      reveladas (E___E, C________, CHARIZAR_, CHARIZAR…). Nunca el
+      nombre completo en texto (corrección de Wilson, 2026-12-12):
+      el sprite sí se muestra, reconocer al Pokémon por el dibujo
+      es parte del juego. */
+  pattern?: string
 }
 
 interface DataFile {

@@ -83,9 +83,13 @@ dieran, cada letra correcta valdría +2.
    que la casilla tenga por debajo otra casilla o por la derecha
    otra casilla, van las dos preguntas.
 2. **La pista nunca revela la respuesta**: ni el nombre en
-   español, ni el N.º. Para abreviaturas de 1-2 letras no se
-   chequea que la pista contenga esas letras como subcadena
-   (cualquier texto de 1-2 letras aparece en casi todo).
+   español, ni el N.º. La pista es el sprite (si es Pokémon) o
+   un texto corto, más un PATRÓN con la mayoría de las letras
+   ocultas y solo 1-2 reveladas: EEVEE -> `E___E`, CHARIZARD ->
+   `C________` (corrección de Wilson, 2026-12-12). Para
+   abreviaturas de 1-2 letras no se chequea que la pista
+   contenga esas letras como subcadena (cualquier texto de 1-2
+   letras aparece en casi todo).
 3. **Todo tramo de letras de largo ≥ 2 es una palabra
    registrada**, y en los tableros de plantilla cada casilla de
    letra pertenece a al menos una palabra (también los huecos
@@ -113,24 +117,57 @@ dieran, cada letra correcta valdría +2.
    sin pista. En las plantillas nuevas no debería haber ninguna
    (salvo el logo, que no cuenta). Se cuentan y el test las
    reporta.
+7. **Palabra recortada (2026-12-12, idea de Wilson: "hacer
+   trampa" en vez de decir "no se puede")**: cuando un hueco no
+   se llena con nombres completos, el solver prueba recortes y
+   comodines, mezclados con palabras completas y abreviaturas
+   (las completas primero; hay un tope de recortes por tablero,
+   un tercio de los huecos largos, para que no salga todo el
+   tablero de recortes):
+   - **Recorte por prefijo**: un hueco de largo L acepta una
+     palabra de largo L+1 con sus primeras L letras (CHARIZARD
+     -> CHARIZAR). La letra que falta queda fuera del tablero y
+     la pista muestra el patrón `CHARIZAR…`.
+   - **Comodín**: un hueco de largo L acepta una palabra de
+     largo L cuya ÚLTIMA letra es una casilla comodín `_`
+     (`CHARIZAR_`): esa letra NO la fija esta palabra, la fija
+     la palabra que la cruza y el jugador la deduce por el cruce
+     (si el cruce pone una X, el tablero dice CHARIZARX).
+     Dos comodines nunca comparten la misma casilla.
+   - **Puntos**: una palabra recortada se completa con sus
+     letras fijas; el bonus es la cantidad de letras fijas (la
+     casilla comodín no da puntos por sí misma, solo cuenta
+     cuando se valida la palabra que la cruza). Sin bonus para
+     palabras de 1 letra, como ya estaba.
+   - **Pista**: el sprite (si es Pokémon) + el patrón, nunca el
+     nombre completo en texto (ver regla 2). El patrón de un
+     recorte (`CHARIZAR…`, `CHARIZAR_`) muestra las letras que
+     ya están en el tablero, así que no regala nada que el
+     jugador no vea en la cuadrícula.
 
 ### Resultado del generador de plantillas (medido)
 
 Medido con `scripts/test-generator.ts` (20 intentos por
 plantilla, backtracking con el hueco de menos candidatos
 primero, en dos fases: palabras largas primero, abreviaturas
-de 1 letra después; vocabulario Gen 1-9):
+de 1 letra después; vocabulario Gen 1-9; con recortes y
+comodines desde 2026-12-12, ver regla 7):
 
-- **Fácil A (7x7, 12 huecos: 1x1, 7x5, 4x6): 0/20 (0%)**, 38
-  nodos por intento.
+- **Fácil A (7x7, 12 huecos: 1x1, 7x5, 4x6): 0/20 (0%)**, 659
+  nodos por intento. Hueco que mata: vertical de 6 en (1,2),
+  en los 20 intentos.
 - **Fácil B (7x7, 13 huecos: 1x1, 2x2, 7x5, 3x6): 0/20 (0%)**,
-  30 nodos por intento.
+  657 nodos por intento. Hueco que mata: vertical de 6 en
+  (1,2), en los 20 intentos.
 - **Clásica (10x10, 23 huecos: 3x1, 2x2, 3x6, 2x7, 2x8, 11x9):
-  0/20 (0%)**, 103 nodos por intento.
+  0/20 (0%)**, 1.038 nodos por intento. Hueco que mata:
+  vertical de 9 en (1,1), en los 20 intentos.
 - **Rincón (10x10, 22 huecos: 1x1, 3x2, 1x5, 3x6, 2x8, 12x9):
-  0/20 (0%)**, 199 nodos por intento.
+  0/20 (0%)**, 535 nodos por intento. Hueco que mata: vertical
+  de 9 en (1,4), en los 20 intentos.
 - **Esquina (10x10, 22 huecos: 2x1, 2x2, 3x6, 1x7, 3x8, 11x9):
-  0/20 (0%)**, 76 nodos por intento.
+  0/20 (0%)**, 1.133 nodos por intento. Hueco que mata:
+  vertical de 9 en (1,2), en los 20 intentos.
 - **Difícil 12x12: sin plantillas** (no existe ninguna válida
   bajo estas reglas; ver la nota en `TEMPLATES`).
 
@@ -138,34 +175,38 @@ En 50 partidas por dificultad el generador cae al respaldo por
 cruces (ver abajo), **150/150 válidas, 0 errores, 0/150 con
 plantilla**:
 
-- **Fácil 7x7**: llenado mediano **0,59**, mediana de **5
-  palabras** por partida, 0 palabras de 1 letra. Longitudes
-  (total 50 partidas): 4:64, 5:62, 6:134.
+- **Fácil 7x7**: llenado mediano **0,60**, mediana de **5
+  palabras** por partida, 0 palabras de 1 letra, 0 recortes y 0
+  comodines por partida (el respaldo no usa recortes).
+  Longitudes (total 50 partidas): 4:81, 5:60, 6:127.
 - **Medio 10x10**: llenado mediano **0,56**, mediana de **8
-  palabras** por partida, 0 palabras de 1 letra. Longitudes:
-  4:48, 5:67, 6:79, 7:118, 8:43, 9:62.
+  palabras** por partida, 0 palabras de 1 letra, 0 recortes y 0
+  comodines por partida. Longitudes:
+  4:40, 5:48, 6:93, 7:111, 8:54, 9:55.
 - **Difícil 12x12**: llenado mediano **0,53**, mediana de **11
-  palabras** por partida, 0 palabras de 1 letra. Longitudes:
-  4:83, 5:96, 6:108, 7:91, 8:57, 9:62, 10:18, 11:25.
+  palabras** por partida, 0 palabras de 1 letra, 0 recortes y 0
+  comodines por partida. Longitudes:
+  4:91, 5:108, 6:122, 7:69, 8:47, 9:56, 10:31, 11:29.
 
-La regresión Starmie sigue OK: ninguna pista revela el nombre.
+La regresión Starmie sigue OK: ninguna pista ni patrón revela
+el nombre.
 
 **Nota honesta: las plantillas nuevas NO se llenan ni con Gen
-2-9, y no es falta de intentos.** Con 1.973 palabras completas
-de 5-9 letras, cada palabra larga cruza 5-9 palabras largas y
-el sistema queda sobre-restringido: la búsqueda exhaustiva lo
-prueba (hasta el patrón sin pistas interiores falla en 1.385
-nodos en 7x7, 3.361 en 10x10 y 911 en 12x12). El cuello de
-botella es la densidad de cruces, no el tamaño del vocabulario
-por longitud. Las plantillas de bandas anteriores sí se
-llenaban 20/20, pero violaban las reglas de Wilson (preguntas
-verticales en la columna 1 y ~45 respuestas de 1 letra por
-tablero) y se borraron. El camino para que las plantillas se
-llenen es ampliar el vocabulario no-Pokémon (ciudades, líderes
-y objetos de Gen 2-9, que hoy siguen siendo solo Gen 1) o
-aceptar más huecos de 1 letra, como tiene el original (4 en su
-tablero 7x9). Ninguna de esas dos decisiones está tomada: hace
-falta que Wilson elija.
+2-9 ni con recortes y comodines, y no es falta de intentos.**
+Con 1.973 palabras completas de 5-9 letras, cada palabra larga
+cruza 5-9 palabras largas y el sistema queda sobre-restringido:
+el hueco que mata es siempre el primer vertical de la izquierda
+(sus letras son las primeras letras de las horizontales que lo
+cruzan y ninguna palabra encaja con esa combinación), y el tope
+de recortes no es la causa (con el tope levantado, Fácil A sigue
+0/10). Las plantillas de bandas anteriores sí se llenaban 20/20,
+pero violaban las reglas de Wilson (preguntas verticales en la
+columna 1 y ~45 respuestas de 1 letra por tablero) y se borraron.
+El camino para que las plantillas se llenen es ampliar el
+vocabulario no-Pokémon (ciudades, líderes y objetos de Gen 2-9,
+que hoy siguen siendo solo Gen 1) o aceptar más huecos de 1
+letra, como tiene el original (4 en su tablero 7x9). Ninguna de
+esas dos decisiones está tomada: hace falta que Wilson elija.
 
 El botón **Palabra** muestra **la misma pista que la casilla del
 tablero** (una sola fuente de verdad): si la pista es un sprite,

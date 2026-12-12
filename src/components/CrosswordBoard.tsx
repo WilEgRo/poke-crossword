@@ -17,8 +17,11 @@ interface Props {
  *   no se dibujan.
  * - La casilla de pista contiene LA pista de la palabra: el sprite
  *   solo (SIN nombre ni Nº) o un texto corto, con su flecha
- *   (▶ horizontal, ▼ vertical). Una casilla puede tener dos pistas
- *   (una por dirección), que se muestran partidas.
+ *   (▶ horizontal, ▼ vertical), y el PATRÓN con la mayoría de las
+ *   letras ocultas (E___E, C________, CHARIZAR_, CHARIZAR…): nunca
+ *   el nombre completo en texto (corrección de Wilson, 2026-12-12).
+ *   Una casilla puede tener dos pistas (una por dirección), que se
+ *   muestran partidas.
  * - Fila 0: solo pistas verticales (▼). Columna 0: solo pistas
  *   horizontales (▶). Esto sale de los datos: el generador nunca
  *   pone una pista horizontal en la fila 0 ni una vertical en la
@@ -50,6 +53,11 @@ function ClueContent({ clue, direction }: { clue: Clue; direction: Direction }) 
           {clue.text}
         </span>
       )}
+      {clue.pattern ? (
+        <span className="font-mono text-[6px] font-bold leading-none tracking-tight text-slate-700 sm:text-[8px]">
+          {clue.pattern}
+        </span>
+      ) : null}
       <span aria-hidden className="absolute bottom-0 right-0 text-[8px] leading-none text-slate-500">
         {arrow}
       </span>
