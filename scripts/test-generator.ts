@@ -1,5 +1,5 @@
 /** Test del generador: plantillas + reglas escandinavas en muchas partidas. */
-import { getPokemonByGeneration } from '../src/lib/pokemon-data'
+import { getWordPool } from '../src/lib/words'
 import {
   TEMPLATES,
   countSeparators,
@@ -10,7 +10,7 @@ import {
   fillRatio,
 } from '../src/lib/crossword'
 
-const pool = getPokemonByGeneration(1).filter((p) => p.name.length >= 4)
+const pool = getWordPool()
 
 // --- Parte 1: ¿se llena cada plantilla? (backtracking, 20 intentos) ---
 console.log('== Plantillas ==')
@@ -21,8 +21,9 @@ for (const template of TEMPLATES) {
   let words = 0
   let seps = 0
   let fill = 0
+  let dups = 0
   for (let i = 0; i < 20; i++) {
-    const { puzzle, nodes } = fillTemplate(template, pool)
+    const { puzzle, nodes, duplicateClues } = fillTemplate(template, pool)
     nodesTotal += nodes
     if (!puzzle) continue
     const errors = validatePuzzle(puzzle)
@@ -34,11 +35,12 @@ for (const template of TEMPLATES) {
     words = puzzle.words.length
     seps = countSeparators(puzzle)
     fill = fillRatio(puzzle)
+    dups = duplicateClues
   }
   console.log(
     `  ${template.name}: huecos=${slots.length} éxito=${ok}/20 (${((ok / 20) * 100).toFixed(0)}%)` +
       ` nodos/intento=${Math.round(nodesTotal / 20)}` +
-      (ok > 0 ? ` palabras=${words} separadoras=${seps} fill=${fill.toFixed(2)}` : ''),
+      (ok > 0 ? ` palabras=${words} separadoras=${seps} fill=${fill.toFixed(2)} pistas-duplicadas=${dups}` : ''),
   )
 }
 
@@ -78,12 +80,13 @@ console.log(`separadoras por partida: mediana ${sepsCounts[Math.floor(sepsCounts
 console.log('errores por tipo:')
 for (const [k, v] of [...errorKinds.entries()].sort((a, b) => b[1] - a[1])) console.log(`  ${v}x ${k}`)
 if (totalErrors > 0) throw new Error(`El generador produjo ${totalErrors} errores de validación en ${TRIALS} partidas`)
-// Regresión Starmie: la pista nunca contiene el nombre.
+// Regresión Starmie: la pista nunca contiene el nombre completo.
 const sample = generatePuzzle(pool, 6)
 for (const w of sample.words) {
+  const clue = (w.clue.text ?? '').toUpperCase()
   const hayNombre =
-    (w.clue.text ?? '').toUpperCase().includes(w.pokemon.displayName.toUpperCase()) ||
-    (w.clue.text ?? '').toUpperCase().includes(w.word)
+    clue.includes(w.entry.displayName.toUpperCase()) ||
+    (w.word.length >= 4 && clue.replace(/\s+/g, '').includes(w.word))
   if (hayNombre) throw new Error(`La pista de ${w.word} revela el nombre`)
 }
 console.log('regresión Starmie OK: ninguna pista revela el nombre en la muestra')

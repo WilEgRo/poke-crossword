@@ -1,7 +1,7 @@
 /** Test de Validar/Pasar con letras provisorias.
     Simula: colocar provisorias (una correcta y una incorrecta),
     validar, y comprobar puntos, fijado y devolución al mazo. */
-import { getPokemonByGeneration } from '../src/lib/pokemon-data'
+import { getWordPool } from '../src/lib/words'
 import { generatePuzzle, wordCells, cellKey } from '../src/lib/crossword'
 import {
   createGame,
@@ -17,12 +17,13 @@ function assert(cond: boolean, msg: string) {
   console.log(`  OK: ${msg}`)
 }
 
-const pool = getPokemonByGeneration(1).filter((p) => p.name.length >= 4)
+const pool = getWordPool()
 const puzzle = generatePuzzle(pool, 6)
-// Una palabra corta para poder completarla en el test.
-const word = [...puzzle.words].sort((a, b) => a.word.length - b.word.length)[0]
+// Una palabra larga para poder completarla en el test (las de
+// 1 letra son abreviaturas y no sirven para este test).
+const word = [...puzzle.words].filter((w) => w.word.length >= 5).sort((a, b) => a.word.length - b.word.length)[0]
 const cells = wordCells(word)
-console.log(`Palabra de prueba: ${word.pokemon.displayName} (${word.word}), ${cells.length} letras`)
+console.log(`Palabra de prueba: ${word.entry.displayName} (${word.word}), ${cells.length} letras`)
 
 // --- Escenario 1: 1 correcta + 1 incorrecta, con puntaje 5 ---
 let game = createGame(puzzle, 1)
@@ -45,7 +46,11 @@ game = r.state
 const v = validatePending(game)
 assert(v.correct === 1 && v.wrong === 1, `validar cuenta 1 correcta y 1 incorrecta (fue ${v.correct}/${v.wrong})`)
 game = v.state
-assert(game.score === 5, `puntaje 5 +1 −1 = 5 (fue ${game.score})`)
+// La letra correcta también completa su palabra vertical de 1
+// letra (la abreviatura de esa casilla), pero las palabras de 1
+// letra NO dan bonus: +1 por la letra, −1 por la incorrecta.
+assert(v.completedWords.length === 1, `se completa la palabra de 1 letra de esa casilla (fueron ${v.completedWords.length})`)
+assert(game.score === 5, `puntaje 5 +1 letra −1 = 5 (fue ${game.score})`)
 assert(game.filled[cellKey(c0.row, c0.col)] === correctLetter, 'la correcta queda fija en el tablero')
 assert(!game.filled[cellKey(c1.row, c1.col)], 'la incorrecta no queda en el tablero')
 assert(game.deck.includes(wrongLetter), 'la incorrecta vuelve al mazo')
@@ -68,6 +73,12 @@ const letters = cells.map((c) => c.letter)
 game3 = { ...game3, score: 0, deck: [...letters, 'A', 'B'].slice(0, 5) }
 let state3: GameState = game3
 for (let i = 0; i < cells.length; i++) {
+  // El mazo es de 5 cartas y la palabra puede tener 9: si la
+  // letra no está, se agrega al mazo (en el juego real saldría
+  // al rellenar el mazo después de validar).
+  if (!state3.deck.includes(cells[i].letter)) {
+    state3 = { ...state3, deck: [...state3.deck, cells[i].letter] }
+  }
   const idx = state3.deck.indexOf(cells[i].letter)
   assert(idx >= 0, `la letra ${cells[i].letter} está en el mazo`)
   const rr = placePending(state3, cells[i].row, cells[i].col, idx)
@@ -76,10 +87,13 @@ for (let i = 0; i < cells.length; i++) {
 }
 const v3 = validatePending(state3)
 assert(v3.correct === cells.length, `todas las letras correctas (${v3.correct}/${cells.length})`)
-assert(v3.completedWords.length === 1, 'se completa 1 palabra')
+// Se completa la palabra larga + una palabra de 1 letra por
+// cada casilla (la abreviatura vertical de cada letra), pero las
+// de 1 letra NO dan bonus: bonus = largo de la palabra larga.
+assert(v3.completedWords.length === cells.length + 1, `se completan ${cells.length + 1} palabras (fueron ${v3.completedWords.length})`)
 assert(
-  v3.state.score === cells.length + cells.length,
-  `puntaje = ${cells.length} letras + ${cells.length} de bonus = ${cells.length * 2} (fue ${v3.state.score})`,
+  v3.state.score === cells.length * 2,
+  `puntaje = ${cells.length} letras + ${cells.length} de bonus (palabra larga) = ${cells.length * 2} (fue ${v3.state.score})`,
 )
 assert(v3.state.completedWordIds.includes(word.id), 'la palabra queda marcada como completada')
 

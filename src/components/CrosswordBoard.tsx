@@ -75,6 +75,28 @@ export default function CrosswordBoard({ game, puzzle, onSelectCell, onSelectWor
             return <div key={`${row}-${col}`} aria-hidden className="aspect-square bg-[#dbeafe]" />
           }
           if (cell.type === 'clue') {
+            if (cell.logo) {
+              // Casilla (0,0): el logo. Por ahora una Poké Ball
+              // dibujada con CSS (sin emoji); después Wilson sube
+              // ahí una torre/imagen.
+              return (
+                <div
+                  key={`${row}-${col}`}
+                  className="relative flex aspect-square items-center justify-center bg-[#dbeafe]"
+                  aria-label="Poké Cruci"
+                  title="Poké Cruci"
+                >
+                  <span
+                    aria-hidden
+                    className="relative block h-3/5 w-3/5 overflow-hidden rounded-full border-2 border-slate-800 bg-white"
+                  >
+                    <span className="absolute inset-x-0 top-0 h-1/2 bg-[#e30613]" />
+                    <span className="absolute inset-x-0 top-1/2 h-[2px] -translate-y-1/2 bg-slate-800" />
+                    <span className="absolute left-1/2 top-1/2 h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-slate-800 bg-white" />
+                  </span>
+                </div>
+              )
+            }
             if (cell.clues.length === 0) {
               // Separadora de plantilla: azul con un punto, sin pista.
               return (
@@ -102,12 +124,16 @@ export default function CrosswordBoard({ game, puzzle, onSelectCell, onSelectWor
                 {cell.clues.length === 1 ? (
                   <ClueContent clue={cell.clues[0].clue} direction={cell.clues[0].direction} />
                 ) : (
+                  // Dos preguntas partidas: arriba la vertical (▼),
+                  // abajo la horizontal (▶), como en la captura original.
                   <div className="flex h-full w-full flex-col">
-                    {cell.clues.map((x) => (
-                      <div key={x.wordId} className="min-h-0 flex-1">
-                        <ClueContent clue={x.clue} direction={x.direction} />
-                      </div>
-                    ))}
+                    {[...cell.clues]
+                      .sort((a, b) => (a.direction === 'down' ? 0 : 1) - (b.direction === 'down' ? 0 : 1))
+                      .map((x) => (
+                        <div key={x.wordId} className="min-h-0 flex-1">
+                          <ClueContent clue={x.clue} direction={x.direction} />
+                        </div>
+                      ))}
                   </div>
                 )}
               </button>

@@ -3,7 +3,7 @@ import CrosswordBoard from './components/CrosswordBoard'
 import LetterDeck from './components/LetterDeck'
 import HistoryPanel from './components/HistoryPanel'
 import GenerationSelector from './components/GenerationSelector'
-import { getPokemonByGeneration } from './lib/pokemon-data'
+import { getWordPool } from './lib/words'
 import { generatePuzzle, type Puzzle } from './lib/crossword'
 import {
   addLetterToDeck,
@@ -152,9 +152,10 @@ export default function App() {
   function newGame(gen: number) {
     setLoading(true)
     try {
-      // MVP: solo Gen 1, con datos 100% locales (src/data/gen1.json).
-      // Cero llamadas a PokéAPI al jugar: no hay red ni bloqueos.
-      const pool = shuffle(getPokemonByGeneration(1)).filter((p) => p.name.length >= 4)
+      // Vocabulario unificado Gen 1, 100% local (src/data/words.json):
+      // Pokémon, ataques, ciudades, líderes, objetos y tipos, más
+      // abreviaturas. Cero llamadas a PokéAPI al jugar.
+      const pool = shuffle(getWordPool())
       const puzzle: Puzzle = generatePuzzle(pool, 6)
       setGame(createGame(puzzle, gen))
       setSelectedDeckIndex(null)
@@ -510,7 +511,7 @@ export default function App() {
               <ul className="mt-2 list-disc pl-5">
                 {game.puzzle.words.map((w) => (
                   <li key={w.id}>
-                    {w.number}. {w.pokemon.displayName} ({w.word.length} letras,{' '}
+                    {w.number}. {w.entry.displayName} ({w.entry.category}, {w.word.length} letras,{' '}
                     {w.direction === 'across' ? 'horizontal' : 'vertical'})
                   </li>
                 ))}

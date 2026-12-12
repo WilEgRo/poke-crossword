@@ -15,78 +15,64 @@
  *
  * Reglas que este generador GARANTIZA (ver `validatePuzzle`):
  * 1. Cada tramo máximo de letras (horizontal o vertical, largo >= 2)
- *    es una palabra registrada. No hay letras huérfanas.
+ *    es una palabra registrada. No hay letras huérfanas: en los
+ *    tableros de plantilla, cada casilla de letra pertenece a al
+ *    menos una palabra (también los huecos de 1 letra).
  * 2. Cada palabra tiene exactamente UNA casilla de pista, justo
  *    antes de su primera letra (a la izquierda si es horizontal,
- *    arriba si es vertical), con su flecha (▶ / ▼).
+ *    arriba si es vertical), con su flecha (▶ / ▼). Una casilla
+ *    de pista puede tener DOS pistas (una vertical y una
+ *    horizontal), que se muestran partidas: siempre que la
+ *    casilla tenga por debajo otra casilla o por la derecha otra
+ *    casilla, van las dos preguntas.
  * 3. Una casilla de pista nunca es casilla de letra, y nunca la
- *    comparten dos palabras de la misma dirección. Una casilla
- *    puede tener dos pistas (una horizontal y una vertical), que
- *    se muestran partidas.
+ *    comparten dos palabras de la misma dirección. La pista del
+ *    medio corta AMBAS direcciones: no se pone letra encima de
+ *    una pregunta.
  * 4. La pista NUNCA contiene la respuesta: ni el nombre ni el Nº
  *    del Pokémon. La pista es el sprite solo (sin nombre) o un
  *    texto corto (p. ej. "TIPO BICHO"). El nombre solo se revela
  *    cuando la palabra está completa.
- * 5. PLANTILLAS (nuevo, 2026-12-12): el tablero se genera sobre
- *    una plantilla fija de casillas de pista (`#`) y de letra
- *    (`.`), como los niveles prearmados del original. En una
- *    plantilla, la fila 0 es TODA casillas de pista (una por
- *    columna, para la palabra vertical de esa columna) y la
- *    columna 0 es TODA casillas de pista (una por fila, para la
- *    palabra horizontal de esa fila). No hay casillas nulas:
- *    cada celda es letra o pista, así que el llenado es 1,0.
- *    La misma plantilla se repite con palabras y pistas
+ * 5. PLANTILLAS DE BANDAS (2026-12-12, reglas de Wilson): el
+ *    tablero es 10x10 y se llena al 100%: cada celda es letra o
+ *    pista, cero casillas nulas. La fila 0 es TODA casillas de
+ *    pista, salvo la (0,0), que es el LOGO (por ahora un
+ *    marcador; después Wilson sube ahí una torre/imagen). La
+ *    columna 0 es pista o letra: las letras de (2,0), (4,0),
+ *    (6,0) y (8,0) son palabras verticales de 1 letra con su
+ *    pista en la casilla de arriba. El interior se parte en
+ *    BANDAS de 1 fila: cada banda es una o dos palabras
+ *    horizontales largas (9 letras, o 4+4), y cada letra de la
+ *    banda es además una palabra vertical de 1 letra (una
+ *    abreviatura por iniciales) con su pista en la fila de
+ *    arriba. La misma plantilla se repite con palabras y pistas
  *    distintas en cada partida, así ninguna partida se parece
  *    a otra.
- * 6. Las casillas `#` de la plantilla que no son la pista de
- *    ninguna palabra son SEPARADORAS: se dibujan azules con un
- *    punto, sin pista. No son un error, pero se cuentan
- *    (`countSeparators`) y el test las reporta, porque la
- *    plantilla ideal no las tendría.
+ * 6. ABREVIATURAS (regla de Wilson): se acepta UNA sola letra
+ *    como respuesta (Pikachu -> P, Mewtwo -> M) y abreviaturas
+ *    por INICIALES ("Pueblo Paleta" -> PP, "Bici de Carrera"
+ *    -> BC, "Máquina Técnica" -> MT). Las abreviaturas de 1
+ *    letra solo valen en huecos de 1 casilla, las de 2 en
+ *    huecos de 2. Las letras Q, U, X, Y no tienen ninguna
+ *    entrada en Gen 1 que empiece por ellas, así que las
+ *    palabras largas que las contienen se descartan al generar.
  *
- * Límite honesto, medido (ver `scripts/test-generator.ts`):
- * con solo 151 nombres de Gen 1, el rellenado de plantillas
- * densas casi nunca tiene éxito. Cada hueco cruzado queda fijado
- * por 2-3 letras de palabras ya puestas, y el pool por longitud
- * es chico (10 nombres de 5 letras, 41 de 7, 23 de 9): casi
- * ningún nombre encaja en el patrón. El buscador lo demuestra
- * en 28-72 nodos: no es falta de intentos, es que no hay nombre
- * que encaje. Por eso `generatePuzzle` intenta primero las
- * plantillas y, si ninguna se llena, usa el generador anterior
- * por cruces (tablero válido pero con casillas bloqueadas, como
- * antes). El próximo paso, como pidió Wilson, es pensar el
- * algoritmo del "mejor crucigrama": ampliar el vocabulario
- * (Gen 2-9, tipos, movimientos) es lo que más ayudaría, porque
- * con un pool grande los patrones cruzados sí tienen candidatos.
- *
- * Corrección importante respecto del MVP anterior: el cálculo de
- * cruce estaba al revés (la palabra vertical se colocaba en la
- * columna del inicio de la palabra cruzada, no en la columna de
- * la letra que cruza). Eso dejaba tableros ralos, con pocas
- * palabras y muchos huecos. Ahora el cruce usa la letra exacta.
+ * Vocabulario: TODO Gen 1 en español (`src/data/words.json`,
+ * ver `src/lib/words.ts`): Pokémon, ataques, ciudades de
+ * Kanto, líderes de gimnasio, objetos y tipos, más sus
+ * abreviaturas. 730 entradas en total.
  */
-import type { PokemonInfo } from './pokemon'
+import { initialAvailability, makeClueFor, type Clue, type WordEntry } from './words'
+
+export type { Clue }
 
 export type Direction = 'across' | 'down'
 
-export type ClueKind = 'sprite' | 'text'
-
-/**
- * Una pista. Es LA pista de la palabra: la misma que se muestra
- * en la casilla del tablero y en el panel de la palabra
- * seleccionada. Nunca contiene el nombre ni el Nº de la respuesta.
- */
-export interface Clue {
-  kind: ClueKind
-  /** Texto corto (p. ej. "TIPO BICHO"). Solo para kind 'text'. */
-  text?: string
-  /** Sprite del Pokémon. Solo para kind 'sprite'. Sin nombre. */
-  spriteUrl?: string
-}
-
+/** La pista (tipo en `./words`): sprite sin nombre, o texto corto. */
 export interface PlacedWord {
   id: number
-  pokemon: PokemonInfo
+  /** La entrada del vocabulario unificado (Pokémon, ataque, ciudad...). */
+  entry: WordEntry
   word: string
   row: number
   col: number
@@ -105,6 +91,8 @@ export type BoardCell =
       type: 'clue'
       /** Una pista por dirección (máx. una horizontal y una vertical). */
       clues: Array<{ wordId: number; clue: Clue; direction: Direction }>
+      /** Casilla (0,0): el logo, no es una pregunta. */
+      logo?: boolean
     }
 
 export interface Puzzle {
@@ -136,48 +124,48 @@ export interface Template {
 
 export const TEMPLATES: Template[] = [
   {
-    name: 'Rejilla A',
-    rows: [
-      '##########',
-      '#.#.#.#.#.',
-      '#.........',
-      '#.#.#.#.#.',
-      '#.........',
-      '#.#.#.#.#.',
-      '#.........',
-      '#.#.#.#.#.',
-      '#.........',
-      '#.#.#.#.#.',
-    ],
-  },
-  {
-    name: 'Rejilla B',
+    name: 'Bandas',
     rows: [
       '##########',
       '#.........',
-      '##.#.#.#.#',
+      '.#########',
       '#.........',
-      '##.#.#.#.#',
+      '.#########',
       '#.........',
-      '##.#.#.#.#',
+      '.#########',
       '#.........',
-      '##.#.#.#.#',
+      '.#########',
       '#.........',
     ],
   },
   {
-    name: 'Rejilla C',
+    name: 'Bandas partidas',
     rows: [
       '##########',
       '#.........',
-      '#.##.##.##',
-      '#.##.##.##',
+      '.#########',
+      '#....#....',
+      '.#########',
       '#.........',
-      '#.##.##.##',
-      '#.##.##.##',
+      '.#########',
+      '#....#....',
+      '.#########',
       '#.........',
-      '#.##.##.##',
-      '#.##.##.##',
+    ],
+  },
+  {
+    name: 'Bandas mixtas',
+    rows: [
+      '##########',
+      '#....#....',
+      '.#########',
+      '#....#....',
+      '.#########',
+      '#.........',
+      '.#########',
+      '#.........',
+      '.#########',
+      '#.........',
     ],
   },
 ]
@@ -191,9 +179,24 @@ interface Slot {
   clueCol: number
 }
 
-/** Huecos de una plantilla: tramos de `.` de largo >= 2. */
+/** Huecos de una plantilla: tramos de `.` de largo >= 1.
+ *
+ * Un hueco solo existe si tiene casilla de pista justo antes
+ * (a la izquierda si es horizontal, arriba si es vertical) y
+ * esa casilla está dentro del tablero y es `#`. Así la casilla
+ * (2,0) de las plantillas de bandas NO es un hueco horizontal
+ * (no hay nada a su izquierda): es solo una palabra vertical
+ * de 1 letra, con su pista en (1,0).
+ *
+ * Los huecos de 1 letra son las abreviaturas de Wilson: una
+ * casilla sola cuya respuesta es la inicial (Pikachu -> P,
+ * Mewtwo -> M). Su letra la fija la palabra que la cruza, o es
+ * libre si no la cruza ninguna (casilla (2,0) y sus hermanas).
+ */
 export function slotsFromTemplate(template: Template): Slot[] {
   const size = template.rows.length
+  const isClue = (r: number, c: number): boolean =>
+    r >= 0 && c >= 0 && r < size && c < size && template.rows[r][c] === '#'
   const slots: Slot[] = []
   for (let r = 0; r < size; r++) {
     let c = 0
@@ -204,7 +207,7 @@ export function slotsFromTemplate(template: Template): Slot[] {
       }
       const start = c
       while (c < size && template.rows[r][c] === '.') c++
-      if (c - start >= 2) {
+      if (isClue(r, start - 1)) {
         slots.push({ row: r, col: start, length: c - start, direction: 'across', clueRow: r, clueCol: start - 1 })
       }
     }
@@ -218,7 +221,7 @@ export function slotsFromTemplate(template: Template): Slot[] {
       }
       const start = r
       while (r < size && template.rows[r][c] === '.') r++
-      if (r - start >= 2) {
+      if (isClue(start - 1, c)) {
         slots.push({ row: start, col: c, length: r - start, direction: 'down', clueRow: start - 1, clueCol: c })
       }
     }
@@ -237,39 +240,77 @@ function slotCells(slot: Slot): Array<{ row: number; col: number }> {
   return out
 }
 
+/**
+ * Rellena una plantilla con el vocabulario unificado de Gen 1 por
+ * backtracking (el hueco con menos candidatos primero, como en un
+ * crucigrama de verdad).
+ *
+ * Dos fases, porque los huecos de 1 letra (abreviaturas) no
+ * restringen a los demás: su letra la fija la palabra que los
+ * cruza, o es libre.
+ *
+ * Fase 1: huecos de largo >= 2. Cada uno lleva una entrada
+ * distinta de su longitud exacta, y las letras de los cruces
+ * tienen que coincidir. Las palabras se eligen entre las más
+ * baratas en "escasez": una palabra es cara si tiene letras que
+ * pocas abreviaturas pueden responder (I, J, Z, W, O tienen
+ * 2-5 entradas; Q, U, X, Y no tienen ninguna en Gen 1 y esas
+ * palabras se descartan). Entre las más baratas se elige al
+ * azar, así cada partida es distinta.
+ *
+ * Fase 2: huecos de 1 letra. Para cada casilla, su letra ya
+ * está fijada por la palabra que la cruza (o es libre, como
+ * las de la columna 0). Se le asigna una abreviatura no usada
+ * con esa inicial, empezando por las letras más escasas. Si
+ * no queda ninguna entrada libre con esa inicial, se reutiliza
+ * una ya usada (la misma pista dos veces, contado en
+ * `duplicateClues`); eso casi nunca pasa con la fase 1
+ * eligiendo palabras baratas.
+ *
+ * Devuelve null si la plantilla no se puede llenar.
+ */
 export interface FillResult {
   puzzle: Puzzle | null
   /** Nodos explorados por el backtracking. */
   nodes: number
+  /** Pistas de 1 letra reutilizadas (misma pista dos veces). */
+  duplicateClues: number
 }
 
-/**
- * Rellena una plantilla con Pokémon de Gen 1 por backtracking
- * (el hueco con menos candidatos primero, como en un crucigrama
- * de verdad). Cada hueco lleva un Pokémon distinto de su longitud
- * exacta, y las letras de los cruces tienen que coincidir.
- * Devuelve null si la plantilla no se puede llenar (es lo que
- * pasa casi siempre con Gen 1: ver la nota honesta arriba).
- */
 export function fillTemplate(
   template: Template,
-  pool: PokemonInfo[],
+  pool: WordEntry[],
   nodeBudget = 20000,
 ): FillResult {
   const slots = slotsFromTemplate(template)
-  const byLength = new Map<number, PokemonInfo[]>()
-  for (const p of pool) {
-    const list = byLength.get(p.name.length) ?? []
-    list.push(p)
-    byLength.set(p.name.length, list)
-  }
+  const full = pool.filter((e) => !e.isAbbrev)
+  const abbrevs = pool.filter((e) => e.isAbbrev && e.word.length === 1)
+  const availability = initialAvailability()
+  const size = template.rows.length
+
   // Cada hueco tiene que tener su casilla de pista dentro del tablero.
   for (const s of slots) {
-    if (s.clueRow < 0 || s.clueCol < 0) return { puzzle: null, nodes: 0 }
+    if (s.clueRow < 0 || s.clueCol < 0) return { puzzle: null, nodes: 0, duplicateClues: 0 }
   }
-  const size = template.rows.length
+
+  const longSlots = slots.filter((s) => s.length >= 2)
+  const shortSlots = slots.filter((s) => s.length === 1)
+
+  const byLength = new Map<number, WordEntry[]>()
+  for (const e of full) {
+    const list = byLength.get(e.word.length) ?? []
+    list.push(e)
+    byLength.set(e.word.length, list)
+  }
+  // Una palabra larga solo vale si todas sus letras tienen al
+  // menos una abreviatura que las responda (si no, sus huecos
+  // de 1 letra no se podrían llenar).
+  const usable = (word: string): boolean => [...word].every((ch) => (availability.get(ch) ?? 0) > 0)
+  const scarcityCost = (word: string): number =>
+    [...word].reduce((acc, ch) => acc + 1 / (availability.get(ch) ?? 0.01), 0)
+
   const cellToSlots = new Map<string, number[]>()
-  slots.forEach((s, i) => {
+  longSlots.forEach((s, i) => {
     for (const cell of slotCells(s)) {
       const key = `${cell.row},${cell.col}`
       const list = cellToSlots.get(key) ?? []
@@ -277,25 +318,27 @@ export function fillTemplate(
       cellToSlots.set(key, list)
     }
   })
-  const assigned: Array<PokemonInfo | null> = slots.map(() => null)
-  const used = new Set<string>()
+  const assigned: Array<WordEntry | null> = longSlots.map(() => null)
+  const usedWords = new Set<string>()
+  const usedSources = new Set<string>()
   let nodes = 0
 
-  const candidatesFor = (i: number): PokemonInfo[] => {
-    const slot = slots[i]
+  const candidatesFor = (i: number): WordEntry[] => {
+    const slot = longSlots[i]
     const pattern: Array<string | null> = slotCells(slot).map((cell) => {
       for (const j of cellToSlots.get(`${cell.row},${cell.col}`) ?? []) {
         if (j === i || !assigned[j]) continue
-        const other = slots[j]
+        const other = longSlots[j]
         const idx = other.direction === 'across' ? cell.col - other.col : cell.row - other.row
-        return assigned[j]!.name[idx]
+        return assigned[j]!.word[idx]
       }
       return null
     })
     return (byLength.get(slot.length) ?? []).filter(
-      (p) =>
-        !used.has(p.name) &&
-        pattern.every((ch, k) => ch === null || p.name[k] === ch),
+      (e) =>
+        !usedWords.has(e.word) &&
+        usable(e.word) &&
+        pattern.every((ch, k) => ch === null || e.word[k] === ch),
     )
   }
 
@@ -304,8 +347,8 @@ export function fillTemplate(
     if (nodes > nodeBudget) return false
     if (assigned.every((a) => a !== null)) return true
     let best = -1
-    let bestCandidates: PokemonInfo[] = []
-    for (let i = 0; i < slots.length; i++) {
+    let bestCandidates: WordEntry[] = []
+    for (let i = 0; i < longSlots.length; i++) {
       if (assigned[i]) continue
       const cands = candidatesFor(i)
       if (cands.length === 0) return false
@@ -315,40 +358,43 @@ export function fillTemplate(
         if (cands.length === 1) break
       }
     }
-    const shuffled = [...bestCandidates]
+    // Entre las más baratas en escasez, al azar (variedad entre partidas).
+    const cheapest = [...bestCandidates].sort((a, b) => scarcityCost(a.word) - scarcityCost(b.word)).slice(0, 6)
+    const shuffled = [...cheapest]
     for (let i = shuffled.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1))
       ;[shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]]
     }
-    for (const p of shuffled) {
-      assigned[best] = p
-      used.add(p.name)
+    for (const e of shuffled) {
+      assigned[best] = e
+      usedWords.add(e.word)
+      usedSources.add(e.id)
       if (solve()) return true
       assigned[best] = null
-      used.delete(p.name)
+      usedWords.delete(e.word)
+      usedSources.delete(e.id)
       if (nodes > nodeBudget) return false
     }
     return false
   }
 
-  if (!solve()) return { puzzle: null, nodes }
-  if (nodes > nodeBudget) return { puzzle: null, nodes }
+  if (!solve() || nodes > nodeBudget) return { puzzle: null, nodes, duplicateClues: 0 }
 
-  // Materializar el tablero: letras, pistas y separadoras.
+  // Fase 2: huecos de 1 letra (abreviaturas).
   const grid: (BoardCell | null)[][] = Array.from({ length: size }, () =>
     Array<BoardCell | null>(size).fill(null),
   )
-  const words: PlacedWord[] = slots.map((slot, i) => {
-    const pokemon = assigned[i]!
+  const words: PlacedWord[] = longSlots.map((slot, i) => {
+    const entry = assigned[i]!
     return {
       id: i,
-      pokemon,
-      word: pokemon.name,
+      entry,
+      word: entry.word,
       row: slot.row,
       col: slot.col,
       direction: slot.direction,
       number: 0,
-      clue: makeClue(pokemon, i),
+      clue: makeClueFor(entry, i),
       clueRow: slot.clueRow,
       clueCol: slot.clueCol,
     }
@@ -363,6 +409,67 @@ export function fillTemplate(
       }
     }
   }
+
+  // Abreviaturas libres por inicial (las de fuentes ya usadas, fuera).
+  const abbrevByInitial = new Map<string, WordEntry[]>()
+  for (const e of abbrevs) {
+    if (usedSources.has(e.sourceId ?? '')) continue
+    const list = abbrevByInitial.get(e.word) ?? []
+    list.push(e)
+    abbrevByInitial.set(e.word, list)
+  }
+  let duplicateClues = 0
+  const shortCells: Array<{ slot: (typeof shortSlots)[number]; letter: string }> = shortSlots.map((slot) => {
+    const cell = slotCells(slot)[0]
+    const letter = grid[cell.row]?.[cell.col]?.type === 'letter' ? (grid[cell.row][cell.col] as Extract<BoardCell, { type: 'letter' }>).letter : null
+    return { slot, letter: letter ?? '' }
+  })
+  // Letras escasas primero (las que tienen menos abreviaturas).
+  shortCells.sort((a, b) => (availability.get(a.letter) ?? 99) - (availability.get(b.letter) ?? 99))
+  shortCells.forEach(({ slot, letter }, k) => {
+    let entry: WordEntry | undefined
+    let chosenLetter = letter
+    if (!chosenLetter) {
+      // Hueco libre (columna 0): cualquier inicial con abreviaturas.
+      const keys = [...abbrevByInitial.keys()].filter((key) => (abbrevByInitial.get(key) ?? []).length > 0)
+      if (keys.length === 0) return
+      chosenLetter = keys[Math.floor(Math.random() * keys.length)]
+    }
+    const list = abbrevByInitial.get(chosenLetter) ?? []
+    entry = list.pop()
+    if (!entry) {
+      // Último recurso: reutilizar una abreviatura de esa inicial
+      // (la misma pista dos veces). Casi nunca pasa.
+      entry = abbrevs.find((e) => e.word === chosenLetter)
+      duplicateClues++
+      if (!entry) return
+    } else {
+      usedSources.add(entry.sourceId ?? entry.id)
+    }
+    const id = words.length
+    const placed: PlacedWord = {
+      id,
+      entry,
+      word: chosenLetter,
+      row: slot.row,
+      col: slot.col,
+      direction: slot.direction,
+      number: 0,
+      clue: makeClueFor(entry, id),
+      clueRow: slot.clueRow,
+      clueCol: slot.clueCol,
+    }
+    words.push(placed)
+    const cell = grid[slot.row]?.[slot.col]
+    if (cell && cell.type === 'letter') {
+      if (!cell.wordIds.includes(id)) cell.wordIds.push(id)
+    } else {
+      grid[slot.row][slot.col] = { type: 'letter', letter: chosenLetter, wordIds: [id] }
+    }
+    void k
+  })
+
+  // Casillas de pista: una por palabra, y la casilla (0,0) es el logo.
   for (const w of words) {
     const existing = grid[w.clueRow]?.[w.clueCol]
     if (existing && existing.type === 'clue') {
@@ -376,7 +483,8 @@ export function fillTemplate(
       }
     }
   }
-  // El resto de `#` de la plantilla son separadoras azules sin pista.
+  // El resto de `#` de la plantilla son separadoras azules sin pista
+  // (en las plantillas de bandas no debería haber ninguna).
   for (let r = 0; r < size; r++) {
     for (let c = 0; c < size; c++) {
       if (template.rows[r][c] === '#' && !grid[r][c]) {
@@ -384,6 +492,8 @@ export function fillTemplate(
       }
     }
   }
+  // La casilla (0,0) es el logo, no una pregunta.
+  grid[0][0] = { type: 'clue', clues: [], logo: true }
   const starts = [...words].sort((a, b) => a.row - b.row || a.col - b.col)
   starts.forEach((w, i) => {
     w.number = i + 1
@@ -395,15 +505,22 @@ export function fillTemplate(
     words,
     templateName: template.name,
   }
-  return { puzzle, nodes }
+  return { puzzle, nodes, duplicateClues }
 }
 
-/** Casillas de pista sin ninguna pista (separadoras azules). */
+/** Casillas de pista sin ninguna pista (separadoras azules). La
+    casilla (0,0) es el logo, no cuenta como separadora. En las
+    plantillas partidas quedan 2: la casilla de la fila
+    separadora que cae justo sobre el corte de una banda (p. ej.
+    (2,5)): arriba tiene una letra y abajo otra casilla de
+    pista, así que no es pregunta de ninguna palabra. Son celdas
+    azules llenas, no huecos vacíos; la plantilla "Bandas" no
+    tiene ninguna. */
 export function countSeparators(puzzle: Puzzle): number {
   let n = 0
   for (const row of puzzle.cells) {
     for (const cell of row) {
-      if (cell && cell.type === 'clue' && cell.clues.length === 0) n++
+      if (cell && cell.type === 'clue' && cell.clues.length === 0 && !cell.logo) n++
     }
   }
   return n
@@ -422,17 +539,9 @@ function emptyGrid(size: number): (BoardCell | null)[][] {
   return Array.from({ length: size }, () => Array<BoardCell | null>(size).fill(null))
 }
 
-/** Pista de una palabra: sprite solo (sin nombre) o texto de tipo. */
-export function makeClue(pokemon: PokemonInfo, index: number): Clue {
-  // 2 de cada 3 palabras usan el sprite como pista; 1 de cada 3,
-  // un texto corto de tipo. Ninguna muestra el nombre ni el Nº.
-  if (index % 3 === 2) {
-    return {
-      kind: 'text',
-      text: `TIPO\n${pokemon.types.map((t) => t.toUpperCase()).join('/')}`,
-    }
-  }
-  return { kind: 'sprite', spriteUrl: pokemon.spriteUrl }
+/** Pista de una palabra (delegado a `./words`): sprite sin nombre o texto corto. */
+export function makeClue(entry: WordEntry, index: number): Clue {
+  return makeClueFor(entry, index)
 }
 
 function isLetterCell(cell: BoardCell | null | undefined): cell is Extract<BoardCell, { type: 'letter' }> {
@@ -528,12 +637,12 @@ interface Draft {
 
 function tryPlace(
   draft: Draft,
-  pokemon: PokemonInfo,
+  entry: WordEntry,
   row: number,
   col: number,
   direction: Direction,
 ): PlacedWord | null {
-  const word = pokemon.name
+  const word = entry.word
   const ok = canPlace(draft.grid, word, row, col, direction, draft.clueTaken)
   if (!ok) return null
   const id = draft.words.length
@@ -548,13 +657,13 @@ function tryPlace(
   draft.clueTaken.set(key, set)
   const placed: PlacedWord = {
     id,
-    pokemon,
+    entry,
     word,
     row,
     col,
     direction,
     number: 0,
-    clue: makeClue(pokemon, id),
+    clue: makeClueFor(entry, id),
     clueRow,
     clueCol,
   }
@@ -562,19 +671,19 @@ function tryPlace(
   return placed
 }
 
-function tryBuild(pool: PokemonInfo[], targetCount: number, size: number): Draft | null {
+function tryBuild(pool: WordEntry[], targetCount: number, size: number): Draft | null {
   const draft: Draft = { grid: emptyGrid(size), words: [], clueTaken: new Map() }
-  const chosen = shuffle(pool).filter((p) => p.name.length >= 4 && p.name.length <= size)
+  const chosen = shuffle(pool).filter((p) => !p.isAbbrev && p.word.length >= 4 && p.word.length <= size)
   if (chosen.length === 0) return null
 
   const first = chosen[0]
   const startRow = Math.floor(size / 2)
-  const startCol = Math.max(1, Math.floor((size - first.name.length) / 2))
+  const startCol = Math.max(1, Math.floor((size - first.word.length) / 2))
   if (!tryPlace(draft, first, startRow, startCol, 'across')) return null
 
   for (let idx = 1; idx < chosen.length && draft.words.length < targetCount; idx++) {
-    const pokemon = chosen[idx]
-    const word = pokemon.name
+    const entry = chosen[idx]
+    const word = entry.word
     const candidates: Array<{ row: number; col: number; direction: Direction; crossings: number }> = []
     for (const placed of draft.words) {
       for (let i = 0; i < placed.word.length; i++) {
@@ -592,7 +701,7 @@ function tryBuild(pool: PokemonInfo[], targetCount: number, size: number): Draft
     }
     if (candidates.length === 0) continue
     const best = shuffle(candidates).sort((a, b) => b.crossings - a.crossings)[0]
-    tryPlace(draft, pokemon, best.row, best.col, best.direction)
+    tryPlace(draft, entry, best.row, best.col, best.direction)
   }
 
   if (draft.words.length < 4) return null
@@ -642,7 +751,7 @@ function tryBuild(pool: PokemonInfo[], targetCount: number, size: number): Draft
           const re = new RegExp(`^${pattern}$`)
           const used = new Set(draft.words.map((w) => w.word))
           const cand = shuffle(pool).find(
-            (p) => p.name.length === len && re.test(p.name) && !used.has(p.name),
+            (p) => !p.isAbbrev && p.word.length === len && re.test(p.word) && !used.has(p.word),
           )
           if (!cand) continue
           if (tryPlace(draft, cand, sr, sc, run.direction)) progress = true
@@ -735,21 +844,37 @@ export function validatePuzzle(puzzle: Puzzle): string[] {
   const errors: string[] = []
   const { minRow, maxRow, minCol, maxCol } = puzzle.bounds
 
-  // Reglas 5-7 (solo tableros de plantilla): fila 0 y columna 0
-  // son TODAS casillas de pista, y no hay casillas nulas: cada
-  // celda es letra o pista, llenado 1,0.
+  // Reglas 5-7 (solo tableros de plantilla): la fila 0 es TODA
+  // casillas de pista (la (0,0) es el logo), la columna 0 es
+  // pista o letra (las letras de (2,0), (4,0), (6,0) y (8,0)
+  // son palabras verticales de 1 letra con su pista en la
+  // casilla de arriba), y no hay casillas nulas: cada celda es
+  // letra o pista, llenado 1,0. Además, cada casilla de letra
+  // tiene que pertenecer a al menos una palabra registrada
+  // (así los huecos de 1 letra también quedan cubiertos).
   if (puzzle.templateName) {
     for (let c = 0; c < puzzle.size; c++) {
       const cell = puzzle.cells[0]?.[c]
       if (!cell || cell.type !== 'clue') errors.push(`La fila 0, columna ${c}, no es casilla de pista.`)
     }
-    for (let r = 0; r < puzzle.size; r++) {
-      const cell = puzzle.cells[r]?.[0]
-      if (!cell || cell.type !== 'clue') errors.push(`La columna 0, fila ${r}, no es casilla de pista.`)
+    const logo = puzzle.cells[0]?.[0]
+    if (!logo || logo.type !== 'clue' || !logo.logo) {
+      errors.push('La casilla (0,0) no es el logo.')
     }
     for (let r = 0; r < puzzle.size; r++) {
       for (let c = 0; c < puzzle.size; c++) {
         if (!puzzle.cells[r]?.[c]) errors.push(`Casilla vacía en (${r},${c}).`)
+      }
+    }
+    const covered = new Set<string>()
+    for (const w of puzzle.words) {
+      for (const cell of wordCells(w)) covered.add(`${cell.row},${cell.col}`)
+    }
+    for (let r = 0; r < puzzle.size; r++) {
+      for (let c = 0; c < puzzle.size; c++) {
+        if (isLetterCell(puzzle.cells[r]?.[c]) && !covered.has(`${r},${c}`)) {
+          errors.push(`La letra en (${r},${c}) no pertenece a ninguna palabra.`)
+        }
       }
     }
   }
@@ -823,13 +948,18 @@ export function validatePuzzle(puzzle: Puzzle): string[] {
     if (dirs.includes(w.direction)) errors.push(`Dos palabras ${w.direction} comparten la pista (${key}).`)
     dirs.push(w.direction)
     clueOwner.set(key, dirs)
-    // Regla 4: la pista no revela la respuesta.
-    const clueText = `${w.clue.text ?? ''} ${w.clue.spriteUrl ?? ''}`.toUpperCase()
-    if (
-      clueText.includes(w.pokemon.displayName.toUpperCase()) ||
-      clueText.includes(w.word) ||
-      w.clue.text?.toUpperCase().includes(w.pokemon.displayName.toUpperCase())
-    ) {
+    // Regla 4: la pista no revela la respuesta. Para palabras
+    // de 1-2 letras (abreviaturas) no se chequea que la pista
+    // contenga la palabra: cualquier texto de 1-2 letras aparece
+    // como subcadena en casi todo ("P" en "Pueblo", "OT" en
+    // "POT"). Lo que nunca puede aparecer es el nombre completo
+    // de la respuesta.
+    const clueText = `${w.clue.text ?? ''}`.toUpperCase()
+    const display = w.entry.displayName.toUpperCase()
+    const reveals =
+      clueText.includes(display) ||
+      (w.word.length >= 4 && clueText.replace(/\s+/g, '').includes(w.word))
+    if (reveals) {
       errors.push(`La pista de ${w.word} revela el nombre de la respuesta.`)
     }
   }
@@ -868,7 +998,7 @@ function finishDraft(draft: Draft): Puzzle {
 /** Genera un crucigrama: primero intenta las plantillas (tablero
  * denso, fila 0 y columna 0 con pistas, llenado 1,0) y, si ninguna
  * se llena con Gen 1, usa el generador anterior por cruces. */
-export function generatePuzzle(pool: PokemonInfo[], targetCount = 5): Puzzle {
+export function generatePuzzle(pool: WordEntry[], targetCount = 5): Puzzle {
   const shuffledTemplates = [...TEMPLATES]
   for (let i = shuffledTemplates.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1))

@@ -38,87 +38,113 @@ sin fines de lucro, sin publicidad, sin login obligatorio y sin tracking.
    el **+** (1 uso) agrega una letra.
 6. No hay límite de tiempo ni monedas. La partida se guarda sola en
    tu navegador (localStorage) y el historial queda guardado en tu
-   dispositivo. La clave de guardado es `poke-crossword:save:v4`:
+   dispositivo. La clave de guardado es `poke-crossword:save:v5`:
    las partidas viejas sin provisorias cargan con provisorias vacías.
 
 Las pistas viven **dentro del tablero**, en casillas de pista
 justo antes de cada palabra, como en el crucigrama escandinavo:
-un sprite del Pokémon o un texto corto con su tipo (por ejemplo
-`TIPO BICHO`). La pista **nunca dice el nombre ni el N.º** del
-Pokémon: adivinar el nombre es el juego. Cuando una palabra se
-completa, ahí sí se muestra su nombre.
+un sprite del Pokémon o un texto corto (por ejemplo `TIPO
+BICHO`, o `ATAQUE TIPO FUEGO POT 110` para un ataque). La pista
+**nunca dice el nombre** de la respuesta: adivinarlo es el
+juego. Cuando una palabra se completa, ahí sí se muestra su
+nombre.
 
 **No hay lista de preguntas abajo ni panel de palabra
 seleccionada**: todo está en la hoja, como en la captura del
 original. La fila 0 del tablero (el techo) es toda casillas de
-pista, una por columna, y la columna 0 (el vertical de la
-izquierda) es toda casillas de pista, una por fila. Tocá una
-casilla de pista para seleccionar su palabra. Las letras ya
-colocadas se ven en azul, como en la referencia, y la palabra
-seleccionada se resalta en amarillo.
+pista, una por columna, salvo la (0,0), que es el **logo**
+(por ahora una Poké Ball dibujada con CSS; después se sube ahí
+una torre/imagen). La columna 0 (el vertical de la izquierda)
+es pista o letra: las letras de (2,0), (4,0), (6,0) y (8,0) son
+palabras verticales de 1 letra con su pista en la casilla de
+arriba. Tocá una casilla de pista para seleccionar su palabra.
+Las letras ya colocadas se ven en azul, como en la referencia,
+y la palabra seleccionada se resalta en amarillo.
+
+**Abreviaturas (regla de Wilson)**: se acepta UNA sola letra
+como respuesta (Pikachu -> P, Mewtwo -> M) y abreviaturas por
+INICIALES ("Pueblo Paleta" -> PP, "Bici de Carrera" -> BC,
+"Máquina Técnica" -> MT). Cada letra del tablero es además una
+palabra vertical de 1 letra con su propia pista: por eso al
+validar una letra correcta se completa también su palabra de
+1 letra y da +1 extra de bonus (el bonus de completar una
+palabra es su longitud, y una palabra de 1 letra da 1).
 
 ## Reglas escandinavas (código propio, en `src/lib/crossword.ts`)
 
 1. **Cada palabra tiene una sola pista**, en la casilla justo
    antes de su primera letra, con flecha ▶ (horizontal) o ▼
-   (vertical).
-2. **La pista nunca revela la respuesta**: ni el nombre en inglés
-   ni en español, ni el N.º.
+   (vertical). Una casilla de pista puede tener DOS pistas (una
+   vertical y una horizontal), partidas en dos mitades: siempre
+   que la casilla tenga por debajo otra casilla o por la derecha
+   otra casilla, van las dos preguntas.
+2. **La pista nunca revela la respuesta**: ni el nombre en
+   español, ni el N.º. Para abreviaturas de 1-2 letras no se
+   chequea que la pista contenga esas letras como subcadena
+   (cualquier texto de 1-2 letras aparece en casi todo).
 3. **Todo tramo de letras de largo ≥ 2 es una palabra
-   registrada**: no quedan letras sueltas ni palabras sin pista.
+   registrada**, y en los tableros de plantilla cada casilla de
+   letra pertenece a al menos una palabra (también los huecos
+   de 1 letra): no quedan letras sueltas ni palabras sin pista.
 4. **Dos palabras de la misma dirección no comparten casilla de
    pista**, y una casilla de pista nunca es casilla de letra.
-5. **Plantillas**: el tablero se genera sobre una plantilla fija
-   de casillas de pista (`#`) y de letra (`.`), con la fila 0 y
-   la columna 0 todas de pista. La misma plantilla se repite con
-   palabras y pistas distintas en cada partida, así ninguna
-   partida se parece a otra. Hay 3 plantillas (`Rejilla A/B/C`
-   en `TEMPLATES`).
+   La pista del medio corta AMBAS direcciones: no se pone
+   letra encima de una pregunta.
+5. **Plantillas de bandas**: el tablero es 10x10 y se llena al
+   100% (llenado 1,0, cero casillas nulas). El interior se parte
+   en BANDAS de 1 fila: cada banda es una o dos palabras
+   horizontales largas (9 letras, o 4+4), y cada letra de la
+   banda es además una palabra vertical de 1 letra (una
+   abreviatura por iniciales) con su pista en la fila de
+   arriba. La misma plantilla se repite con palabras y pistas
+   distintas en cada partida, así ninguna partida se parece a
+   otra. Hay 3 plantillas (`Bandas`, `Bandas partidas` y
+   `Bandas mixtas` en `TEMPLATES`).
 6. **Casillas separadoras**: las `#` de la plantilla que no son
    la pista de ninguna palabra se dibujan azules con un punto,
-   sin pista. No son un error, pero se cuentan y el test las
-   reporta.
+   sin pista. En `Bandas` no hay ninguna (salvo el logo, que
+   no cuenta); en las partidas quedan 2, donde el corte de una
+   banda deja una casilla sin pregunta. Se cuentan y el test
+   las reporta.
 
-### Resultado honesto del generador de plantillas
+### Resultado del generador de plantillas (medido)
 
 Medido con `scripts/test-generator.ts` (20 intentos por
 plantilla, backtracking con el hueco de menos candidatos
-primero):
+primero, en dos fases: palabras largas primero, abreviaturas
+de 1 letra después):
 
-- **Rejilla A (9 huecos): 0/20 (0%)**, 28 nodos por intento.
-- **Rejilla B (9 huecos): 0/20 (0%)**, 27 nodos por intento.
-- **Rejilla C (6 huecos): 0/20 (0%)**, 39 nodos por intento.
+- **Bandas (54 huecos): 20/20 (100%)**, 6 nodos por intento,
+  54 palabras, 0 separadoras (salvo el logo), fill 1,00,
+  0 pistas duplicadas.
+- **Bandas partidas (54 huecos): 20/20 (100%)**, 8 nodos,
+  54 palabras, 2 separadoras, fill 1,00, 0 duplicadas.
+- **Bandas mixtas (54 huecos): 20/20 (100%)**, 8 nodos,
+  54 palabras, 2 separadoras, fill 1,00, 0 duplicadas.
 
-28-39 nodos por intento no es falta de intentos: es la prueba
-exhaustiva de que no hay nombre que encaje (el presupuesto es
-de 20.000 nodos). Cada hueco cruzado queda fijado por 2-3 letras
-de palabras ya puestas, y el pool por longitud es chico (10
-nombres de 5 letras, 41 de 7, 23 de 9): casi ningún nombre
-encaja en el patrón. Con solo 151 nombres de Gen 1, un
-crucigrama denso al 100% con una pista por casilla del techo y
-de la izquierda no se puede rellenar: el original lo logra
-porque su diccionario tiene miles de palabras cortas (de 2 a 4
-letras), y acá hay solo 2 nombres de 3 letras y 4 de 4.
+En 50 partidas: **50/50 válidas, 0 errores, 50/50 con
+plantilla**, llenado mediano **1,00**, mediana de **54
+palabras** por partida. La regresión Starmie sigue OK:
+ninguna pista revela el nombre.
 
-Por eso `generatePuzzle` intenta primero las plantillas y, si
-ninguna se llena, usa el generador anterior por cruces. En 50
-partidas: **50/50 válidas, 0 errores, 0/50 con plantilla**,
-llenado mediano **0,56** (p90 0,58, máx 0,60), mediana de
-**8 palabras** por partida (máx 10), 0 separadoras. La regresión
-Starmie sigue OK: ninguna pista revela el nombre.
+Cómo se logró, después de que las plantillas anteriores
+(Rejilla A/B/C, todos los huecos de 9 letras) dieran 0/20:
+el problema no era solo el vocabulario, eran los huecos.
+Con las reglas de Wilson (abreviaturas de 1 letra, pistas
+en el medio que parten las bandas), cada letra es además una
+palabra vertical de 1 letra, y esas palabras no restringen a
+las largas: su letra la fija la palabra que las cruza. Por
+eso el tablero denso sí se llena. Las letras Q, U, X, Y no
+tienen ninguna entrada en Gen 1 que empiece por ellas, así
+que las palabras largas que las contienen se descartan al
+generar; las palabras se eligen además entre las más baratas
+en "escasez" (I, J, Z, W, O tienen pocas abreviaturas).
 
-El próximo paso, como pidió Wilson, es pensar el algoritmo del
-"mejor crucigrama del mundo": lo que más ayudaría es ampliar el
-vocabulario (Gen 2-9, tipos, movimientos), porque con un pool
-grande los patrones cruzados sí tienen candidatos. Las
-plantillas ya están: solo hay que cambiar con qué se rellenan.
-
-El panel inferior muestra **la misma pista que la casilla del
+El botón **Palabra** muestra **la misma pista que la casilla del
 tablero** (una sola fuente de verdad): si la pista es un sprite,
 se ve el mismo sprite; si es texto, el mismo texto. No hay una
-descripción de Pokédex distinta en el panel que contradiga al
-tablero. El botón **Palabra** muestra esa pista en el mensaje
-de estado; no hay panel de palabra seleccionada abajo.
+descripción de Pokédex distinta que contradiga al tablero, ni
+panel de palabra seleccionada abajo.
 
 ## La dinámica, inspirada sin copiar
 
@@ -208,15 +234,20 @@ src/
   index.css           Estilos (Tailwind)
   lib/
     pokemon.ts        Tipos + catálogo embebido de respaldo
-    pokemon-data.ts   CAPA DE DATOS: getPokemonById, getPokemonByGeneration,
-                      searchPokemon (único punto de acceso a datos)
+    pokemon-data.ts   Capa de datos de Pokémon (legado; el juego usa words.ts)
+    words.ts          CAPA DE DATOS: getWordPool, makeClueFor,
+                      initialAvailability (único punto de acceso a palabras)
     crossword.ts      Generador de crucigramas (código propio)
     game.ts           Puntos, mazo, pistas, autoguardado e historial
   data/
     gen1.json         Base local Gen 1 (generada con el seed, no a mano)
+    words.json        Vocabulario unificado Gen 1 (730 entradas, con abreviaturas)
 scripts/
   seed-pokeapi.mjs   Genera src/data/gen1.json desde PokéAPI (una sola vez)
+  seed-words.mjs     Genera src/data/words.json (Pokémon + ataques + listas manuales)
+  gen1-moves-es.json Ataques Gen 1 en español (fuente del seed de palabras)
   test-generator.ts  Valida las reglas escandinavas en muchas partidas
+  test-validate.ts   Valida Validar/Pasar con letras provisorias
   components/
     CrosswordBoard.tsx   Tablero 10x10 estilo escandinavo, pistas dentro de las casillas
     LetterDeck.tsx       Mazo de 5 fichas beige + botón +
@@ -226,19 +257,21 @@ scripts/
 
 ## Capa de datos (decisión de arquitectura)
 
-**MVP: JSON local.** Para la Gen 1 el JSON local está bien: son 151
-Pokémon, unos cientos de KB. No vale la pena una base de datos
-todavía.
+**MVP: JSON local.** El vocabulario unificado es `src/data/words.json`:
+730 entradas de Gen 1 en español (151 Pokémon, 165 ataques, 11
+ciudades, 8 líderes, 15 objetos, 15 tipos), cada una con su
+abreviatura por iniciales (365 abreviaturas: 291 de 1 letra y
+73 de 2, más 1 de 3). Unos cientos de KB; no vale la pena una
+base de datos todavía.
 
 **El acceso a datos está aislado detrás de una capa:**
-`src/lib/pokemon-data.ts`, con funciones como `getPokemonById`,
-`getPokemonByGeneration` y `searchPokemon`. El juego y la UI nunca
-leen el JSON directamente ni llaman a ninguna API: todo pasa por
-esa capa.
+`src/lib/words.ts`, con `getWordPool`, `makeClueFor` e
+`initialAvailability`. El juego y la UI nunca leen el JSON
+directamente ni llaman a ninguna API: todo pasa por esa capa.
 
 **Migración a base de datos, decidida después:** cuando estén las
 9 generaciones (más de 1.000 Pokémon), la fuente podrá cambiar a
-SQLite, Postgres o IndexedDB. Solo cambiará `pokemon-data.ts`
+SQLite, Postgres o IndexedDB. Solo cambiará `words.ts`
 (y, si la fuente pasa a ser asíncrona, el punto de carga en
 `App.newGame`). El generador de crucigramas, las reglas del juego
 y la UI no se tocan.
@@ -246,23 +279,21 @@ y la UI no se tocan.
 ## Cómo funciona la generación de pistas (datos locales, sin llamadas en vivo a PokéAPI)
 
 **El juego no llama a PokéAPI al jugar: cero llamadas en vivo.**
-Todos los datos viven en `src/data/gen1.json`, una base local con,
-por cada Pokémon de la Gen 1: id, nombre en español e inglés, tipos,
-altura, peso, descripción de Pokédex en español, URL del sprite,
-generación y evoluciones básicas.
-
-Esa base se genera **una sola vez** con el script:
+Todos los datos viven en `src/data/words.json`, una base local
+generada **una sola vez** con el script:
 
 ```bash
-node scripts/seed-pokeapi.mjs
+node scripts/seed-words.mjs
 ```
 
-El script descarga los datos desde PokéAPI (https://pokeapi.co),
-una API REST pública y gratuita, y escribe `src/data/gen1.json`.
-Respeta su límite (100 peticiones por minuto) con holgura: espera
-700 ms entre peticiones (~85/min) y reintenta si falla. Son 2
-peticiones por Pokémon (especie + Pokémon) x 151, unos 4 minutos.
-El script es solo para regenerar la base, no se corre al jugar.
+El script lee `src/data/gen1.json` (Pokémon, generado con
+`seed-pokeapi.mjs`: 2 peticiones por Pokémon x 151, 700 ms entre
+peticiones, unos 4 minutos) y `scripts/gen1-moves-es.json`
+(ataques en español, descargados una sola vez de PokéAPI; con
+`--fetch-moves` se vuelven a descargar: 165 peticiones, 350 ms
+entre peticiones), y suma las listas manuales de ciudades,
+líderes, objetos y tipos con sus pistas en español. El script es
+solo para regenerar la base, no se corre al jugar.
 
 Si el JSON no existe (por ejemplo, en un clon fresco sin correr el
 seed), el juego usa un catálogo embebido de 29 Pokémon de la Gen 1
@@ -274,11 +305,11 @@ red, el juego funciona igual, solo sin la imagen.
 ## Qué queda para después
 
 - **El algoritmo del "mejor crucigrama del mundo"** (lo próximo
-  que pidió Wilson): las plantillas ya existen y se repiten con
-  palabras distintas, pero con Gen 1 no se llenan (0/20 en las
-  tres). Lo que más ayudaría es ampliar el vocabulario: Gen 2-9,
-  tipos, movimientos u otras palabras del mundo Pokémon, para
-  que los patrones cruzados tengan candidatos.
+  que pidió Wilson): las plantillas de bandas ya se llenan al
+  100% con Gen 1 (20/20 en las tres). Lo que sigue es más
+  variedad: más plantillas, y ampliar el vocabulario a Gen 2-9
+  para que haya más palabras largas y más iniciales (hoy Q, U,
+  X, Y no tienen ninguna entrada).
 - Generaciones 2 a 9 (el selector ya las lista como "próximamente").
 - Oponente virtual completo, como en el original (hoy solo suma
   2 puntos cuando se pasa el turno).

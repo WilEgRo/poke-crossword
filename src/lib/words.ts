@@ -1,0 +1,148 @@
+/**
+ * words.ts — Vocabulario unificado de Gen 1 (la capa de acceso a datos
+ * de las palabras del crucigrama).
+ *
+ * TODA la lectura de palabras pasa por acá: el juego y la UI nunca
+ * importan `src/data/*.json` directamente ni llaman a ninguna API.
+ *
+ * El vocabulario (`src/data/words.json`, generado con
+ * `scripts/seed-words.mjs`) es TODO lo de la primera generación, en
+ * español: Pokémon (151, con sprite), ataques en español (165),
+ * ciudades de Kanto (11), líderes de gimnasio (8), objetos (15) y
+ * tipos Gen 1 (15). Cada entrada tiene su propia pista, que nunca
+ * revela el nombre de la respuesta.
+ *
+ * ABREVIATURAS (regla de Wilson): cada entrada tiene además una
+ * entrada de abreviatura con las INICIALES de su nombre completo:
+ * "Pueblo Paleta" -> PP, "Bici de Carrera" -> BC, "Máquina Técnica"
+ * -> MT, "Pikachu" -> P, "Mewtwo" -> M. La pista de una abreviatura
+ * es la pista de su entrada original (el sprite, o su descripción).
+ * Las abreviaturas de 1 letra solo valen en huecos de 1 casilla,
+ * las de 2 en huecos de 2.
+ */
+import wordsData from '../data/words.json'
+
+export type WordCategory = 'pokemon' | 'ataque' | 'ciudad' | 'lider' | 'objeto' | 'tipo'
+
+export interface WordEntry {
+  /** Id único, p. ej. "pokemon-25" o "pokemon-25-abbr". */
+  id: string
+  /** Respuesta tal como se coloca en el tablero, en mayúsculas sin espacios. */
+  word: string
+  /** Nombre para mostrar, p. ej. "Pikachu" o "Pueblo Paleta". */
+  displayName: string
+  /** Nombre completo original (para una abreviatura, el nombre del que sale). */
+  sourceName: string
+  category: WordCategory
+  /** Pista en texto (para Pokémon no se usa: la pista es el sprite o el tipo). */
+  clueText: string
+  clueKind: 'sprite' | 'text'
+  spriteUrl: string
+  /** Tipos en inglés de PokéAPI (solo Pokémon y ataques). */
+  types: string[]
+  /** true si es una abreviatura por iniciales. */
+  isAbbrev: boolean
+  /** Id de la entrada original (solo abreviaturas). */
+  sourceId: string | null
+}
+
+export interface Clue {
+  kind: 'sprite' | 'text'
+  text?: string
+  spriteUrl?: string
+}
+
+interface DataFile {
+  generation: number
+  count: number
+  words: WordEntry[]
+}
+
+function loadSource(): WordEntry[] {
+  try {
+    const data = wordsData as unknown as DataFile
+    if (Array.isArray(data?.words) && data.words.length >= 100) return data.words
+  } catch {
+    // Sin JSON local: no hay vocabulario.
+  }
+  return []
+}
+
+const ALL: WordEntry[] = loadSource()
+
+const TYPE_ES: Record<string, string> = {
+  grass: 'PLANTA',
+  poison: 'VENENO',
+  fire: 'FUEGO',
+  flying: 'VOLADOR',
+  water: 'AGUA',
+  bug: 'BICHO',
+  normal: 'NORMAL',
+  electric: 'ELÉCTRICO',
+  ground: 'TIERRA',
+  fairy: 'HADA',
+  fighting: 'LUCHA',
+  psychic: 'PSÍQUICO',
+  rock: 'ROCA',
+  ghost: 'FANTASMA',
+  ice: 'HIELO',
+  dragon: 'DRAGÓN',
+}
+
+export function getWordPool(): WordEntry[] {
+  return [...ALL]
+}
+
+export function getFullWords(): WordEntry[] {
+  return ALL.filter((w) => !w.isAbbrev)
+}
+
+export function getAbbrevEntries(): WordEntry[] {
+  return ALL.filter((w) => w.isAbbrev)
+}
+
+export function getWordById(id: string): WordEntry | undefined {
+  return ALL.find((w) => w.id === id)
+}
+
+/**
+ * Pista de una palabra: LA pista que se muestra en su casilla del
+ * tablero (y en el botón Palabra). Nunca contiene el nombre.
+ * - Pokémon: el sprite solo (sin nombre) o un texto corto de tipo.
+ * - Abreviatura de Pokémon: siempre el sprite de su Pokémon
+ *   (regla de Wilson: la pista es Pikachu, la respuesta es P).
+ * - Lo demás: su texto corto (ataque: tipo y potencia; ciudad,
+ *   líder, objeto o tipo: su descripción).
+ */
+export function makeClueFor(entry: WordEntry, index: number): Clue {
+  if (entry.category === 'pokemon') {
+    if (entry.isAbbrev) {
+      return { kind: 'sprite', spriteUrl: entry.spriteUrl }
+    }
+    if (index % 3 === 2) {
+      return {
+        kind: 'text',
+        text: `TIPO\n${entry.types.map((t) => TYPE_ES[t] ?? t.toUpperCase()).join('/')}`,
+      }
+    }
+    return { kind: 'sprite', spriteUrl: entry.spriteUrl }
+  }
+  return { kind: 'text', text: entry.clueText }
+}
+
+/**
+ * Cuántas entradas de abreviatura de 1 letra hay por cada inicial.
+ * El generador lo usa para no elegir palabras con letras que
+ * ninguna abreviatura puede responder (Q, U, X, Y no tienen
+ * ninguna entrada en Gen 1) y para preferir las palabras con
+ * letras abundantes.
+ */
+export function initialAvailability(): Map<string, number> {
+  const map = new Map<string, number>()
+  for (const e of ALL) {
+    if (e.isAbbrev && e.word.length === 1) {
+      map.set(e.word, (map.get(e.word) ?? 0) + 1)
+    }
+  }
+  return map
+}

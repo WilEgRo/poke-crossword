@@ -59,7 +59,7 @@ export interface GameState {
   generation: number
 }
 
-export const SAVE_KEY = 'poke-crossword:save:v4'
+export const SAVE_KEY = 'poke-crossword:save:v5'
 export const HISTORY_KEY = 'poke-crossword:history:v1'
 export const DECK_SIZE = 5
 
@@ -163,14 +163,15 @@ export function placeLetter(state: GameState, row: number, col: number, letter: 
     if (!completedWordIds.includes(word.id) && isWordComplete(word, filled)) {
       completedWordIds.push(word.id)
       completedNow.push(word)
-      score += word.word.length
+      // Sin bonus para palabras de 1 letra (ver validatePending).
+      if (word.word.length >= 2) score += word.word.length
     }
   }
   const finished = completedWordIds.length === state.puzzle.words.length
   const message = finished
     ? `¡Partida completa! Puntaje final: ${score}.`
     : completedNow.length > 0
-      ? `¡Palabra completa: ${completedNow[0].pokemon.displayName}! +${completedNow[0].word.length} puntos extra.`
+      ? `¡Palabra completa: ${completedNow[0].entry.displayName}! +${completedNow[0].word.length} puntos extra.`
       : 'Bien, +1 punto.'
 
   const next: GameState = {
@@ -303,7 +304,10 @@ export function validatePending(state: GameState): ValidateResult {
     if (!completedWordIds.includes(word.id) && isWordComplete(word, filled)) {
       completedWordIds.push(word.id)
       completedNow.push(word)
-      bonus += word.word.length
+      // Las palabras de 1 letra (abreviatura de una inicial, p. ej. P
+      // de Pikachu) se marcan completas pero NO dan bonus: si dieran,
+      // cada letra correcta valdría +2 y una banda de 9 daría 27.
+      if (word.word.length >= 2) bonus += word.word.length
     }
   }
   score += bonus
@@ -314,7 +318,11 @@ export function validatePending(state: GameState): ValidateResult {
   if (correct > 0) parts.push(`${correct} correcta${correct > 1 ? 's' : ''} (+${correct})`)
   if (wrong > 0) parts.push(`${wrong} incorrecta${wrong > 1 ? 's' : ''} (−${wrong})`)
   if (completedNow.length > 0)
-    parts.push(`¡Palabra completa: ${completedNow.map((w) => w.pokemon.displayName).join(', ')}! +${bonus}`)
+    parts.push(
+      bonus > 0
+        ? `¡Palabra completa: ${completedNow.map((w) => w.entry.displayName).join(', ')}! +${bonus}`
+        : `¡Palabra completa: ${completedNow.map((w) => w.entry.displayName).join(', ')}!`,
+    )
   const message = finished
     ? `¡Partida completa! Puntaje final: ${score}.`
     : `Validado: ${parts.join(' · ')}.`
@@ -354,7 +362,8 @@ export function useHint(state: GameState): GameState {
   let score = base.score
   if (isWordComplete(word, filled) && !completedWordIds.includes(word.id)) {
     completedWordIds.push(word.id)
-    score += word.word.length
+    // Sin bonus para palabras de 1 letra (ver validatePending).
+    if (word.word.length >= 2) score += word.word.length
   }
   const finished = completedWordIds.length === base.puzzle.words.length
   return {
@@ -471,8 +480,9 @@ export function loadGame(): GameState | null {
       (w) =>
         w &&
         typeof w.word === 'string' &&
-        w.pokemon &&
-        typeof w.pokemon.displayName === 'string' &&
+        w.entry &&
+        typeof w.entry.displayName === 'string' &&
+        typeof w.entry.word === 'string' &&
         w.clue &&
         (w.clue.kind === 'sprite' || w.clue.kind === 'text') &&
         Number.isFinite(w.clueRow) &&
