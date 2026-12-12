@@ -11,7 +11,12 @@ sin fines de lucro, sin publicidad, sin login obligatorio y sin tracking.
 
 ## Cómo se juega
 
-1. Elegí una generación (en el MVP solo está habilitada la Gen 1 · Kanto).
+1. Elegí una generación (Gen 1-9, todas disponibles) y una
+   dificultad por tamaño de tablero: **Fácil 7x7, Medio 10x10 o
+   Difícil 12x12**. El tablero mezcla palabras de las 9
+   generaciones: la generación elegida es la de la partida, no
+   un filtro del vocabulario. La partida guardada recuerda su
+   dificultad.
 2. El mazo tiene exactamente **5 cartas**. Arrastrá una carta a una
    casilla blanca del tablero (funciona con mouse y con el dedo, en
    el celular), o tocá una carta para seleccionarla y después tocá
@@ -93,13 +98,16 @@ dieran, cada letra correcta valdría +2.
    y se llena al 100% (llenado 1,0, cero casillas nulas). La fila
    0 es TODA casillas de pista SOLO verticales (▼) y la columna 0
    es TODA casillas de pista SOLO horizontales (▶), salvo la
-   (0,0), que es el logo. Hay 3 plantillas (`Clásica`, `Rincón`
-   y `Esquina` en `TEMPLATES`) con 4-6 pistas interiores POCAS y
-   dispersas, nunca una fila entera de pistas en el medio. Los
-   huecos son en su mayoría LARGOS (5 a 9 letras, para darle
-   dificultad): máximo 2 huecos de 1 letra y máximo 3 de 2 por
-   tablero, y ningún hueco de 3. Una palabra puede terminar antes
-   del borde y la siguiente celda es una pista.
+   (0,0), que es el logo. Hay 5 plantillas (`Fácil A`, `Fácil B`
+   en 7x7; `Clásica`, `Rincón` y `Esquina` en 10x10) con 4-6
+   pistas interiores POCAS y dispersas, nunca una fila entera de
+   pistas en el medio. Los huecos son en su mayoría LARGOS (5 a
+   9 letras, para darle dificultad): máximo 4 huecos de 1 letra
+   y máximo 3 de 2 por tablero, y ningún hueco de 3 ni de 4. Una
+   palabra puede terminar antes del borde y la siguiente celda es
+   una pista. El difícil de 12x12 no tiene plantillas: no existe
+   ninguna válida bajo estas reglas, así que usa el generador
+   por cruces.
 6. **Casillas separadoras**: las `#` de la plantilla que no son
    la pista de ninguna palabra se dibujan azules con un punto,
    sin pista. En las plantillas nuevas no debería haber ninguna
@@ -111,37 +119,53 @@ dieran, cada letra correcta valdría +2.
 Medido con `scripts/test-generator.ts` (20 intentos por
 plantilla, backtracking con el hueco de menos candidatos
 primero, en dos fases: palabras largas primero, abreviaturas
-de 1 letra después):
+de 1 letra después; vocabulario Gen 1-9):
 
-- **Clásica (23 huecos: 11x9, 3x8, 1x7, 2x6, 1x4, 3x2, 2x1):
-  0/20 (0%)**, 24 nodos por intento.
-- **Rincón (22 huecos: 12x9, 2x8, 3x6, 1x5, 3x2, 1x1):
-  0/20 (0%)**, 31 nodos por intento.
-- **Esquina (22 huecos: 11x9, 3x8, 1x7, 3x6, 2x2, 2x1):
-  0/20 (0%)**, 91 nodos por intento.
+- **Fácil A (7x7, 12 huecos: 1x1, 7x5, 4x6): 0/20 (0%)**, 38
+  nodos por intento.
+- **Fácil B (7x7, 13 huecos: 1x1, 2x2, 7x5, 3x6): 0/20 (0%)**,
+  30 nodos por intento.
+- **Clásica (10x10, 23 huecos: 3x1, 2x2, 3x6, 2x7, 2x8, 11x9):
+  0/20 (0%)**, 103 nodos por intento.
+- **Rincón (10x10, 22 huecos: 1x1, 3x2, 1x5, 3x6, 2x8, 12x9):
+  0/20 (0%)**, 199 nodos por intento.
+- **Esquina (10x10, 22 huecos: 2x1, 2x2, 3x6, 1x7, 3x8, 11x9):
+  0/20 (0%)**, 76 nodos por intento.
+- **Difícil 12x12: sin plantillas** (no existe ninguna válida
+  bajo estas reglas; ver la nota en `TEMPLATES`).
 
-En 50 partidas el generador cae al respaldo por cruces (ver
-abajo): **50/50 válidas, 0 errores, 0/50 con plantilla**,
-llenado mediano **0,58**, mediana de **9 palabras** por
-partida, 0 palabras de 1 letra. La regresión Starmie sigue OK:
-ninguna pista revela el nombre.
+En 50 partidas por dificultad el generador cae al respaldo por
+cruces (ver abajo), **150/150 válidas, 0 errores, 0/150 con
+plantilla**:
 
-**Nota honesta: las plantillas nuevas NO se llenan con Gen 1,
-y no es falta de intentos.** Cada palabra larga cruza 6-9
-palabras largas y con ~50 palabras por longitud el crucigrama
-queda sobre-restringido: p. ej. ninguna palabra de 9 letras
-empieza con U, así que fijar una U en un cruce ya mata el
-tablero. Hasta la plantilla EXACTA de la captura del original
-(7x9) da 0/10 con este vocabulario: el original lo logra
-porque su diccionario tiene miles de palabras cortas (de 3-4
-letras), y acá solo hay 2 de 3 y 10 de 4. Las plantillas de
-bandas anteriores sí se llenaban 20/20, pero violaban las
-reglas de Wilson (preguntas verticales en la columna 1 y ~45
-respuestas de 1 letra por tablero) y se borraron. El camino
-para que las plantillas se llenen es ampliar el vocabulario
-(Gen 2-9, más ataques) o aceptar más huecos de 1 letra, como
-tiene el original (4 en su tablero 7x9). Ninguna de esas dos
-decisiones está tomada: hace falta que Wilson elija.
+- **Fácil 7x7**: llenado mediano **0,59**, mediana de **5
+  palabras** por partida, 0 palabras de 1 letra. Longitudes
+  (total 50 partidas): 4:64, 5:62, 6:134.
+- **Medio 10x10**: llenado mediano **0,56**, mediana de **8
+  palabras** por partida, 0 palabras de 1 letra. Longitudes:
+  4:48, 5:67, 6:79, 7:118, 8:43, 9:62.
+- **Difícil 12x12**: llenado mediano **0,53**, mediana de **11
+  palabras** por partida, 0 palabras de 1 letra. Longitudes:
+  4:83, 5:96, 6:108, 7:91, 8:57, 9:62, 10:18, 11:25.
+
+La regresión Starmie sigue OK: ninguna pista revela el nombre.
+
+**Nota honesta: las plantillas nuevas NO se llenan ni con Gen
+2-9, y no es falta de intentos.** Con 1.973 palabras completas
+de 5-9 letras, cada palabra larga cruza 5-9 palabras largas y
+el sistema queda sobre-restringido: la búsqueda exhaustiva lo
+prueba (hasta el patrón sin pistas interiores falla en 1.385
+nodos en 7x7, 3.361 en 10x10 y 911 en 12x12). El cuello de
+botella es la densidad de cruces, no el tamaño del vocabulario
+por longitud. Las plantillas de bandas anteriores sí se
+llenaban 20/20, pero violaban las reglas de Wilson (preguntas
+verticales en la columna 1 y ~45 respuestas de 1 letra por
+tablero) y se borraron. El camino para que las plantillas se
+llenen es ampliar el vocabulario no-Pokémon (ciudades, líderes
+y objetos de Gen 2-9, que hoy siguen siendo solo Gen 1) o
+aceptar más huecos de 1 letra, como tiene el original (4 en su
+tablero 7x9). Ninguna de esas dos decisiones está tomada: hace
+falta que Wilson elija.
 
 El botón **Palabra** muestra **la misma pista que la casilla del
 tablero** (una sola fuente de verdad): si la pista es un sprite,
@@ -244,40 +268,48 @@ src/
     game.ts           Puntos, mazo, pistas, autoguardado e historial
   data/
     gen1.json         Base local Gen 1 (generada con el seed, no a mano)
-    words.json        Vocabulario unificado Gen 1 (730 entradas, con abreviaturas)
+    words.json        Vocabulario unificado Gen 1-9 (3.946 entradas, con abreviaturas)
 scripts/
   seed-pokeapi.mjs   Genera src/data/gen1.json desde PokéAPI (una sola vez)
+  fetch-gen2-9.mjs  Descarga los CSV oficiales de PokéAPI (una sola vez) y genera gen2-9-pokemon.json + all-moves-es.json
   seed-words.mjs     Genera src/data/words.json (Pokémon + ataques + listas manuales)
   gen1-moves-es.json Ataques Gen 1 en español (fuente del seed de palabras)
+  gen2-9-pokemon.json Pokémon Gen 2-9 en español (874, fuente del seed de palabras)
+  all-moves-es.json  Ataques 1-920 en español (fuente del seed de palabras)
   test-generator.ts  Valida las reglas escandinavas en muchas partidas
   test-validate.ts   Valida Validar/Pasar con letras provisorias
   components/
-    CrosswordBoard.tsx   Tablero 10x10 estilo escandinavo, pistas dentro de las casillas
+    CrosswordBoard.tsx   Tablero estilo escandinavo, pistas dentro de las casillas (tamaño según dificultad)
     LetterDeck.tsx       Mazo de 5 fichas beige + botón +
     GenerationSelector.tsx  Selector de generación
+    DifficultySelector.tsx  Selector de dificultad (Fácil 7x7 / Medio 10x10 / Difícil 12x12)
     HistoryPanel.tsx     Historial local de partidas
 ```
 
 ## Capa de datos (decisión de arquitectura)
 
 **MVP: JSON local.** El vocabulario unificado es `src/data/words.json`:
-730 entradas de Gen 1 en español (151 Pokémon, 165 ataques, 11
+3.946 entradas de Gen 1-9 en español (1.025 Pokémon, 938 ataques, 11
 ciudades, 8 líderes, 15 objetos, 15 tipos), cada una con su
-abreviatura por iniciales (365 abreviaturas: 291 de 1 letra y
-73 de 2, más 1 de 3). Unos cientos de KB; no vale la pena una
-base de datos todavía.
+abreviatura por iniciales (1.973 abreviaturas: 1.460 de 1 letra, 504
+de 2 y 9 de 3). Un solo archivo de 1,4 MB; el build lo embebe en el
+bundle JS (1,17 MB, 157 KB gzip), carga razonable, así que no se
+partió por generación. Las ciudades, líderes, objetos y tipos
+siguen siendo solo Gen 1.
 
 **El acceso a datos está aislado detrás de una capa:**
 `src/lib/words.ts`, con `getWordPool`, `makeClueFor` e
 `initialAvailability`. El juego y la UI nunca leen el JSON
 directamente ni llaman a ninguna API: todo pasa por esa capa.
 
-**Migración a base de datos, decidida después:** cuando estén las
-9 generaciones (más de 1.000 Pokémon), la fuente podrá cambiar a
-SQLite, Postgres o IndexedDB. Solo cambiará `words.ts`
-(y, si la fuente pasa a ser asíncrona, el punto de carga en
-`App.newGame`). El generador de crucigramas, las reglas del juego
-y la UI no se tocan.
+**Migración a base de datos, decidida después:** las 9 generaciones
+ya están en el JSON (más de 1.000 Pokémon) y el archivo único de
+1,4 MB sigue siendo razonable, así que la fuente todavía es el
+JSON. Si el vocabulario crece (más ciudades, líderes u objetos de
+otras generaciones), la fuente podrá cambiar a SQLite, Postgres o
+IndexedDB. Solo cambiará `words.ts` (y, si la fuente pasa a ser
+asíncrona, el punto de carga en `App.newGame`). El generador de
+crucigramas, las reglas del juego y la UI no se tocan.
 
 ## Cómo funciona la generación de pistas (datos locales, sin llamadas en vivo a PokéAPI)
 
@@ -291,8 +323,11 @@ node scripts/seed-words.mjs
 
 El script lee `src/data/gen1.json` (Pokémon, generado con
 `seed-pokeapi.mjs`: 2 peticiones por Pokémon x 151, 700 ms entre
-peticiones, unos 4 minutos) y `scripts/gen1-moves-es.json`
-(ataques en español, descargados una sola vez de PokéAPI; con
+peticiones, unos 4 minutos), `scripts/gen2-9-pokemon.json`
+(Pokémon Gen 2-9, generado con `fetch-gen2-9.mjs` desde los CSV
+oficiales de PokéAPI: una sola descarga, sin peticiones
+individuales), `scripts/gen1-moves-es.json` y
+`scripts/all-moves-es.json` (ataques en español; con
 `--fetch-moves` se vuelven a descargar: 165 peticiones, 350 ms
 entre peticiones), y suma las listas manuales de ciudades,
 líderes, objetos y tipos con sus pistas en español. El script es
@@ -311,14 +346,18 @@ red, el juego funciona igual, solo sin la imagen.
   que pidió Wilson): las plantillas de bandas se borraron el
   2026-12-12 porque violaban sus reglas (preguntas verticales
   en la columna 1 y ~45 respuestas de 1 letra por tablero). Las
-  plantillas nuevas (`Clásica`, `Rincón`, `Esquina`) dan 0/20
-  con Gen 1: cada palabra larga cruza 6-9 palabras largas y el
-  vocabulario no alcanza. Lo que sigue es una decisión de
-  Wilson: ampliar el vocabulario a Gen 2-9 (más palabras largas
-  y más iniciales; hoy Q, U, X, Y no tienen ninguna entrada) o
-  aceptar más huecos de 1 letra, como tiene el original (4 en
-  su tablero 7x9).
-- Generaciones 2 a 9 (el selector ya las lista como "próximamente").
+  plantillas nuevas (`Fácil A/B`, `Clásica`, `Rincón`,
+  `Esquina`) dan 0/20 también con Gen 2-9: cada palabra larga
+  cruza 5-9 palabras largas y el sistema queda sobre-restringido
+  aunque el vocabulario sea 5 veces más grande. La búsqueda
+  exhaustiva lo prueba (hasta el patrón sin pistas interiores
+  falla). El difícil de 12x12 no tiene plantillas: no existe
+  ninguna válida bajo estas reglas (las únicas que salen por
+  annealing son tableros degenerados con ~58 separadoras). Lo
+  que sigue es una decisión de Wilson: ampliar el vocabulario
+  no-Pokémon (ciudades, líderes, objetos de Gen 2-9) para dar
+  más palabras largas, o aceptar más huecos de 1 letra, como
+  tiene el original (4 en su tablero 7x9).
 - Oponente virtual completo, como en el original (hoy solo suma
   2 puntos cuando se pasa el turno).
 - Modo contra un amigo (local o en línea).

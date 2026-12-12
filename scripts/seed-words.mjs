@@ -1,18 +1,21 @@
 /**
- * seed-words.mjs — Genera el vocabulario unificado de Gen 1 (`src/data/words.json`).
+ * seed-words.mjs — Genera el vocabulario unificado de Gen 1-9 (`src/data/words.json`).
  *
  * Uso:
  *   node scripts/seed-words.mjs                 # usa los JSON locales ya descargados
- *   node scripts/seed-words.mjs --fetch-moves   # vuelve a descargar los 165 ataques de PokéAPI
+ *   node scripts/fetch-gen2-9.mjs               # regenera las fuentes de Gen 2-9 y de ataques
  *
- * Fuentes (todo en español, todo de la primera generación):
+ * Fuentes (todo en español):
  * - Pokémon Gen 1: `src/data/gen1.json` (151, generado con seed-pokeapi.mjs).
- * - Ataques Gen 1: `scripts/gen1-moves-es.json` (165 movimientos con nombre
- *   en español, tipo y potencia, descargados una sola vez de PokéAPI).
- *   Con --fetch-moves se regenera ese archivo (165 peticiones, 350 ms
- *   entre peticiones, ~100/min, por debajo del límite de PokéAPI).
+ * - Pokémon Gen 2-9: `scripts/gen2-9-pokemon.json` (874, ids 152-1025,
+ *   generado con fetch-gen2-9.mjs desde los CSV oficiales de PokéAPI).
+ * - Ataques: `scripts/all-moves-es.json` (920 movimientos con nombre en
+ *   español, tipo y potencia; los 165 de Gen 1 se reutilizan de
+ *   scripts/gen1-moves-es.json). Los ids 921-938 no existen en el CSV
+ *   de PokéAPI usado (son movimientos agregados después).
  * - Ciudades, líderes de gimnasio, objetos y tipos: listas manuales
- *   escritas en este archivo, con su pista en español.
+ *   escritas en este archivo, con su pista en español. Siguen siendo
+ *   Gen 1 (Kanto): no se agregaron ciudades/líderes de otras generaciones.
  *
  * Salida: `src/data/words.json` con una entrada por palabra y una entrada
  * de ABREVIATURA por cada entrada original:
@@ -23,6 +26,9 @@
  *   (el sprite, o su descripción), sin revelar el nombre.
  * - Las abreviaturas de 1 letra solo se usan en huecos de 1 casilla,
  *   las de 2 en huecos de 2.
+ * - Si dos entradas distintas dan la misma palabra colocada (p. ej.
+ *   Porygon y Porygon2 -> PORYGON), solo se queda la primera y la otra
+ *   se descarta, para no tener la misma respuesta dos veces en el tablero.
  *
  * El juego en runtime usa SOLO este JSON local, cero llamadas a PokéAPI.
  */
@@ -32,14 +38,14 @@ import { fileURLToPath } from 'node:url'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const GEN1_PATH = join(ROOT, 'src', 'data', 'gen1.json')
-const MOVES_PATH = join(ROOT, 'scripts', 'gen1-moves-es.json')
+const GEN29_PATH = join(ROOT, 'scripts', 'gen2-9-pokemon.json')
+const MOVES_PATH = join(ROOT, 'scripts', 'all-moves-es.json')
 const OUT_PATH = join(ROOT, 'src', 'data', 'words.json')
-const DELAY_MS = 350
-
-const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 
 function clean(word) {
   return String(word ?? '')
+    .replace(/♀/g, 'F')
+    .replace(/♂/g, 'M')
     .normalize('NFD')
     .replace(/[̀-ͯ]/g, '')
     .toUpperCase()
@@ -78,6 +84,9 @@ const TYPE_ES = {
   rock: 'ROCA',
   ghost: 'FANTASMA',
   dragon: 'DRAGÓN',
+  dark: 'SINIESTRO',
+  steel: 'ACERO',
+  fairy: 'HADA',
 }
 
 // --- Listas manuales (Gen 1, en español) ---
@@ -144,46 +153,37 @@ const TYPES = [
   { name: 'Dragón', clue: 'Tipo de Dratini' },
 ]
 
-async function fetchMoves() {
-  const listRes = await fetch('https://pokeapi.co/api/v2/move?limit=1000')
-  if (!listRes.ok) throw new Error(`HTTP ${listRes.status} al listar movimientos`)
-  const list = await listRes.json()
-  const gen1 = list.results.filter((m) => Number(m.url.split('/').filter(Boolean).pop()) <= 165)
-  const out = []
-  for (const m of gen1) {
-    const res = await fetch(m.url)
-    if (!res.ok) throw new Error(`HTTP ${res.status} en ${m.url}`)
-    const d = await res.json()
-    const es = d.names.find((n) => n.language.name === 'es')
-    out.push({ id: d.id, en: d.name, es: es?.name ?? null, type: d.type.name, power: d.power })
-    await delay(DELAY_MS)
-  }
-  await writeFile(MOVES_PATH, JSON.stringify(out, null, 1) + '\n', 'utf-8')
-  console.log(`  movimientos descargados: ${out.length} -> scripts/gen1-moves-es.json`)
-  return out
-}
-
 async function main() {
-  const fetchFlag = process.argv.includes('--fetch-moves')
-  let moves
-  if (fetchFlag) {
-    moves = await fetchMoves()
-  } else {
-    moves = JSON.parse(await readFile(MOVES_PATH, 'utf-8'))
+  if (process.argv.includes('--fetch-moves')) {
+    console.log('  --fetch-moves ya no se usa: corré node scripts/fetch-gen2-9.mjs para regenerar las fuentes.')
   }
+  const moves = JSON.parse(await readFile(MOVES_PATH, 'utf-8'))
   const gen1 = JSON.parse(await readFile(GEN1_PATH, 'utf-8'))
+  const gen29 = JSON.parse(await readFile(GEN29_PATH, 'utf-8'))
 
   const words = []
+  const seenWords = new Set()
+  let duplicates = 0
   const add = (entry) => {
+    if (seenWords.has(entry.word)) {
+      duplicates++
+      return null
+    }
+    seenWords.add(entry.word)
     words.push(entry)
     return entry
   }
 
-  // Pokémon (con sprite y descripción en español de gen1.json).
+  // Pokémon Gen 1 (con sprite y descripción en español de gen1.json)
+  // y Gen 2-9 (con sprite y tipos de fetch-gen2-9.mjs).
   // La pista que se muestra es el sprite o el texto de tipo (ver
   // makeClueFor); la descripción de Pokédex se guarda como dato pero
   // no se muestra como pista, porque a veces contiene el nombre.
-  for (const p of gen1.pokemon) {
+  const allPokemon = [
+    ...gen1.pokemon.map((p) => ({ ...p, generation: 1 })),
+    ...gen29.map((p) => ({ ...p, generation: p.generation })),
+  ]
+  for (const p of allPokemon) {
     add({
       id: `pokemon-${p.id}`,
       word: clean(p.displayName),
@@ -194,6 +194,7 @@ async function main() {
       clueKind: 'sprite',
       spriteUrl: p.spriteUrl ?? '',
       types: p.types ?? [],
+      generation: p.generation ?? 1,
       isAbbrev: false,
       sourceId: null,
     })
@@ -284,6 +285,12 @@ async function main() {
   }
 
   // Abreviaturas por iniciales (regla de Wilson).
+  // Se agregan con push, NO con add(): varias fuentes distintas
+  // pueden dar la misma abreviatura (p. ej. "P" de Pikachu y "P"
+  // de Pidgey, con sprites distintos), y el tablero puede necesitar
+  // la misma letra en dos huecos de 1 con pistas distintas. El
+  // solver distingue por sourceId, no por palabra. La deduplicación
+  // por palabra solo vale para las entradas completas (arriba).
   const full = [...words]
   for (const entry of full) {
     const abbr = initials(entry.sourceName)
@@ -298,23 +305,25 @@ async function main() {
       clueKind: entry.clueKind,
       spriteUrl: entry.spriteUrl,
       types: entry.types,
+      generation: entry.generation,
       isAbbrev: true,
       sourceId: entry.id,
     })
   }
 
   const out = {
-    generation: 1,
+    generation: 9,
     count: words.length,
-    source: 'PokéAPI (Pokémon y ataques) + listas manuales (ciudades, líderes, objetos, tipos)',
+    source: 'PokéAPI (Pokémon Gen 1-9 y ataques 1-920) + listas manuales Gen 1 (ciudades, líderes, objetos, tipos)',
     generatedAt: new Date().toISOString(),
-    note: 'Vocabulario unificado Gen 1 en español, con abreviaturas por iniciales. Uso local, sin llamadas en runtime.',
+    note: 'Vocabulario unificado Gen 1-9 en español, con abreviaturas por iniciales. Uso local, sin llamadas en runtime.',
     words,
   }
   await writeFile(OUT_PATH, JSON.stringify(out, null, 1) + '\n', 'utf-8')
   const byCat = {}
   for (const w of words) byCat[w.category] = (byCat[w.category] ?? 0) + 1
   console.log(`  palabras: ${words.length} (${JSON.stringify(byCat)})`)
+  console.log(`  duplicadas descartadas: ${duplicates}`)
   console.log(`  abreviaturas: ${words.filter((w) => w.isAbbrev).length} (1 letra: ${words.filter((w) => w.isAbbrev && w.word.length === 1).length}, 2 letras: ${words.filter((w) => w.isAbbrev && w.word.length === 2).length})`)
   console.log(`  -> ${OUT_PATH}`)
 }

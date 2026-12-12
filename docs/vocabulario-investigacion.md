@@ -9,8 +9,9 @@ Fecha: 2026-12-12. Pregunta de Wilson: ¿se puede usar no solo Pokémon, sino ta
 3. Casilla de pregunta dividida en 2: siempre que la casilla de pregunta tenga por debajo otra casilla o por la derecha otra casilla, van 2 preguntas: una para el vertical y otra para el horizontal.
 4. La pista del medio corta AMBAS, vertical y horizontal: no se puede colocar una letra encima de una pregunta.
 5. TODO el tablero debe llenarse, nada vacío: toda la primera fila son preguntas, toda la primera columna son preguntas. La casilla 1:1 (esquina superior izquierda) es el LOGO o la cara en la que estamos (después Wilson sube ahí una torre/imagen; por ahora hay una Poké Ball dibujada con CSS).
-   - **Corrección 2026-12-12 (captura Puzle 5)**: NO puede haber preguntas verticales en la columna 1: todas deben ser horizontales (▶). La fila 0 lleva solo verticales (▼). Las respuestas de 1 letra deben ser LIMITADAS y pocas (máximo 2 por tablero, máximo 3 de 2 letras): tienen que haber más respuestas LARGAS para darle dificultad. No se puede cerrar en el medio con un techo de solo preguntas (ninguna fila entera de pistas en el medio). Una palabra puede terminar en 9 letras y la 10 es una pregunta, sea vertical u horizontal según dónde termine.
+   - **Corrección 2026-12-12 (captura Puzle 5)**: NO puede haber preguntas verticales en la columna 1: todas deben ser horizontales (▶). La fila 0 lleva solo verticales (▼). Las respuestas de 1 letra deben ser LIMITADAS y pocas (máximo 4 por tablero, máximo 3 de 2 letras): tienen que haber más respuestas LARGAS para darle dificultad. No se puede cerrar en el medio con un techo de solo preguntas (ninguna fila entera de pistas en el medio). Una palabra puede terminar en 9 letras y la 10 es una pregunta, sea vertical u horizontal según dónde termine.
 6. Vocabulario: TODO de la primera generación, en español: nombres de Pokémon, ataques en español, MT/MO, líderes de gimnasio, nombres de ciudades en español, y objetos del juego.
+   - **Ampliación 2026-12-12 (aprobada por Wilson)**: vocabulario de las 9 generaciones (1.025 Pokémon, 938 ataques). Ciudades, líderes, objetos y tipos siguen siendo solo Gen 1.
 
 ## Datos medidos (PokéAPI, Gen 1)
 
@@ -26,30 +27,50 @@ Fecha: 2026-12-12. Pregunta de Wilson: ¿se puede usar no solo Pokémon, sino ta
 
 ## Vocabulario unificado (`src/data/words.json`, generado con `scripts/seed-words.mjs`)
 
-- 730 entradas: 365 completas + 365 abreviaturas por iniciales.
-- Completas por categoría: Pokémon 151, ataques 165, ciudades 11, líderes 8, objetos 15, tipos 15 (solo los 15 tipos de Gen 1: sin Siniestro, Acero ni Hada, que son de generaciones posteriores).
-- Abreviaturas: 291 de 1 letra, 73 de 2 letras, 1 de 3.
+- 3.946 entradas: 1.973 completas + 1.973 abreviaturas por iniciales.
+- Completas por categoría: Pokémon 1.025 (Gen 1: 151, Gen 2: 100, Gen 3: 135, Gen 4: 107, Gen 5: 156, Gen 6: 72, Gen 7: 88, Gen 8: 96, Gen 9: 120), ataques 938 (ids 1-920 en el CSV de PokéAPI; 921-938 no existen ahí; Gen 1 reutiliza `gen1-moves-es.json`), ciudades 11, líderes 8, objetos 15, tipos 18 (los 15 de Gen 1 más Siniestro, Acero y Hada).
+- Abreviaturas: 1.460 de 1 letra, 504 de 2 letras, 9 de 3. Las 26 letras tienen abreviaturas de 1 letra.
+- Distribución de las completas por longitud: 3: 2, 4: 25, 5: 75, 6: 216, 7: 331, 8: 326, 9: 285, 10: 228, 11: 194 (el resto, 12+).
+- Fuente Gen 2-9: `scripts/fetch-gen2-9.mjs` descarga UNA sola vez los CSV oficiales de PokéAPI (7 archivos en `scripts/pokeapi-csv/`, cacheados) en vez de ~1.600 peticiones individuales; genera `scripts/gen2-9-pokemon.json` (874 Pokémon, ids 152-1025) y `scripts/all-moves-es.json` (920 movimientos). Idioma español verificado: id 7 en `languages.csv`.
 - Cada entrada tiene su propia pista, que nunca revela el nombre (verificado en el seed; la única excepción encontrada fue el ataque "Psíquico", cuyo nombre ES un tipo: su pista no lleva el tipo).
 - La descripción de Pokédex de los Pokémon NO se usa como pista (a veces contiene el nombre, p. ej. Weezing): la pista de un Pokémon es su sprite o su texto de tipo.
+- Tamaño final: `words.json` = 1,4 MB (Gen 1 era 236 KB). El build lo embebe en el bundle JS (1,17 MB, 157 KB gzip): carga razonable, no hizo falta partirlo por generación.
 
 ## Por qué las plantillas anteriores fallaban y cómo se resolvió
 
 - Las plantillas Rejilla A/B/C tenían TODOS los huecos de 9 letras, con muchos cruces: 0/20 en las tres, con cualquier vocabulario.
 - Las plantillas de BANDAS (2026-12-12) parten el tablero en bandas de 1 fila (palabras horizontales largas de 9, o 4+4), y cada letra de la banda es además una palabra vertical de 1 letra (una abreviatura). Esas palabras de 1 letra no restringen a las largas: su letra la fija la palabra que las cruza. Se llenaban 20/20, pero Wilson las hizo borrar el 2026-12-12: ponían preguntas verticales en la columna 1 (sus celdas (2,0), (4,0)... eran letras de palabras verticales de 1 letra) y saturaban el tablero con ~45 respuestas de 1 letra por partida, cuando deben ser pocas y tiene que haber más respuestas largas para darle dificultad. También cerraban el medio con filas enteras de solo preguntas (un techo en el medio).
-- Las plantillas nuevas (`Clásica`, `Rincón`, `Esquina`, 2026-12-12) siguen sus reglas corregidas: fila 0 solo verticales, columna 0 solo horizontales, 4-6 pistas interiores dispersas, huecos en su mayoría de 5-9 letras, máximo 2 huecos de 1 letra y máximo 3 de 2 por tablero, ningún hueco de 3. Pero con el vocabulario de Gen 1 NO se llenan: 0/20 las tres. La causa es estructural, no de intentos: cada palabra larga cruza 6-9 palabras largas y con ~50 palabras por longitud el tablero queda sobre-restringido (ninguna palabra de 9 letras empieza con U). Hasta la plantilla EXACTA de la captura del original (7x9) da 0/10 con este vocabulario: el original lo logra porque su diccionario tiene miles de palabras cortas (de 3-4 letras), y acá solo hay 2 de 3 y 10 de 4.
-- Las letras Q, U, X, Y no tienen ninguna entrada en Gen 1 que empiece por ellas: las palabras largas que las contienen se descartan al generar. Las palabras se eligen entre las más baratas en "escasez" (I, J, Z, W, O tienen 2-5 abreviaturas).
+- Las plantillas nuevas (`Clásica`, `Rincón`, `Esquina`, 2026-12-12) siguen sus reglas corregidas: fila 0 solo verticales, columna 0 solo horizontales, 4-6 pistas interiores dispersas, huecos en su mayoría de 5-9 letras, máximo 4 huecos de 1 letra y máximo 3 de 2 por tablero, ningún hueco de 3 ni de 4. Pero con el vocabulario de Gen 1 NO se llenan: 0/20 las tres. La causa es estructural, no de intentos: cada palabra larga cruza 6-9 palabras largas y con ~50 palabras por longitud el tablero queda sobre-restringido (ninguna palabra de 9 letras empieza con U). Hasta la plantilla EXACTA de la captura del original (7x9) da 0/10 con este vocabulario: el original lo logra porque su diccionario tiene miles de palabras cortas (de 3-4 letras), y acá solo hay 2 de 3 y 10 de 4.
+- Las letras Q, U, X, Y no tienen ninguna entrada en Gen 1 que empiece por ellas: las palabras largas que las contienen se descartan al generar. Con Gen 1-9 las 26 letras tienen abreviaturas. Las palabras se eligen entre las más baratas en "escasez" (I, J, Z, W, O tienen pocas abreviaturas).
 
-## Resultado medido (`scripts/test-generator.ts`)
+## Resultado medido (`scripts/test-generator.ts`, Gen 1-9)
 
-- **Clásica (23 huecos): 0/20 (0%)**, 24 nodos por intento.
-- **Rincón (22 huecos): 0/20 (0%)**, 31 nodos por intento.
-- **Esquina (22 huecos): 0/20 (0%)**, 91 nodos por intento.
-- En 50 partidas el generador cae al respaldo por cruces: 50/50 válidas, 0 errores, 0/50 con plantilla, fill mediano 0,58, mediana de 9 palabras por partida, 0 palabras de 1 letra.
+- **Fácil A (7x7, 12 huecos): 0/20 (0%)**, 38 nodos por intento.
+- **Fácil B (7x7, 13 huecos): 0/20 (0%)**, 30 nodos por intento.
+- **Clásica (10x10, 23 huecos): 0/20 (0%)**, 103 nodos por intento.
+- **Rincón (10x10, 22 huecos): 0/20 (0%)**, 199 nodos por intento.
+- **Esquina (10x10, 22 huecos): 0/20 (0%)**, 76 nodos por intento.
+- **Difícil 12x12: sin plantillas** (no existe ninguna válida bajo estas reglas).
+- En 50 partidas por dificultad el generador cae al respaldo por cruces: 150/150 válidas, 0 errores, 0/150 con plantilla. Fácil 7x7: fill mediano 0,59, mediana 5 palabras. Medio 10x10: fill 0,56, mediana 8 palabras. Difícil 12x12: fill 0,53, mediana 11 palabras. 0 palabras de 1 letra en las tres.
 - Separadoras: 0 en las plantillas nuevas (salvo el logo): cada `#` es la pista de al menos una palabra.
+
+## Dificultad por tamaño de tablero (2026-12-12, a pedido de Wilson)
+
+Fácil = 7x7 (2 plantillas), Medio = 10x10 (3 plantillas), Difícil = 12x12 (sin plantillas). Todas con las mismas reglas: huecos de 5-9, sin huecos de 3 ni 4, máx 4 de 1 y 3 de 2, fila 0 solo verticales, columna 0 solo horizontales, (0,0) logo, pistas interiores pocas y dispersas, tablero lleno al 100% (en plantilla). El selector está en la pantalla de inicio y en ajustes (`src/components/DifficultySelector.tsx`); la dificultad se guarda en el estado del juego y la partida guardada la recuerda (clave de guardado v5 -> v6). El test reporta por tamaño.
+
+Para el 12x12 se buscaron plantillas por muestreo aleatorio (0/500 válidas), CSP (sin resultado en 100 s) y annealing (simulated annealing sobre costo de huecos inválidos): los únicos patrones "válidos" que salen son tableros degenerados con ~58 casillas separadoras azules sin pista (el 40% del tablero), así que NO se usaron. El difícil usa solo el generador por cruces a 12x12, que sí llena (fill mediano 0,53 en 50 partidas, 11 palabras de mediana).
 
 ## Puntos a decidir (para Wilson)
 
-- **Vocabulario o reglas**: para que las plantillas se llenen hay que ampliar el vocabulario a Gen 2-9 (1.025 Pokémon y 938 ataques en total, más palabras largas y más iniciales) o aceptar más huecos de 1 letra, como tiene el original (4 en su tablero 7x9). Con Gen 1 solo y máximo 2 palabras de 1 letra, el tablero denso entrelazado no se llena.
+- **Vocabulario o reglas**: Gen 2-9 ya está hecho (1.025 Pokémon y 938 ataques) y las plantillas SIGUEN sin llenarse: el cuello de botella es la densidad de cruces, no el tamaño del vocabulario. Para que las plantillas se llenen hay que ampliar el vocabulario no-Pokémon (ciudades, líderes y objetos de Gen 2-9, hoy solo Gen 1) o aceptar más huecos de 1 letra, como tiene el original (4 en su tablero 7x9).
 - Las palabras de 1 letra se marcan completas pero NO dan bonus (decidido al corregir el puntaje: si dieran, cada letra correcta valdría +2).
 - La casilla (0,0) es una Poké Ball dibujada con CSS; Wilson sube después ahí una torre/imagen.
-- Próximo paso para más variedad: Gen 2-9 (más palabras largas y más iniciales, hoy Q/U/X/Y no existen).
+- Rendimiento (2026-12-12): con el pool 5 veces más grande, `tryBuild` se volvió 10-50 veces más lento porque recorría y barajaba el pool completo en cada intento. Se acotó a un subconjunto aleatorio de 150 candidatas por intento (`src/lib/crossword.ts`): el test completo (100 intentos de plantilla + 150 partidas) tarda 2m41s y una partida nueva en la UI sigue siendo rápida.
+
+## Prueba de huecos variados 3-8 (2026-12-12, a pedido de Wilson)
+
+Wilson aclaró que se puede jugar con todas las longitudes (3, 4, 5, 6, 7, 8 y 9) y que una palabra de 9 letras como CHARIZARD llena 9 casillas y la décima es la pista. Se probaron 7 plantillas nuevas con huecos variados (V1, V2, V3, P-A, P-B, P-C, D1) con el solver por backtracking: todas dieron 0% de llenado en 4-16 nodos.
+
+La causa medida: los huecos de **3 letras son el veneno**. En todo Gen 1 solo hay 3 palabras de 3 letras (MEW, MUK, PSA) y en las 9 generaciones solo 2 nombres de Pokémon de 3 letras (MEW, MUK). Cualquier plantilla densa con un hueco de 3 letras casi siempre muere ahí. Los huecos de 4 letras también son escasos: 10 en Gen 1, 12 en las 9 generaciones.
+
+Lo que Gen 2-9 SÍ multiplica son las palabras largas: de 5 letras 10 -> 50, de 6: 30 -> 160, de 7: 41 -> 258, de 8: 28 -> 232, de 9: 22 -> 177. Se esperaba que la combinación plantillas de 5-9 + vocabulario Gen 2-9 llenara. **No llenó (medido 2026-12-12): 0/20 en las 5 plantillas nuevas, y hasta el patrón sin pistas interiores falla por búsqueda exhaustiva.** El cuello de botella es la densidad de cruces, no el tamaño del vocabulario por longitud: ver la sección "Dificultad por tamaño de tablero" y el resultado medido arriba.

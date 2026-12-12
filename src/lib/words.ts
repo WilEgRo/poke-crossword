@@ -1,16 +1,17 @@
 /**
- * words.ts — Vocabulario unificado de Gen 1 (la capa de acceso a datos
+ * words.ts — Vocabulario unificado de Gen 1-9 (la capa de acceso a datos
  * de las palabras del crucigrama).
  *
  * TODA la lectura de palabras pasa por acá: el juego y la UI nunca
  * importan `src/data/*.json` directamente ni llaman a ninguna API.
  *
  * El vocabulario (`src/data/words.json`, generado con
- * `scripts/seed-words.mjs`) es TODO lo de la primera generación, en
- * español: Pokémon (151, con sprite), ataques en español (165),
- * ciudades de Kanto (11), líderes de gimnasio (8), objetos (15) y
- * tipos Gen 1 (15). Cada entrada tiene su propia pista, que nunca
- * revela el nombre de la respuesta.
+ * `scripts/seed-words.mjs`) es TODO Pokémon Gen 1-9 (1.025, con sprite),
+ * ataques 1-920 en español, ciudades de Kanto (11), líderes de gimnasio
+ * de Kanto (8), objetos (15) y tipos (15, solo Gen 1). Cada entrada
+ * tiene su propia pista, que nunca revela el nombre de la respuesta.
+ * Las ciudades, líderes, objetos y tipos siguen siendo Gen 1: no se
+ * agregaron los de otras generaciones.
  *
  * ABREVIATURAS (regla de Wilson): cada entrada tiene además una
  * entrada de abreviatura con las INICIALES de su nombre completo:
@@ -40,6 +41,8 @@ export interface WordEntry {
   spriteUrl: string
   /** Tipos en inglés de PokéAPI (solo Pokémon y ataques). */
   types: string[]
+  /** Generación del Pokémon (solo Pokémon; 1-9). */
+  generation?: number
   /** true si es una abreviatura por iniciales. */
   isAbbrev: boolean
   /** Id de la entrada original (solo abreviaturas). */
@@ -87,6 +90,8 @@ const TYPE_ES: Record<string, string> = {
   ghost: 'FANTASMA',
   ice: 'HIELO',
   dragon: 'DRAGÓN',
+  dark: 'SINIESTRO',
+  steel: 'ACERO',
 }
 
 export function getWordPool(): WordEntry[] {
@@ -145,4 +150,13 @@ export function initialAvailability(): Map<string, number> {
     }
   }
   return map
+}
+
+/** Generaciones presentes en el vocabulario (1-9). */
+export function getAvailableGenerations(): number[] {
+  const gens = new Set<number>()
+  for (const e of ALL) {
+    if (e.category === 'pokemon' && e.generation) gens.add(e.generation)
+  }
+  return [...gens].sort((a, b) => a - b)
 }

@@ -18,7 +18,7 @@ function assert(cond: boolean, msg: string) {
 }
 
 const pool = getWordPool()
-const puzzle = generatePuzzle(pool, 6)
+const puzzle = generatePuzzle(pool, 'medio', 6)
 // Una palabra larga para poder completarla en el test (las de
 // 1 letra son abreviaturas y no sirven para este test).
 const word = [...puzzle.words].filter((w) => w.word.length >= 5).sort((a, b) => a.word.length - b.word.length)[0]

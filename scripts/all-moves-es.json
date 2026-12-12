@@ -1,0 +1,6442 @@
+[
+ {
+  "id": 1,
+  "en": "pound",
+  "es": "Destructor",
+  "type": "normal",
+  "power": 40
+ },
+ {
+  "id": 2,
+  "en": "karate-chop",
+  "es": "Golpe Kárate",
+  "type": "fighting",
+  "power": 50
+ },
+ {
+  "id": 3,
+  "en": "double-slap",
+  "es": "Doble Bofetón",
+  "type": "normal",
+  "power": 15
+ },
+ {
+  "id": 4,
+  "en": "comet-punch",
+  "es": "Puño Cometa",
+  "type": "normal",
+  "power": 18
+ },
+ {
+  "id": 5,
+  "en": "mega-punch",
+  "es": "Megapuño",
+  "type": "normal",
+  "power": 80
+ },
+ {
+  "id": 6,
+  "en": "pay-day",
+  "es": "Día de Pago",
+  "type": "normal",
+  "power": 40
+ },
+ {
+  "id": 7,
+  "en": "fire-punch",
+  "es": "Puño Fuego",
+  "type": "fire",
+  "power": 75
+ },
+ {
+  "id": 8,
+  "en": "ice-punch",
+  "es": "Puño Hielo",
+  "type": "ice",
+  "power": 75
+ },
+ {
+  "id": 9,
+  "en": "thunder-punch",
+  "es": "Puño Trueno",
+  "type": "electric",
+  "power": 75
+ },
+ {
+  "id": 10,
+  "en": "scratch",
+  "es": "Arañazo",
+  "type": "normal",
+  "power": 40
+ },
+ {
+  "id": 11,
+  "en": "vice-grip",
+  "es": "Agarre",
+  "type": "normal",
+  "power": 55
+ },
+ {
+  "id": 12,
+  "en": "guillotine",
+  "es": "Guillotina",
+  "type": "normal",
+  "power": null
+ },
+ {
+  "id": 13,
+  "en": "razor-wind",
+  "es": "Viento Cortante",
+  "type": "normal",
+  "power": 80
+ },
+ {
+  "id": 14,
+  "en": "swords-dance",
+  "es": "Danza Espada",
+  "type": "normal",
+  "power": null
+ },
+ {
+  "id": 15,
+  "en": "cut",
+  "es": "Corte",
+  "type": "normal",
+  "power": 50
+ },
+ {
+  "id": 16,
+  "en": "gust",
+  "es": "Tornado",
+  "type": "flying",
+  "power": 40
+ },
+ {
+  "id": 17,
+  "en": "wing-attack",
+  "es": "Ataque Ala",
+  "type": "flying",
+  "power": 60
+ },
+ {
+  "id": 18,
+  "en": "whirlwind",
+  "es": "Remolino",
+  "type": "normal",
+  "power": null
+ },
+ {
+  "id": 19,
+  "en": "fly",
+  "es": "Vuelo",
+  "type": "flying",
+  "power": 90
+ },
+ {
+  "id": 20,
+  "en": "bind",
+  "es": "Atadura",
+  "type": "normal",
+  "power": 15
+ },
+ {
+  "id": 21,
+  "en": "slam",
+  "es": "Atizar",
+  "type": "normal",
+  "power": 80
+ },
+ {
+  "id": 22,
+  "en": "vine-whip",
+  "es": "Látigo Cepa",
+  "type": "grass",
+  "power": 45
+ },
+ {
+  "id": 23,
+  "en": "stomp",
+  "es": "Pisotón",
+  "type": "normal",
+  "power": 65
+ },
+ {
+  "id": 24,
+  "en": "double-kick",
+  "es": "Doble Patada",
+  "type": "fighting",
+  "power": 30
+ },
+ {
+  "id": 25,
+  "en": "mega-kick",
+  "es": "Megapatada",
+  "type": "normal",
+  "power": 120
+ },
+ {
+  "id": 26,
+  "en": "jump-kick",
+  "es": "Patada Salto",
+  "type": "fighting",
+  "power": 100
+ },
+ {
+  "id": 27,
+  "en": "rolling-kick",
+  "es": "Patada Giro",
+  "type": "fighting",
+  "power": 60
+ },
+ {
+  "id": 28,
+  "en": "sand-attack",
+  "es": "Ataque Arena",
+  "type": "ground",
+  "power": null
+ },
+ {
+  "id": 29,
+  "en": "headbutt",
+  "es": "Golpe Cabeza",
+  "type": "normal",
+  "power": 70
+ },
+ {
+  "id": 30,
+  "en": "horn-attack",
+  "es": "Cornada",
+  "type": "normal",
+  "power": 65
+ },
+ {
+  "id": 31,
+  "en": "fury-attack",
+  "es": "Ataque Furia",
+  "type": "normal",
+  "power": 15
+ },
+ {
+  "id": 32,
+  "en": "horn-drill",
+  "es": "Perforador",
+  "type": "normal",
+  "power": null
+ },
+ {
+  "id": 33,
+  "en": "tackle",
+  "es": "Placaje",
+  "type": "normal",
+  "power": 40
+ },
+ {
+  "id": 34,
+  "en": "body-slam",
+  "es": "Golpe Cuerpo",
+  "type": "normal",
+  "power": 85
+ },
+ {
+  "id": 35,
+  "en": "wrap",
+  "es": "Constricción",
+  "type": "normal",
+  "power": 15
+ },
+ {
+  "id": 36,
+  "en": "take-down",
+  "es": "Derribo",
+  "type": "normal",
+  "power": 90
+ },
+ {
+  "id": 37,
+  "en": "thrash",
+  "es": "Saña",
+  "type": "normal",
+  "power": 120
+ },
+ {
+  "id": 38,
+  "en": "double-edge",
+  "es": "Doble Filo",
+  "type": "normal",
+  "power": 120
+ },
+ {
+  "id": 39,
+  "en": "tail-whip",
+  "es": "Agitacola",
+  "type": "normal",
+  "power": null
+ },
+ {
+  "id": 40,
+  "en": "poison-sting",
+  "es": "Picotazo Veneno",
+  "type": "poison",
+  "power": 15
+ },
+ {
+  "id": 41,
+  "en": "twineedle",
+  "es": "Doble Ataque",
+  "type": "bug",
+  "power": 25
+ },
+ {
+  "id": 42,
+  "en": "pin-missile",
+  "es": "Pin Misil",
+  "type": "bug",
+  "power": 25
+ },
+ {
+  "id": 43,
+  "en": "leer",
+  "es": "Malicioso",
+  "type": "normal",
+  "power": null
+ },
+ {
+  "id": 44,
+  "en": "bite",
+  "es": "Mordisco",
+  "type": "dark",
+  "power": 60
+ },
+ {
+  "id": 45,
+  "en": "growl",
+  "es": "Gruñido",
+  "type": "normal",
+  "power": null
+ },
+ {
+  "id": 46,
+  "en": "roar",
+  "es": "Rugido",
+  "type": "normal",
+  "power": null
+ },
+ {
+  "id": 47,
+  "en": "sing",
+  "es": "Canto",
+  "type": "normal",
+  "power": null
+ },
+ {
+  "id": 48,
+  "en": "supersonic",
+  "es": "Supersónico",
+  "type": "normal",
+  "power": null
+ },
+ {
+  "id": 49,
+  "en": "sonic-boom",
+  "es": "Bomba Sónica",
+  "type": "normal",
+  "power": null
+ },
+ {
+  "id": 50,
+  "en": "disable",
+  "es": "Anulación",
+  "type": "normal",
+  "power": null
+ },
+ {
+  "id": 51,
+  "en": "acid",
+  "es": "Ácido",
+  "type": "poison",
+  "power": 40
+ },
+ {
+  "id": 52,
+  "en": "ember",
+  "es": "Ascuas",
+  "type": "fire",
+  "power": 40
+ },
+ {
+  "id": 53,
+  "en": "flamethrower",
+  "es": "Lanzallamas",
+  "type": "fire",
+  "power": 90
+ },
+ {
+  "id": 54,
+  "en": "mist",
+  "es": "Neblina",
+  "type": "ice",
+  "power": null
+ },
+ {
+  "id": 55,
+  "en": "water-gun",
+  "es": "Pistola Agua",
+  "type": "water",
+  "power": 40
+ },
+ {
+  "id": 56,
+  "en": "hydro-pump",
+  "es": "Hidrobomba",
+  "type": "water",
+  "power": 110
+ },
+ {
+  "id": 57,
+  "en": "surf",
+  "es": "Surf",
+  "type": "water",
+  "power": 90
+ },
+ {
+  "id": 58,
+  "en": "ice-beam",
+  "es": "Rayo Hielo",
+  "type": "ice",
+  "power": 90
+ },
+ {
+  "id": 59,
+  "en": "blizzard",
+  "es": "Ventisca",
+  "type": "ice",
+  "power": 110
+ },
+ {
+  "id": 60,
+  "en": "psybeam",
+  "es": "Psicorrayo",
+  "type": "psychic",
+  "power": 65
+ },
+ {
+  "id": 61,
+  "en": "bubble-beam",
+  "es": "Rayo Burbuja",
+  "type": "water",
+  "power": 65
+ },
+ {
+  "id": 62,
+  "en": "aurora-beam",
+  "es": "Rayo Aurora",
+  "type": "ice",
+  "power": 65
+ },
+ {
+  "id": 63,
+  "en": "hyper-beam",
+  "es": "Hiperrayo",
+  "type": "normal",
+  "power": 150
+ },
+ {
+  "id": 64,
+  "en": "peck",
+  "es": "Picotazo",
+  "type": "flying",
+  "power": 35
+ },
+ {
+  "id": 65,
+  "en": "drill-peck",
+  "es": "Pico Taladro",
+  "type": "flying",
+  "power": 80
+ },
+ {
+  "id": 66,
+  "en": "submission",
+  "es": "Sumisión",
+  "type": "fighting",
+  "power": 80
+ },
+ {
+  "id": 67,
+  "en": "low-kick",
+  "es": "Patada Baja",
+  "type": "fighting",
+  "power": null
+ },
+ {
+  "id": 68,
+  "en": "counter",
+  "es": "Contraataque",
+  "type": "fighting",
+  "power": null
+ },
+ {
+  "id": 69,
+  "en": "seismic-toss",
+  "es": "Sísmico",
+  "type": "fighting",
+  "power": null
+ },
+ {
+  "id": 70,
+  "en": "strength",
+  "es": "Fuerza",
+  "type": "normal",
+  "power": 80
+ },
+ {
+  "id": 71,
+  "en": "absorb",
+  "es": "Absorber",
+  "type": "grass",
+  "power": 20
+ },
+ {
+  "id": 72,
+  "en": "mega-drain",
+  "es": "Megaagotar",
+  "type": "grass",
+  "power": 40
+ },
+ {
+  "id": 73,
+  "en": "leech-seed",
+  "es": "Drenadoras",
+  "type": "grass",
+  "power": null
+ },
+ {
+  "id": 74,
+  "en": "growth",
+  "es": "Desarrollo",
+  "type": "normal",
+  "power": null
+ },
+ {
+  "id": 75,
+  "en": "razor-leaf",
+  "es": "Hoja Afilada",
+  "type": "grass",
+  "power": 55
+ },
+ {
+  "id": 76,
+  "en": "solar-beam",
+  "es": "Rayo Solar",
+  "type": "grass",
+  "power": 120
+ },
+ {
+  "id": 77,
+  "en": "poison-powder",
+  "es": "Polvo Veneno",
+  "type": "poison",
+  "power": null
+ },
+ {
+  "id": 78,
+  "en": "stun-spore",
+  "es": "Paralizador",
+  "type": "grass",
+  "power": null
+ },
+ {
+  "id": 79,
+  "en": "sleep-powder",
+  "es": "Somnífero",
+  "type": "grass",
+  "power": null
+ },
+ {
+  "id": 80,
+  "en": "petal-dance",
+  "es": "Danza Pétalo",
+  "type": "grass",
+  "power": 120
+ },
+ {
+  "id": 81,
+  "en": "string-shot",
+  "es": "Disparo Demora",
+  "type": "bug",
+  "power": null
+ },
+ {
+  "id": 82,
+  "en": "dragon-rage",
+  "es": "Furia Dragón",
+  "type": "dragon",
+  "power": null
+ },
+ {
+  "id": 83,
+  "en": "fire-spin",
+  "es": "Giro Fuego",
+  "type": "fire",
+  "power": 35
+ },
+ {
+  "id": 84,
+  "en": "thunder-shock",
+  "es": "Impactrueno",
+  "type": "electric",
+  "power": 40
+ },
+ {
+  "id": 85,
+  "en": "thunderbolt",
+  "es": "Rayo",
+  "type": "electric",
+  "power": 90
+ },
+ {
+  "id": 86,
+  "en": "thunder-wave",
+  "es": "Onda Trueno",
+  "type": "electric",
+  "power": null
+ },
+ {
+  "id": 87,
+  "en": "thunder",
+  "es": "Trueno",
+  "type": "electric",
+  "power": 110
+ },
+ {
+  "id": 88,
+  "en": "rock-throw",
+  "es": "Lanzarrocas",
+  "type": "rock",
+  "power": 50
+ },
+ {
+  "id": 89,
+  "en": "earthquake",
+  "es": "Terremoto",
+  "type": "ground",
+  "power": 100
+ },
+ {
+  "id": 90,
+  "en": "fissure",
+  "es": "Fisura",
+  "type": "ground",
+  "power": null
+ },
+ {
+  "id": 91,
+  "en": "dig",
+  "es": "Excavar",
+  "type": "ground",
+  "power": 80
+ },
+ {
+  "id": 92,
+  "en": "toxic",
+  "es": "Tóxico",
+  "type": "poison",
+  "power": null
+ },
+ {
+  "id": 93,
+  "en": "confusion",
+  "es": "Confusión",
+  "type": "psychic",
+  "power": 50
+ },
+ {
+  "id": 94,
+  "en": "psychic",
+  "es": "Psíquico",
+  "type": "psychic",
+  "power": 90
+ },
+ {
+  "id": 95,
+  "en": "hypnosis",
+  "es": "Hipnosis",
+  "type": "psychic",
+  "power": null
+ },
+ {
+  "id": 96,
+  "en": "meditate",
+  "es": "Meditación",
+  "type": "psychic",
+  "power": null
+ },
+ {
+  "id": 97,
+  "en": "agility",
+  "es": "Agilidad",
+  "type": "psychic",
+  "power": null
+ },
+ {
+  "id": 98,
+  "en": "quick-attack",
+  "es": "Ataque Rápido",
+  "type": "normal",
+  "power": 40
+ },
+ {
+  "id": 99,
+  "en": "rage",
+  "es": "Furia",
+  "type": "normal",
+  "power": 20
+ },
+ {
+  "id": 100,
+  "en": "teleport",
+  "es": "Teletransporte",
+  "type": "psychic",
+  "power": null
+ },
+ {
+  "id": 101,
+  "en": "night-shade",
+  "es": "Tinieblas",
+  "type": "ghost",
+  "power": null
+ },
+ {
+  "id": 102,
+  "en": "mimic",
+  "es": "Mimético",
+  "type": "normal",
+  "power": null
+ },
+ {
+  "id": 103,
+  "en": "screech",
+  "es": "Chirrido",
+  "type": "normal",
+  "power": null
+ },
+ {
+  "id": 104,
+  "en": "double-team",
+  "es": "Doble Equipo",
+  "type": "normal",
+  "power": null
+ },
+ {
+  "id": 105,
+  "en": "recover",
+  "es": "Recuperación",
+  "type": "normal",
+  "power": null
+ },
+ {
+  "id": 106,
+  "en": "harden",
+  "es": "Fortaleza",
+  "type": "normal",
+  "power": null
+ },
+ {
+  "id": 107,
+  "en": "minimize",
+  "es": "Reducción",
+  "type": "normal",
+  "power": null
+ },
+ {
+  "id": 108,
+  "en": "smokescreen",
+  "es": "Pantalla de Humo",
+  "type": "normal",
+  "power": null
+ },
+ {
+  "id": 109,
+  "en": "confuse-ray",
+  "es": "Rayo Confuso",
+  "type": "ghost",
+  "power": null
+ },
+ {
+  "id": 110,
+  "en": "withdraw",
+  "es": "Refugio",
+  "type": "water",
+  "power": null
+ },
+ {
+  "id": 111,
+  "en": "defense-curl",
+  "es": "Rizo Defensa",
+  "type": "normal",
+  "power": null
+ },
+ {
+  "id": 112,
+  "en": "barrier",
+  "es": "Barrera",
+  "type": "psychic",
+  "power": null
+ },
+ {
+  "id": 113,
+  "en": "light-screen",
+  "es": "Pantalla de Luz",
+  "type": "psychic",
+  "power": null
+ },
+ {
+  "id": 114,
+  "en": "haze",
+  "es": "Niebla",
+  "type": "ice",
+  "power": null
+ },
+ {
+  "id": 115,
+  "en": "reflect",
+  "es": "Reflejo",
+  "type": "psychic",
+  "power": null
+ },
+ {
+  "id": 116,
+  "en": "focus-energy",
+  "es": "Foco Energía",
+  "type": "normal",
+  "power": null
+ },
+ {
+  "id": 117,
+  "en": "bide",
+  "es": "Venganza",
+  "type": "normal",
+  "power": null
+ },
+ {
+  "id": 118,
+  "en": "metronome",
+  "es": "Metrónomo",
+  "type": "normal",
+  "power": null
+ },
+ {
+  "id": 119,
+  "en": "mirror-move",
+  "es": "Espejo",
+  "type": "flying",
+  "power": null
+ },
+ {
+  "id": 120,
+  "en": "self-destruct",
+  "es": "Autodestrucción",
+  "type": "normal",
+  "power": 200
+ },
+ {
+  "id": 121,
+  "en": "egg-bomb",
+  "es": "Bomba Huevo",
+  "type": "normal",
+  "power": 100
+ },
+ {
+  "id": 122,
+  "en": "lick",
+  "es": "Lengüetazo",
+  "type": "ghost",
+  "power": 30
+ },
+ {
+  "id": 123,
+  "en": "smog",
+  "es": "Polución",
+  "type": "poison",
+  "power": 30
+ },
+ {
+  "id": 124,
+  "en": "sludge",
+  "es": "Residuos",
+  "type": "poison",
+  "power": 65
+ },
+ {
+  "id": 125,
+  "en": "bone-club",
+  "es": "Hueso Palo",
+  "type": "ground",
+  "power": 65
+ },
+ {
+  "id": 126,
+  "en": "fire-blast",
+  "es": "Llamarada",
+  "type": "fire",
+  "power": 110
+ },
+ {
+  "id": 127,
+  "en": "waterfall",
+  "es": "Cascada",
+  "type": "water",
+  "power": 80
+ },
+ {
+  "id": 128,
+  "en": "clamp",
+  "es": "Tenaza",
+  "type": "water",
+  "power": 35
+ },
+ {
+  "id": 129,
+  "en": "swift",
+  "es": "Meteoros",
+  "type": "normal",
+  "power": 60
+ },
+ {
+  "id": 130,
+  "en": "skull-bash",
+  "es": "Cabezazo",
+  "type": "normal",
+  "power": 130
+ },
+ {
+  "id": 131,
+  "en": "spike-cannon",
+  "es": "Clavo Cañón",
+  "type": "normal",
+  "power": 20
+ },
+ {
+  "id": 132,
+  "en": "constrict",
+  "es": "Restricción",
+  "type": "normal",
+  "power": 10
+ },
+ {
+  "id": 133,
+  "en": "amnesia",
+  "es": "Amnesia",
+  "type": "psychic",
+  "power": null
+ },
+ {
+  "id": 134,
+  "en": "kinesis",
+  "es": "Kinético",
+  "type": "psychic",
+  "power": null
+ },
+ {
+  "id": 135,
+  "en": "soft-boiled",
+  "es": "Ovocuración",
+  "type": "normal",
+  "power": null
+ },
+ {
+  "id": 136,
+  "en": "high-jump-kick",
+  "es": "Patada Salto Alta",
+  "type": "fighting",
+  "power": 130
+ },
+ {
+  "id": 137,
+  "en": "glare",
+  "es": "Deslumbrar",
+  "type": "normal",
+  "power": null
+ },
+ {
+  "id": 138,
+  "en": "dream-eater",
+  "es": "Comesueños",
+  "type": "psychic",
+  "power": 100
+ },
+ {
+  "id": 139,
+  "en": "poison-gas",
+  "es": "Gas Venenoso",
+  "type": "poison",
+  "power": null
+ },
+ {
+  "id": 140,
+  "en": "barrage",
+  "es": "Bombardeo",
+  "type": "normal",
+  "power": 15
+ },
+ {
+  "id": 141,
+  "en": "leech-life",
+  "es": "Chupavidas",
+  "type": "bug",
+  "power": 80
+ },
+ {
+  "id": 142,
+  "en": "lovely-kiss",
+  "es": "Beso Amoroso",
+  "type": "normal",
+  "power": null
+ },
+ {
+  "id": 143,
+  "en": "sky-attack",
+  "es": "Ataque Aéreo",
+  "type": "flying",
+  "power": 140
+ },
+ {
+  "id": 144,
+  "en": "transform",
+  "es": "Transformación",
+  "type": "normal",
+  "power": null
+ },
+ {
+  "id": 145,
+  "en": "bubble",
+  "es": "Burbuja",
+  "type": "water",
+  "power": 40
+ },
+ {
+  "id": 146,
+  "en": "dizzy-punch",
+  "es": "Puño Mareo",
+  "type": "normal",
+  "power": 70
+ },
+ {
+  "id": 147,
+  "en": "spore",
+  "es": "Espora",
+  "type": "grass",
+  "power": null
+ },
+ {
+  "id": 148,
+  "en": "flash",
+  "es": "Destello",
+  "type": "normal",
+  "power": null
+ },
+ {
+  "id": 149,
+  "en": "psywave",
+  "es": "Psicoonda",
+  "type": "psychic",
+  "power": null
+ },
+ {
+  "id": 150,
+  "en": "splash",
+  "es": "Salpicadura",
+  "type": "normal",
+  "power": null
+ },
+ {
+  "id": 151,
+  "en": "acid-armor",
+  "es": "Armadura Ácida",
+  "type": "poison",
+  "power": null
+ },
+ {
+  "id": 152,
+  "en": "crabhammer",
+  "es": "Martillazo",
+  "type": "water",
+  "power": 100
+ },
+ {
+  "id": 153,
+  "en": "explosion",
+  "es": "Explosión",
+  "type": "normal",
+  "power": 250
+ },
+ {
+  "id": 154,
+  "en": "fury-swipes",
+  "es": "Golpes Furia",
+  "type": "normal",
+  "power": 18
+ },
+ {
+  "id": 155,
+  "en": "bonemerang",
+  "es": "Huesomerang",
+  "type": "ground",
+  "power": 50
+ },
+ {
+  "id": 156,
+  "en": "rest",
+  "es": "Descanso",
+  "type": "psychic",
+  "power": null
+ },
+ {
+  "id": 157,
+  "en": "rock-slide",
+  "es": "Avalancha",
+  "type": "rock",
+  "power": 75
+ },
+ {
+  "id": 158,
+  "en": "hyper-fang",
+  "es": "Hipercolmillo",
+  "type": "normal",
+  "power": 80
+ },
+ {
+  "id": 159,
+  "en": "sharpen",
+  "es": "Afilar",
+  "type": "normal",
+  "power": null
+ },
+ {
+  "id": 160,
+  "en": "conversion",
+  "es": "Conversión",
+  "type": "normal",
+  "power": null
+ },
+ {
+  "id": 161,
+  "en": "tri-attack",
+  "es": "Triataque",
+  "type": "normal",
+  "power": 80
+ },
+ {
+  "id": 162,
+  "en": "super-fang",
+  "es": "Superdiente",
+  "type": "normal",
+  "power": null
+ },
+ {
+  "id": 163,
+  "en": "slash",
+  "es": "Cuchillada",
+  "type": "normal",
+  "power": 70
+ },
+ {
+  "id": 164,
+  "en": "substitute",
+  "es": "Sustituto",
+  "type": "normal",
+  "power": null
+ },
+ {
+  "id": 165,
+  "en": "struggle",
+  "es": "Forcejeo",
+  "type": "normal",
+  "power": 50
+ },
+ {
+  "id": 166,
+  "en": "sketch",
+  "es": "Esquema",
+  "type": "normal",
+  "power": null
+ },
+ {
+  "id": 167,
+  "en": "triple-kick",
+  "es": "Triple Patada",
+  "type": "fighting",
+  "power": 10
+ },
+ {
+  "id": 168,
+  "en": "thief",
+  "es": "Ladrón",
+  "type": "dark",
+  "power": 60
+ },
+ {
+  "id": 169,
+  "en": "spider-web",
+  "es": "Telaraña",
+  "type": "bug",
+  "power": null
+ },
+ {
+  "id": 170,
+  "en": "mind-reader",
+  "es": "Telépata",
+  "type": "normal",
+  "power": null
+ },
+ {
+  "id": 171,
+  "en": "nightmare",
+  "es": "Pesadilla",
+  "type": "ghost",
+  "power": null
+ },
+ {
+  "id": 172,
+  "en": "flame-wheel",
+  "es": "Rueda Fuego",
+  "type": "fire",
+  "power": 60
+ },
+ {
+  "id": 173,
+  "en": "snore",
+  "es": "Ronquido",
+  "type": "normal",
+  "power": 50
+ },
+ {
+  "id": 174,
+  "en": "curse",
+  "es": "Maldición",
+  "type": "ghost",
+  "power": null
+ },
+ {
+  "id": 175,
+  "en": "flail",
+  "es": "Azote",
+  "type": "normal",
+  "power": null
+ },
+ {
+  "id": 176,
+  "en": "conversion-2",
+  "es": "Conversión 2",
+  "type": "normal",
+  "power": null
+ },
+ {
+  "id": 177,
+  "en": "aeroblast",
+  "es": "Aerochorro",
+  "type": "flying",
+  "power": 100
+ },
+ {
+  "id": 178,
+  "en": "cotton-spore",
+  "es": "Esporagodón",
+  "type": "grass",
+  "power": null
+ },
+ {
+  "id": 179,
+  "en": "reversal",
+  "es": "Inversión",
+  "type": "fighting",
+  "power": null
+ },
+ {
+  "id": 180,
+  "en": "spite",
+  "es": "Rencor",
+  "type": "ghost",
+  "power": null
+ },
+ {
+  "id": 181,
+  "en": "powder-snow",
+  "es": "Nieve Polvo",
+  "type": "ice",
+  "power": 40
+ },
+ {
+  "id": 182,
+  "en": "protect",
+  "es": "Protección",
+  "type": "normal",
+  "power": null
+ },
+ {
+  "id": 183,
+  "en": "mach-punch",
+  "es": "Ultrapuño",
+  "type": "fighting",
+  "power": 40
+ },
+ {
+  "id": 184,
+  "en": "scary-face",
+  "es": "Cara Susto",
+  "type": "normal",
+  "power": null
+ },
+ {
+  "id": 185,
+  "en": "feint-attack",
+  "es": "Finta",
+  "type": "dark",
+  "power": 60
+ },
+ {
+  "id": 186,
+  "en": "sweet-kiss",
+  "es": "Beso Dulce",
+  "type": "fairy",
+  "power": null
+ },
+ {
+  "id": 187,
+  "en": "belly-drum",
+  "es": "Tambor",
+  "type": "normal",
+  "power": null
+ },
+ {
+  "id": 188,
+  "en": "sludge-bomb",
+  "es": "Bomba Lodo",
+  "type": "poison",
+  "power": 90
+ },
+ {
+  "id": 189,
+  "en": "mud-slap",
+  "es": "Bofetón Lodo",
+  "type": "ground",
+  "power": 20
+ },
+ {
+  "id": 190,
+  "en": "octazooka",
+  "es": "Pulpocañón",
+  "type": "water",
+  "power": 65
+ },
+ {
+  "id": 191,
+  "en": "spikes",
+  "es": "Púas",
+  "type": "ground",
+  "power": null
+ },
+ {
+  "id": 192,
+  "en": "zap-cannon",
+  "es": "Electrocañón",
+  "type": "electric",
+  "power": 120
+ },
+ {
+  "id": 193,
+  "en": "foresight",
+  "es": "Profecía",
+  "type": "normal",
+  "power": null
+ },
+ {
+  "id": 194,
+  "en": "destiny-bond",
+  "es": "Mismo Destino",
+  "type": "ghost",
+  "power": null
+ },
+ {
+  "id": 195,
+  "en": "perish-song",
+  "es": "Canto Mortal",
+  "type": "normal",
+  "power": null
+ },
+ {
+  "id": 196,
+  "en": "icy-wind",
+  "es": "Viento Hielo",
+  "type": "ice",
+  "power": 55
+ },
+ {
+  "id": 197,
+  "en": "detect",
+  "es": "Detección",
+  "type": "fighting",
+  "power": null
+ },
+ {
+  "id": 198,
+  "en": "bone-rush",
+  "es": "Ataque Óseo",
+  "type": "ground",
+  "power": 25
+ },
+ {
+  "id": 199,
+  "en": "lock-on",
+  "es": "Fijar Blanco",
+  "type": "normal",
+  "power": null
+ },
+ {
+  "id": 200,
+  "en": "outrage",
+  "es": "Enfado",
+  "type": "dragon",
+  "power": 120
+ },
+ {
+  "id": 201,
+  "en": "sandstorm",
+  "es": "Tormenta de Arena",
+  "type": "rock",
+  "power": null
+ },
+ {
+  "id": 202,
+  "en": "giga-drain",
+  "es": "Gigadrenado",
+  "type": "grass",
+  "power": 75
+ },
+ {
+  "id": 203,
+  "en": "endure",
+  "es": "Aguante",
+  "type": "normal",
+  "power": null
+ },
+ {
+  "id": 204,
+  "en": "charm",
+  "es": "Encanto",
+  "type": "fairy",
+  "power": null
+ },
+ {
+  "id": 205,
+  "en": "rollout",
+  "es": "Rodar",
+  "type": "rock",
+  "power": 30
+ },
+ {
+  "id": 206,
+  "en": "false-swipe",
+  "es": "Falso Tortazo",
+  "type": "normal",
+  "power": 40
+ },
+ {
+  "id": 207,
+  "en": "swagger",
+  "es": "Fanfarronear",
+  "type": "normal",
+  "power": null
+ },
+ {
+  "id": 208,
+  "en": "milk-drink",
+  "es": "Batido",
+  "type": "normal",
+  "power": null
+ },
+ {
+  "id": 209,
+  "en": "spark",
+  "es": "Chispa",
+  "type": "electric",
+  "power": 65
+ },
+ {
+  "id": 210,
+  "en": "fury-cutter",
+  "es": "Corte Furia",
+  "type": "bug",
+  "power": 40
+ },
+ {
+  "id": 211,
+  "en": "steel-wing",
+  "es": "Ala de Acero",
+  "type": "steel",
+  "power": 70
+ },
+ {
+  "id": 212,
+  "en": "mean-look",
+  "es": "Mal de Ojo",
+  "type": "normal",
+  "power": null
+ },
+ {
+  "id": 213,
+  "en": "attract",
+  "es": "Atracción",
+  "type": "normal",
+  "power": null
+ },
+ {
+  "id": 214,
+  "en": "sleep-talk",
+  "es": "Sonámbulo",
+  "type": "normal",
+  "power": null
+ },
+ {
+  "id": 215,
+  "en": "heal-bell",
+  "es": "Cascabel Cura",
+  "type": "normal",
+  "power": null
+ },
+ {
+  "id": 216,
+  "en": "return",
+  "es": "Retribución",
+  "type": "normal",
+  "power": null
+ },
+ {
+  "id": 217,
+  "en": "present",
+  "es": "Presente",
+  "type": "normal",
+  "power": null
+ },
+ {
+  "id": 218,
+  "en": "frustration",
+  "es": "Frustración",
+  "type": "normal",
+  "power": null
+ },
+ {
+  "id": 219,
+  "en": "safeguard",
+  "es": "Velo Sagrado",
+  "type": "normal",
+  "power": null
+ },
+ {
+  "id": 220,
+  "en": "pain-split",
+  "es": "Divide Dolor",
+  "type": "normal",
+  "power": null
+ },
+ {
+  "id": 221,
+  "en": "sacred-fire",
+  "es": "Fuego Sagrado",
+  "type": "fire",
+  "power": 100
+ },
+ {
+  "id": 222,
+  "en": "magnitude",
+  "es": "Magnitud",
+  "type": "ground",
+  "power": null
+ },
+ {
+  "id": 223,
+  "en": "dynamic-punch",
+  "es": "Puño Dinámico",
+  "type": "fighting",
+  "power": 100
+ },
+ {
+  "id": 224,
+  "en": "megahorn",
+  "es": "Megacuerno",
+  "type": "bug",
+  "power": 120
+ },
+ {
+  "id": 225,
+  "en": "dragon-breath",
+  "es": "Dragoaliento",
+  "type": "dragon",
+  "power": 60
+ },
+ {
+  "id": 226,
+  "en": "baton-pass",
+  "es": "Relevo",
+  "type": "normal",
+  "power": null
+ },
+ {
+  "id": 227,
+  "en": "encore",
+  "es": "Otra Vez",
+  "type": "normal",
+  "power": null
+ },
+ {
+  "id": 228,
+  "en": "pursuit",
+  "es": "Persecución",
+  "type": "dark",
+  "power": 40
+ },
+ {
+  "id": 229,
+  "en": "rapid-spin",
+  "es": "Giro Rápido",
+  "type": "normal",
+  "power": 50
+ },
+ {
+  "id": 230,
+  "en": "sweet-scent",
+  "es": "Dulce Aroma",
+  "type": "normal",
+  "power": null
+ },
+ {
+  "id": 231,
+  "en": "iron-tail",
+  "es": "Cola Férrea",
+  "type": "steel",
+  "power": 100
+ },
+ {
+  "id": 232,
+  "en": "metal-claw",
+  "es": "Garra Metal",
+  "type": "steel",
+  "power": 50
+ },
+ {
+  "id": 233,
+  "en": "vital-throw",
+  "es": "Llave Vital",
+  "type": "fighting",
+  "power": 70
+ },
+ {
+  "id": 234,
+  "en": "morning-sun",
+  "es": "Sol Matinal",
+  "type": "normal",
+  "power": null
+ },
+ {
+  "id": 235,
+  "en": "synthesis",
+  "es": "Fotosíntesis",
+  "type": "grass",
+  "power": null
+ },
+ {
+  "id": 236,
+  "en": "moonlight",
+  "es": "Luz Lunar",
+  "type": "fairy",
+  "power": null
+ },
+ {
+  "id": 237,
+  "en": "hidden-power",
+  "es": "Poder Oculto",
+  "type": "normal",
+  "power": 60
+ },
+ {
+  "id": 238,
+  "en": "cross-chop",
+  "es": "Tajo Cruzado",
+  "type": "fighting",
+  "power": 100
+ },
+ {
+  "id": 239,
+  "en": "twister",
+  "es": "Ciclón",
+  "type": "dragon",
+  "power": 40
+ },
+ {
+  "id": 240,
+  "en": "rain-dance",
+  "es": "Danza Lluvia",
+  "type": "water",
+  "power": null
+ },
+ {
+  "id": 241,
+  "en": "sunny-day",
+  "es": "Día Soleado",
+  "type": "fire",
+  "power": null
+ },
+ {
+  "id": 242,
+  "en": "crunch",
+  "es": "Triturar",
+  "type": "dark",
+  "power": 80
+ },
+ {
+  "id": 243,
+  "en": "mirror-coat",
+  "es": "Manto Espejo",
+  "type": "psychic",
+  "power": null
+ },
+ {
+  "id": 244,
+  "en": "psych-up",
+  "es": "Autosugestión",
+  "type": "normal",
+  "power": null
+ },
+ {
+  "id": 245,
+  "en": "extreme-speed",
+  "es": "Velocidad Extrema",
+  "type": "normal",
+  "power": 80
+ },
+ {
+  "id": 246,
+  "en": "ancient-power",
+  "es": "Poder Pasado",
+  "type": "rock",
+  "power": 60
+ },
+ {
+  "id": 247,
+  "en": "shadow-ball",
+  "es": "Bola Sombra",
+  "type": "ghost",
+  "power": 80
+ },
+ {
+  "id": 248,
+  "en": "future-sight",
+  "es": "Premonición",
+  "type": "psychic",
+  "power": 120
+ },
+ {
+  "id": 249,
+  "en": "rock-smash",
+  "es": "Golpe Roca",
+  "type": "fighting",
+  "power": 40
+ },
+ {
+  "id": 250,
+  "en": "whirlpool",
+  "es": "Torbellino",
+  "type": "water",
+  "power": 35
+ },
+ {
+  "id": 251,
+  "en": "beat-up",
+  "es": "Paliza",
+  "type": "dark",
+  "power": null
+ },
+ {
+  "id": 252,
+  "en": "fake-out",
+  "es": "Sorpresa",
+  "type": "normal",
+  "power": 40
+ },
+ {
+  "id": 253,
+  "en": "uproar",
+  "es": "Alboroto",
+  "type": "normal",
+  "power": 90
+ },
+ {
+  "id": 254,
+  "en": "stockpile",
+  "es": "Reserva",
+  "type": "normal",
+  "power": null
+ },
+ {
+  "id": 255,
+  "en": "spit-up",
+  "es": "Escupir",
+  "type": "normal",
+  "power": null
+ },
+ {
+  "id": 256,
+  "en": "swallow",
+  "es": "Tragar",
+  "type": "normal",
+  "power": null
+ },
+ {
+  "id": 257,
+  "en": "heat-wave",
+  "es": "Onda Ígnea",
+  "type": "fire",
+  "power": 95
+ },
+ {
+  "id": 258,
+  "en": "hail",
+  "es": "Granizo",
+  "type": "ice",
+  "power": null
+ },
+ {
+  "id": 259,
+  "en": "torment",
+  "es": "Tormento",
+  "type": "dark",
+  "power": null
+ },
+ {
+  "id": 260,
+  "en": "flatter",
+  "es": "Camelo",
+  "type": "dark",
+  "power": null
+ },
+ {
+  "id": 261,
+  "en": "will-o-wisp",
+  "es": "Fuego Fatuo",
+  "type": "fire",
+  "power": null
+ },
+ {
+  "id": 262,
+  "en": "memento",
+  "es": "Legado",
+  "type": "dark",
+  "power": null
+ },
+ {
+  "id": 263,
+  "en": "facade",
+  "es": "Fachada",
+  "type": "normal",
+  "power": 70
+ },
+ {
+  "id": 264,
+  "en": "focus-punch",
+  "es": "Puño Certero",
+  "type": "fighting",
+  "power": 150
+ },
+ {
+  "id": 265,
+  "en": "smelling-salts",
+  "es": "Estímulo",
+  "type": "normal",
+  "power": 70
+ },
+ {
+  "id": 266,
+  "en": "follow-me",
+  "es": "Señuelo",
+  "type": "normal",
+  "power": null
+ },
+ {
+  "id": 267,
+  "en": "nature-power",
+  "es": "Adaptación",
+  "type": "normal",
+  "power": null
+ },
+ {
+  "id": 268,
+  "en": "charge",
+  "es": "Carga",
+  "type": "electric",
+  "power": null
+ },
+ {
+  "id": 269,
+  "en": "taunt",
+  "es": "Mofa",
+  "type": "dark",
+  "power": null
+ },
+ {
+  "id": 270,
+  "en": "helping-hand",
+  "es": "Refuerzo",
+  "type": "normal",
+  "power": null
+ },
+ {
+  "id": 271,
+  "en": "trick",
+  "es": "Truco",
+  "type": "psychic",
+  "power": null
+ },
+ {
+  "id": 272,
+  "en": "role-play",
+  "es": "Imitación",
+  "type": "psychic",
+  "power": null
+ },
+ {
+  "id": 273,
+  "en": "wish",
+  "es": "Deseo",
+  "type": "normal",
+  "power": null
+ },
+ {
+  "id": 274,
+  "en": "assist",
+  "es": "Ayuda",
+  "type": "normal",
+  "power": null
+ },
+ {
+  "id": 275,
+  "en": "ingrain",
+  "es": "Arraigo",
+  "type": "grass",
+  "power": null
+ },
+ {
+  "id": 276,
+  "en": "superpower",
+  "es": "Fuerza Bruta",
+  "type": "fighting",
+  "power": 120
+ },
+ {
+  "id": 277,
+  "en": "magic-coat",
+  "es": "Capa Mágica",
+  "type": "psychic",
+  "power": null
+ },
+ {
+  "id": 278,
+  "en": "recycle",
+  "es": "Reciclaje",
+  "type": "normal",
+  "power": null
+ },
+ {
+  "id": 279,
+  "en": "revenge",
+  "es": "Desquite",
+  "type": "fighting",
+  "power": 60
+ },
+ {
+  "id": 280,
+  "en": "brick-break",
+  "es": "Demolición",
+  "type": "fighting",
+  "power": 75
+ },
+ {
+  "id": 281,
+  "en": "yawn",
+  "es": "Bostezo",
+  "type": "normal",
+  "power": null
+ },
+ {
+  "id": 282,
+  "en": "knock-off",
+  "es": "Desarme",
+  "type": "dark",
+  "power": 65
+ },
+ {
+  "id": 283,
+  "en": "endeavor",
+  "es": "Esfuerzo",
+  "type": "normal",
+  "power": null
+ },
+ {
+  "id": 284,
+  "en": "eruption",
+  "es": "Estallido",
+  "type": "fire",
+  "power": 150
+ },
+ {
+  "id": 285,
+  "en": "skill-swap",
+  "es": "Intercambio",
+  "type": "psychic",
+  "power": null
+ },
+ {
+  "id": 286,
+  "en": "imprison",
+  "es": "Sellar",
+  "type": "psychic",
+  "power": null
+ },
+ {
+  "id": 287,
+  "en": "refresh",
+  "es": "Alivio",
+  "type": "normal",
+  "power": null
+ },
+ {
+  "id": 288,
+  "en": "grudge",
+  "es": "Rabia",
+  "type": "ghost",
+  "power": null
+ },
+ {
+  "id": 289,
+  "en": "snatch",
+  "es": "Robo",
+  "type": "dark",
+  "power": null
+ },
+ {
+  "id": 290,
+  "en": "secret-power",
+  "es": "Daño Secreto",
+  "type": "normal",
+  "power": 70
+ },
+ {
+  "id": 291,
+  "en": "dive",
+  "es": "Buceo",
+  "type": "water",
+  "power": 80
+ },
+ {
+  "id": 292,
+  "en": "arm-thrust",
+  "es": "Empujón",
+  "type": "fighting",
+  "power": 15
+ },
+ {
+  "id": 293,
+  "en": "camouflage",
+  "es": "Camuflaje",
+  "type": "normal",
+  "power": null
+ },
+ {
+  "id": 294,
+  "en": "tail-glow",
+  "es": "Luminicola",
+  "type": "bug",
+  "power": null
+ },
+ {
+  "id": 295,
+  "en": "luster-purge",
+  "es": "Resplandor",
+  "type": "psychic",
+  "power": 95
+ },
+ {
+  "id": 296,
+  "en": "mist-ball",
+  "es": "Bola Neblina",
+  "type": "psychic",
+  "power": 95
+ },
+ {
+  "id": 297,
+  "en": "feather-dance",
+  "es": "Danza Pluma",
+  "type": "flying",
+  "power": null
+ },
+ {
+  "id": 298,
+  "en": "teeter-dance",
+  "es": "Danza Caos",
+  "type": "normal",
+  "power": null
+ },
+ {
+  "id": 299,
+  "en": "blaze-kick",
+  "es": "Patada Ígnea",
+  "type": "fire",
+  "power": 85
+ },
+ {
+  "id": 300,
+  "en": "mud-sport",
+  "es": "Chapoteo Lodo",
+  "type": "ground",
+  "power": null
+ },
+ {
+  "id": 301,
+  "en": "ice-ball",
+  "es": "Bola Hielo",
+  "type": "ice",
+  "power": 30
+ },
+ {
+  "id": 302,
+  "en": "needle-arm",
+  "es": "Brazo Pincho",
+  "type": "grass",
+  "power": 60
+ },
+ {
+  "id": 303,
+  "en": "slack-off",
+  "es": "Relajo",
+  "type": "normal",
+  "power": null
+ },
+ {
+  "id": 304,
+  "en": "hyper-voice",
+  "es": "Vozarrón",
+  "type": "normal",
+  "power": 90
+ },
+ {
+  "id": 305,
+  "en": "poison-fang",
+  "es": "Colmillo Veneno",
+  "type": "poison",
+  "power": 50
+ },
+ {
+  "id": 306,
+  "en": "crush-claw",
+  "es": "Garra Brutal",
+  "type": "normal",
+  "power": 75
+ },
+ {
+  "id": 307,
+  "en": "blast-burn",
+  "es": "Anillo Ígneo",
+  "type": "fire",
+  "power": 150
+ },
+ {
+  "id": 308,
+  "en": "hydro-cannon",
+  "es": "Hidrocañón",
+  "type": "water",
+  "power": 150
+ },
+ {
+  "id": 309,
+  "en": "meteor-mash",
+  "es": "Puño Meteoro",
+  "type": "steel",
+  "power": 90
+ },
+ {
+  "id": 310,
+  "en": "astonish",
+  "es": "Impresionar",
+  "type": "ghost",
+  "power": 30
+ },
+ {
+  "id": 311,
+  "en": "weather-ball",
+  "es": "Meteorobola",
+  "type": "normal",
+  "power": 50
+ },
+ {
+  "id": 312,
+  "en": "aromatherapy",
+  "es": "Aromaterapia",
+  "type": "grass",
+  "power": null
+ },
+ {
+  "id": 313,
+  "en": "fake-tears",
+  "es": "Llanto Falso",
+  "type": "dark",
+  "power": null
+ },
+ {
+  "id": 314,
+  "en": "air-cutter",
+  "es": "Aire Afilado",
+  "type": "flying",
+  "power": 60
+ },
+ {
+  "id": 315,
+  "en": "overheat",
+  "es": "Sofoco",
+  "type": "fire",
+  "power": 130
+ },
+ {
+  "id": 316,
+  "en": "odor-sleuth",
+  "es": "Rastreo",
+  "type": "normal",
+  "power": null
+ },
+ {
+  "id": 317,
+  "en": "rock-tomb",
+  "es": "Tumba Rocas",
+  "type": "rock",
+  "power": 60
+ },
+ {
+  "id": 318,
+  "en": "silver-wind",
+  "es": "Viento Plata",
+  "type": "bug",
+  "power": 60
+ },
+ {
+  "id": 319,
+  "en": "metal-sound",
+  "es": "Eco Metálico",
+  "type": "steel",
+  "power": null
+ },
+ {
+  "id": 320,
+  "en": "grass-whistle",
+  "es": "Silbato",
+  "type": "grass",
+  "power": null
+ },
+ {
+  "id": 321,
+  "en": "tickle",
+  "es": "Cosquillas",
+  "type": "normal",
+  "power": null
+ },
+ {
+  "id": 322,
+  "en": "cosmic-power",
+  "es": "Masa Cósmica",
+  "type": "psychic",
+  "power": null
+ },
+ {
+  "id": 323,
+  "en": "water-spout",
+  "es": "Salpicar",
+  "type": "water",
+  "power": 150
+ },
+ {
+  "id": 324,
+  "en": "signal-beam",
+  "es": "Rayo Señal",
+  "type": "bug",
+  "power": 75
+ },
+ {
+  "id": 325,
+  "en": "shadow-punch",
+  "es": "Puño Sombra",
+  "type": "ghost",
+  "power": 60
+ },
+ {
+  "id": 326,
+  "en": "extrasensory",
+  "es": "Paranormal",
+  "type": "psychic",
+  "power": 80
+ },
+ {
+  "id": 327,
+  "en": "sky-uppercut",
+  "es": "Gancho Alto",
+  "type": "fighting",
+  "power": 85
+ },
+ {
+  "id": 328,
+  "en": "sand-tomb",
+  "es": "Bucle Arena",
+  "type": "ground",
+  "power": 35
+ },
+ {
+  "id": 329,
+  "en": "sheer-cold",
+  "es": "Frío Polar",
+  "type": "ice",
+  "power": null
+ },
+ {
+  "id": 330,
+  "en": "muddy-water",
+  "es": "Agua Lodosa",
+  "type": "water",
+  "power": 90
+ },
+ {
+  "id": 331,
+  "en": "bullet-seed",
+  "es": "Semilladora",
+  "type": "grass",
+  "power": 25
+ },
+ {
+  "id": 332,
+  "en": "aerial-ace",
+  "es": "Golpe Aéreo",
+  "type": "flying",
+  "power": 60
+ },
+ {
+  "id": 333,
+  "en": "icicle-spear",
+  "es": "Carámbano",
+  "type": "ice",
+  "power": 25
+ },
+ {
+  "id": 334,
+  "en": "iron-defense",
+  "es": "Defensa Férrea",
+  "type": "steel",
+  "power": null
+ },
+ {
+  "id": 335,
+  "en": "block",
+  "es": "Bloqueo",
+  "type": "normal",
+  "power": null
+ },
+ {
+  "id": 336,
+  "en": "howl",
+  "es": "Aullido",
+  "type": "normal",
+  "power": null
+ },
+ {
+  "id": 337,
+  "en": "dragon-claw",
+  "es": "Garra Dragón",
+  "type": "dragon",
+  "power": 80
+ },
+ {
+  "id": 338,
+  "en": "frenzy-plant",
+  "es": "Planta Feroz",
+  "type": "grass",
+  "power": 150
+ },
+ {
+  "id": 339,
+  "en": "bulk-up",
+  "es": "Corpulencia",
+  "type": "fighting",
+  "power": null
+ },
+ {
+  "id": 340,
+  "en": "bounce",
+  "es": "Bote",
+  "type": "flying",
+  "power": 85
+ },
+ {
+  "id": 341,
+  "en": "mud-shot",
+  "es": "Disparo Lodo",
+  "type": "ground",
+  "power": 55
+ },
+ {
+  "id": 342,
+  "en": "poison-tail",
+  "es": "Cola Veneno",
+  "type": "poison",
+  "power": 50
+ },
+ {
+  "id": 343,
+  "en": "covet",
+  "es": "Antojo",
+  "type": "normal",
+  "power": 60
+ },
+ {
+  "id": 344,
+  "en": "volt-tackle",
+  "es": "Placaje Eléctrico",
+  "type": "electric",
+  "power": 120
+ },
+ {
+  "id": 345,
+  "en": "magical-leaf",
+  "es": "Hoja Mágica",
+  "type": "grass",
+  "power": 60
+ },
+ {
+  "id": 346,
+  "en": "water-sport",
+  "es": "Hidrochorro",
+  "type": "water",
+  "power": null
+ },
+ {
+  "id": 347,
+  "en": "calm-mind",
+  "es": "Paz Mental",
+  "type": "psychic",
+  "power": null
+ },
+ {
+  "id": 348,
+  "en": "leaf-blade",
+  "es": "Hoja Aguda",
+  "type": "grass",
+  "power": 90
+ },
+ {
+  "id": 349,
+  "en": "dragon-dance",
+  "es": "Danza Dragón",
+  "type": "dragon",
+  "power": null
+ },
+ {
+  "id": 350,
+  "en": "rock-blast",
+  "es": "Pedrada",
+  "type": "rock",
+  "power": 25
+ },
+ {
+  "id": 351,
+  "en": "shock-wave",
+  "es": "Onda Voltio",
+  "type": "electric",
+  "power": 60
+ },
+ {
+  "id": 352,
+  "en": "water-pulse",
+  "es": "Hidropulso",
+  "type": "water",
+  "power": 60
+ },
+ {
+  "id": 353,
+  "en": "doom-desire",
+  "es": "Deseo Oculto",
+  "type": "steel",
+  "power": 140
+ },
+ {
+  "id": 354,
+  "en": "psycho-boost",
+  "es": "Psicoataque",
+  "type": "psychic",
+  "power": 140
+ },
+ {
+  "id": 355,
+  "en": "roost",
+  "es": "Respiro",
+  "type": "flying",
+  "power": null
+ },
+ {
+  "id": 356,
+  "en": "gravity",
+  "es": "Gravedad",
+  "type": "psychic",
+  "power": null
+ },
+ {
+  "id": 357,
+  "en": "miracle-eye",
+  "es": "Gran Ojo",
+  "type": "psychic",
+  "power": null
+ },
+ {
+  "id": 358,
+  "en": "wake-up-slap",
+  "es": "Espabila",
+  "type": "fighting",
+  "power": 70
+ },
+ {
+  "id": 359,
+  "en": "hammer-arm",
+  "es": "Machada",
+  "type": "fighting",
+  "power": 100
+ },
+ {
+  "id": 360,
+  "en": "gyro-ball",
+  "es": "Giro Bola",
+  "type": "steel",
+  "power": null
+ },
+ {
+  "id": 361,
+  "en": "healing-wish",
+  "es": "Deseo Cura",
+  "type": "psychic",
+  "power": null
+ },
+ {
+  "id": 362,
+  "en": "brine",
+  "es": "Salmuera",
+  "type": "water",
+  "power": 65
+ },
+ {
+  "id": 363,
+  "en": "natural-gift",
+  "es": "Don Natural",
+  "type": "normal",
+  "power": null
+ },
+ {
+  "id": 364,
+  "en": "feint",
+  "es": "Amago",
+  "type": "normal",
+  "power": 30
+ },
+ {
+  "id": 365,
+  "en": "pluck",
+  "es": "Picoteo",
+  "type": "flying",
+  "power": 60
+ },
+ {
+  "id": 366,
+  "en": "tailwind",
+  "es": "Viento Afín",
+  "type": "flying",
+  "power": null
+ },
+ {
+  "id": 367,
+  "en": "acupressure",
+  "es": "Acupresión",
+  "type": "normal",
+  "power": null
+ },
+ {
+  "id": 368,
+  "en": "metal-burst",
+  "es": "Represión Metal",
+  "type": "steel",
+  "power": null
+ },
+ {
+  "id": 369,
+  "en": "u-turn",
+  "es": "Ida y Vuelta",
+  "type": "bug",
+  "power": 70
+ },
+ {
+  "id": 370,
+  "en": "close-combat",
+  "es": "A Bocajarro",
+  "type": "fighting",
+  "power": 120
+ },
+ {
+  "id": 371,
+  "en": "payback",
+  "es": "Vendetta",
+  "type": "dark",
+  "power": 50
+ },
+ {
+  "id": 372,
+  "en": "assurance",
+  "es": "Buena Baza",
+  "type": "dark",
+  "power": 60
+ },
+ {
+  "id": 373,
+  "en": "embargo",
+  "es": "Embargo",
+  "type": "dark",
+  "power": null
+ },
+ {
+  "id": 374,
+  "en": "fling",
+  "es": "Lanzamiento",
+  "type": "dark",
+  "power": null
+ },
+ {
+  "id": 375,
+  "en": "psycho-shift",
+  "es": "Psicocambio",
+  "type": "psychic",
+  "power": null
+ },
+ {
+  "id": 376,
+  "en": "trump-card",
+  "es": "As Oculto",
+  "type": "normal",
+  "power": null
+ },
+ {
+  "id": 377,
+  "en": "heal-block",
+  "es": "Anticura",
+  "type": "psychic",
+  "power": null
+ },
+ {
+  "id": 378,
+  "en": "wring-out",
+  "es": "Estrujón",
+  "type": "normal",
+  "power": null
+ },
+ {
+  "id": 379,
+  "en": "power-trick",
+  "es": "Truco Fuerza",
+  "type": "psychic",
+  "power": null
+ },
+ {
+  "id": 380,
+  "en": "gastro-acid",
+  "es": "Bilis",
+  "type": "poison",
+  "power": null
+ },
+ {
+  "id": 381,
+  "en": "lucky-chant",
+  "es": "Conjuro",
+  "type": "normal",
+  "power": null
+ },
+ {
+  "id": 382,
+  "en": "me-first",
+  "es": "Yo Primero",
+  "type": "normal",
+  "power": null
+ },
+ {
+  "id": 383,
+  "en": "copycat",
+  "es": "Copión",
+  "type": "normal",
+  "power": null
+ },
+ {
+  "id": 384,
+  "en": "power-swap",
+  "es": "Cambiafuerza",
+  "type": "psychic",
+  "power": null
+ },
+ {
+  "id": 385,
+  "en": "guard-swap",
+  "es": "Cambiadefensa",
+  "type": "psychic",
+  "power": null
+ },
+ {
+  "id": 386,
+  "en": "punishment",
+  "es": "Castigo",
+  "type": "dark",
+  "power": null
+ },
+ {
+  "id": 387,
+  "en": "last-resort",
+  "es": "Última Baza",
+  "type": "normal",
+  "power": 140
+ },
+ {
+  "id": 388,
+  "en": "worry-seed",
+  "es": "Abatidoras",
+  "type": "grass",
+  "power": null
+ },
+ {
+  "id": 389,
+  "en": "sucker-punch",
+  "es": "Golpe Bajo",
+  "type": "dark",
+  "power": 70
+ },
+ {
+  "id": 390,
+  "en": "toxic-spikes",
+  "es": "Púas Tóxicas",
+  "type": "poison",
+  "power": null
+ },
+ {
+  "id": 391,
+  "en": "heart-swap",
+  "es": "Cambiaalmas",
+  "type": "psychic",
+  "power": null
+ },
+ {
+  "id": 392,
+  "en": "aqua-ring",
+  "es": "Acua Aro",
+  "type": "water",
+  "power": null
+ },
+ {
+  "id": 393,
+  "en": "magnet-rise",
+  "es": "Levitón",
+  "type": "electric",
+  "power": null
+ },
+ {
+  "id": 394,
+  "en": "flare-blitz",
+  "es": "Envite Ígneo",
+  "type": "fire",
+  "power": 120
+ },
+ {
+  "id": 395,
+  "en": "force-palm",
+  "es": "Palmeo",
+  "type": "fighting",
+  "power": 60
+ },
+ {
+  "id": 396,
+  "en": "aura-sphere",
+  "es": "Esfera Aural",
+  "type": "fighting",
+  "power": 80
+ },
+ {
+  "id": 397,
+  "en": "rock-polish",
+  "es": "Pulimento",
+  "type": "rock",
+  "power": null
+ },
+ {
+  "id": 398,
+  "en": "poison-jab",
+  "es": "Puya Nociva",
+  "type": "poison",
+  "power": 80
+ },
+ {
+  "id": 399,
+  "en": "dark-pulse",
+  "es": "Pulso Umbrío",
+  "type": "dark",
+  "power": 80
+ },
+ {
+  "id": 400,
+  "en": "night-slash",
+  "es": "Tajo Umbrío",
+  "type": "dark",
+  "power": 70
+ },
+ {
+  "id": 401,
+  "en": "aqua-tail",
+  "es": "Acua Cola",
+  "type": "water",
+  "power": 90
+ },
+ {
+  "id": 402,
+  "en": "seed-bomb",
+  "es": "Bomba Germen",
+  "type": "grass",
+  "power": 80
+ },
+ {
+  "id": 403,
+  "en": "air-slash",
+  "es": "Tajo Aéreo",
+  "type": "flying",
+  "power": 75
+ },
+ {
+  "id": 404,
+  "en": "x-scissor",
+  "es": "Tijera X",
+  "type": "bug",
+  "power": 80
+ },
+ {
+  "id": 405,
+  "en": "bug-buzz",
+  "es": "Zumbido",
+  "type": "bug",
+  "power": 90
+ },
+ {
+  "id": 406,
+  "en": "dragon-pulse",
+  "es": "Pulso Dragón",
+  "type": "dragon",
+  "power": 85
+ },
+ {
+  "id": 407,
+  "en": "dragon-rush",
+  "es": "Carga Dragón",
+  "type": "dragon",
+  "power": 100
+ },
+ {
+  "id": 408,
+  "en": "power-gem",
+  "es": "Joya de Luz",
+  "type": "rock",
+  "power": 80
+ },
+ {
+  "id": 409,
+  "en": "drain-punch",
+  "es": "Puño Drenaje",
+  "type": "fighting",
+  "power": 75
+ },
+ {
+  "id": 410,
+  "en": "vacuum-wave",
+  "es": "Onda Vacío",
+  "type": "fighting",
+  "power": 40
+ },
+ {
+  "id": 411,
+  "en": "focus-blast",
+  "es": "Onda Certera",
+  "type": "fighting",
+  "power": 120
+ },
+ {
+  "id": 412,
+  "en": "energy-ball",
+  "es": "Energibola",
+  "type": "grass",
+  "power": 90
+ },
+ {
+  "id": 413,
+  "en": "brave-bird",
+  "es": "Pájaro Osado",
+  "type": "flying",
+  "power": 120
+ },
+ {
+  "id": 414,
+  "en": "earth-power",
+  "es": "Tierra Viva",
+  "type": "ground",
+  "power": 90
+ },
+ {
+  "id": 415,
+  "en": "switcheroo",
+  "es": "Trapicheo",
+  "type": "dark",
+  "power": null
+ },
+ {
+  "id": 416,
+  "en": "giga-impact",
+  "es": "Gigaimpacto",
+  "type": "normal",
+  "power": 150
+ },
+ {
+  "id": 417,
+  "en": "nasty-plot",
+  "es": "Maquinación",
+  "type": "dark",
+  "power": null
+ },
+ {
+  "id": 418,
+  "en": "bullet-punch",
+  "es": "Puño Bala",
+  "type": "steel",
+  "power": 40
+ },
+ {
+  "id": 419,
+  "en": "avalanche",
+  "es": "Alud",
+  "type": "ice",
+  "power": 60
+ },
+ {
+  "id": 420,
+  "en": "ice-shard",
+  "es": "Esquirla Helada",
+  "type": "ice",
+  "power": 40
+ },
+ {
+  "id": 421,
+  "en": "shadow-claw",
+  "es": "Garra Umbría",
+  "type": "ghost",
+  "power": 70
+ },
+ {
+  "id": 422,
+  "en": "thunder-fang",
+  "es": "Colmillo Rayo",
+  "type": "electric",
+  "power": 65
+ },
+ {
+  "id": 423,
+  "en": "ice-fang",
+  "es": "Colmillo Hielo",
+  "type": "ice",
+  "power": 65
+ },
+ {
+  "id": 424,
+  "en": "fire-fang",
+  "es": "Colmillo Ígneo",
+  "type": "fire",
+  "power": 65
+ },
+ {
+  "id": 425,
+  "en": "shadow-sneak",
+  "es": "Sombra Vil",
+  "type": "ghost",
+  "power": 40
+ },
+ {
+  "id": 426,
+  "en": "mud-bomb",
+  "es": "Bomba Fango",
+  "type": "ground",
+  "power": 65
+ },
+ {
+  "id": 427,
+  "en": "psycho-cut",
+  "es": "Psicocorte",
+  "type": "psychic",
+  "power": 70
+ },
+ {
+  "id": 428,
+  "en": "zen-headbutt",
+  "es": "Cabezazo Zen",
+  "type": "psychic",
+  "power": 80
+ },
+ {
+  "id": 429,
+  "en": "mirror-shot",
+  "es": "Disparo Espejo",
+  "type": "steel",
+  "power": 65
+ },
+ {
+  "id": 430,
+  "en": "flash-cannon",
+  "es": "Cañón Resplandor",
+  "type": "steel",
+  "power": 80
+ },
+ {
+  "id": 431,
+  "en": "rock-climb",
+  "es": "Treparrocas",
+  "type": "normal",
+  "power": 90
+ },
+ {
+  "id": 432,
+  "en": "defog",
+  "es": "Despejar",
+  "type": "flying",
+  "power": null
+ },
+ {
+  "id": 433,
+  "en": "trick-room",
+  "es": "Espacio Raro",
+  "type": "psychic",
+  "power": null
+ },
+ {
+  "id": 434,
+  "en": "draco-meteor",
+  "es": "Cometa Draco",
+  "type": "dragon",
+  "power": 130
+ },
+ {
+  "id": 435,
+  "en": "discharge",
+  "es": "Chispazo",
+  "type": "electric",
+  "power": 80
+ },
+ {
+  "id": 436,
+  "en": "lava-plume",
+  "es": "Humareda",
+  "type": "fire",
+  "power": 80
+ },
+ {
+  "id": 437,
+  "en": "leaf-storm",
+  "es": "Lluevehojas",
+  "type": "grass",
+  "power": 130
+ },
+ {
+  "id": 438,
+  "en": "power-whip",
+  "es": "Latigazo",
+  "type": "grass",
+  "power": 120
+ },
+ {
+  "id": 439,
+  "en": "rock-wrecker",
+  "es": "Romperrocas",
+  "type": "rock",
+  "power": 150
+ },
+ {
+  "id": 440,
+  "en": "cross-poison",
+  "es": "Veneno X",
+  "type": "poison",
+  "power": 70
+ },
+ {
+  "id": 441,
+  "en": "gunk-shot",
+  "es": "Lanzamugre",
+  "type": "poison",
+  "power": 120
+ },
+ {
+  "id": 442,
+  "en": "iron-head",
+  "es": "Cabeza de Hierro",
+  "type": "steel",
+  "power": 80
+ },
+ {
+  "id": 443,
+  "en": "magnet-bomb",
+  "es": "Bomba Imán",
+  "type": "steel",
+  "power": 60
+ },
+ {
+  "id": 444,
+  "en": "stone-edge",
+  "es": "Roca Afilada",
+  "type": "rock",
+  "power": 100
+ },
+ {
+  "id": 445,
+  "en": "captivate",
+  "es": "Seducción",
+  "type": "normal",
+  "power": null
+ },
+ {
+  "id": 446,
+  "en": "stealth-rock",
+  "es": "Trampa Rocas",
+  "type": "rock",
+  "power": null
+ },
+ {
+  "id": 447,
+  "en": "grass-knot",
+  "es": "Hierba Lazo",
+  "type": "grass",
+  "power": null
+ },
+ {
+  "id": 448,
+  "en": "chatter",
+  "es": "Cháchara",
+  "type": "flying",
+  "power": 65
+ },
+ {
+  "id": 449,
+  "en": "judgment",
+  "es": "Sentencia",
+  "type": "normal",
+  "power": 100
+ },
+ {
+  "id": 450,
+  "en": "bug-bite",
+  "es": "Picadura",
+  "type": "bug",
+  "power": 60
+ },
+ {
+  "id": 451,
+  "en": "charge-beam",
+  "es": "Rayo Carga",
+  "type": "electric",
+  "power": 50
+ },
+ {
+  "id": 452,
+  "en": "wood-hammer",
+  "es": "Mazazo",
+  "type": "grass",
+  "power": 120
+ },
+ {
+  "id": 453,
+  "en": "aqua-jet",
+  "es": "Acua Jet",
+  "type": "water",
+  "power": 40
+ },
+ {
+  "id": 454,
+  "en": "attack-order",
+  "es": "Al Ataque",
+  "type": "bug",
+  "power": 90
+ },
+ {
+  "id": 455,
+  "en": "defend-order",
+  "es": "A Defender",
+  "type": "bug",
+  "power": null
+ },
+ {
+  "id": 456,
+  "en": "heal-order",
+  "es": "Auxilio",
+  "type": "bug",
+  "power": null
+ },
+ {
+  "id": 457,
+  "en": "head-smash",
+  "es": "Testarazo",
+  "type": "rock",
+  "power": 150
+ },
+ {
+  "id": 458,
+  "en": "double-hit",
+  "es": "Doble Golpe",
+  "type": "normal",
+  "power": 35
+ },
+ {
+  "id": 459,
+  "en": "roar-of-time",
+  "es": "Distorsión",
+  "type": "dragon",
+  "power": 150
+ },
+ {
+  "id": 460,
+  "en": "spacial-rend",
+  "es": "Corte Vacío",
+  "type": "dragon",
+  "power": 100
+ },
+ {
+  "id": 461,
+  "en": "lunar-dance",
+  "es": "Danza Lunar",
+  "type": "psychic",
+  "power": null
+ },
+ {
+  "id": 462,
+  "en": "crush-grip",
+  "es": "Agarrón",
+  "type": "normal",
+  "power": null
+ },
+ {
+  "id": 463,
+  "en": "magma-storm",
+  "es": "Lluvia Ígnea",
+  "type": "fire",
+  "power": 100
+ },
+ {
+  "id": 464,
+  "en": "dark-void",
+  "es": "Brecha Negra",
+  "type": "dark",
+  "power": null
+ },
+ {
+  "id": 465,
+  "en": "seed-flare",
+  "es": "Fulgor Semilla",
+  "type": "grass",
+  "power": 120
+ },
+ {
+  "id": 466,
+  "en": "ominous-wind",
+  "es": "Viento Aciago",
+  "type": "ghost",
+  "power": 60
+ },
+ {
+  "id": 467,
+  "en": "shadow-force",
+  "es": "Golpe Umbrío",
+  "type": "ghost",
+  "power": 120
+ },
+ {
+  "id": 468,
+  "en": "hone-claws",
+  "es": "Afilagarras",
+  "type": "dark",
+  "power": null
+ },
+ {
+  "id": 469,
+  "en": "wide-guard",
+  "es": "Vasta Guardia",
+  "type": "rock",
+  "power": null
+ },
+ {
+  "id": 470,
+  "en": "guard-split",
+  "es": "Isoguardia",
+  "type": "psychic",
+  "power": null
+ },
+ {
+  "id": 471,
+  "en": "power-split",
+  "es": "Isofuerza",
+  "type": "psychic",
+  "power": null
+ },
+ {
+  "id": 472,
+  "en": "wonder-room",
+  "es": "Zona Extraña",
+  "type": "psychic",
+  "power": null
+ },
+ {
+  "id": 473,
+  "en": "psyshock",
+  "es": "Psicocarga",
+  "type": "psychic",
+  "power": 80
+ },
+ {
+  "id": 474,
+  "en": "venoshock",
+  "es": "Carga Tóxica",
+  "type": "poison",
+  "power": 65
+ },
+ {
+  "id": 475,
+  "en": "autotomize",
+  "es": "Aligerar",
+  "type": "steel",
+  "power": null
+ },
+ {
+  "id": 476,
+  "en": "rage-powder",
+  "es": "Polvo Ira",
+  "type": "bug",
+  "power": null
+ },
+ {
+  "id": 477,
+  "en": "telekinesis",
+  "es": "Telequinesis",
+  "type": "psychic",
+  "power": null
+ },
+ {
+  "id": 478,
+  "en": "magic-room",
+  "es": "Zona Mágica",
+  "type": "psychic",
+  "power": null
+ },
+ {
+  "id": 479,
+  "en": "smack-down",
+  "es": "Antiaéreo",
+  "type": "rock",
+  "power": 50
+ },
+ {
+  "id": 480,
+  "en": "storm-throw",
+  "es": "Llave Corsé",
+  "type": "fighting",
+  "power": 60
+ },
+ {
+  "id": 481,
+  "en": "flame-burst",
+  "es": "Pirotecnia",
+  "type": "fire",
+  "power": 70
+ },
+ {
+  "id": 482,
+  "en": "sludge-wave",
+  "es": "Onda Tóxica",
+  "type": "poison",
+  "power": 95
+ },
+ {
+  "id": 483,
+  "en": "quiver-dance",
+  "es": "Danza Aleteo",
+  "type": "bug",
+  "power": null
+ },
+ {
+  "id": 484,
+  "en": "heavy-slam",
+  "es": "Cuerpo Pesado",
+  "type": "steel",
+  "power": null
+ },
+ {
+  "id": 485,
+  "en": "synchronoise",
+  "es": "Sincrorruido",
+  "type": "psychic",
+  "power": 120
+ },
+ {
+  "id": 486,
+  "en": "electro-ball",
+  "es": "Bola Voltio",
+  "type": "electric",
+  "power": null
+ },
+ {
+  "id": 487,
+  "en": "soak",
+  "es": "Empapar",
+  "type": "water",
+  "power": null
+ },
+ {
+  "id": 488,
+  "en": "flame-charge",
+  "es": "Nitrocarga",
+  "type": "fire",
+  "power": 50
+ },
+ {
+  "id": 489,
+  "en": "coil",
+  "es": "Enrosque",
+  "type": "poison",
+  "power": null
+ },
+ {
+  "id": 490,
+  "en": "low-sweep",
+  "es": "Puntapié",
+  "type": "fighting",
+  "power": 65
+ },
+ {
+  "id": 491,
+  "en": "acid-spray",
+  "es": "Bomba Ácida",
+  "type": "poison",
+  "power": 40
+ },
+ {
+  "id": 492,
+  "en": "foul-play",
+  "es": "Juego Sucio",
+  "type": "dark",
+  "power": 95
+ },
+ {
+  "id": 493,
+  "en": "simple-beam",
+  "es": "Onda Simple",
+  "type": "normal",
+  "power": null
+ },
+ {
+  "id": 494,
+  "en": "entrainment",
+  "es": "Danza Amiga",
+  "type": "normal",
+  "power": null
+ },
+ {
+  "id": 495,
+  "en": "after-you",
+  "es": "Cede Paso",
+  "type": "normal",
+  "power": null
+ },
+ {
+  "id": 496,
+  "en": "round",
+  "es": "Canon",
+  "type": "normal",
+  "power": 60
+ },
+ {
+  "id": 497,
+  "en": "echoed-voice",
+  "es": "Eco Voz",
+  "type": "normal",
+  "power": 40
+ },
+ {
+  "id": 498,
+  "en": "chip-away",
+  "es": "Guardia Baja",
+  "type": "normal",
+  "power": 70
+ },
+ {
+  "id": 499,
+  "en": "clear-smog",
+  "es": "Niebla Clara",
+  "type": "poison",
+  "power": 50
+ },
+ {
+  "id": 500,
+  "en": "stored-power",
+  "es": "Poder Reserva",
+  "type": "psychic",
+  "power": 20
+ },
+ {
+  "id": 501,
+  "en": "quick-guard",
+  "es": "Anticipo",
+  "type": "fighting",
+  "power": null
+ },
+ {
+  "id": 502,
+  "en": "ally-switch",
+  "es": "Cambio de Banda",
+  "type": "psychic",
+  "power": null
+ },
+ {
+  "id": 503,
+  "en": "scald",
+  "es": "Escaldar",
+  "type": "water",
+  "power": 80
+ },
+ {
+  "id": 504,
+  "en": "shell-smash",
+  "es": "Rompecoraza",
+  "type": "normal",
+  "power": null
+ },
+ {
+  "id": 505,
+  "en": "heal-pulse",
+  "es": "Pulso Cura",
+  "type": "psychic",
+  "power": null
+ },
+ {
+  "id": 506,
+  "en": "hex",
+  "es": "Infortunio",
+  "type": "ghost",
+  "power": 65
+ },
+ {
+  "id": 507,
+  "en": "sky-drop",
+  "es": "Caída Libre",
+  "type": "flying",
+  "power": 60
+ },
+ {
+  "id": 508,
+  "en": "shift-gear",
+  "es": "Cambio de Marcha",
+  "type": "steel",
+  "power": null
+ },
+ {
+  "id": 509,
+  "en": "circle-throw",
+  "es": "Llave Giro",
+  "type": "fighting",
+  "power": 60
+ },
+ {
+  "id": 510,
+  "en": "incinerate",
+  "es": "Calcinación",
+  "type": "fire",
+  "power": 60
+ },
+ {
+  "id": 511,
+  "en": "quash",
+  "es": "Último Lugar",
+  "type": "dark",
+  "power": null
+ },
+ {
+  "id": 512,
+  "en": "acrobatics",
+  "es": "Acróbata",
+  "type": "flying",
+  "power": 55
+ },
+ {
+  "id": 513,
+  "en": "reflect-type",
+  "es": "Clonatipo",
+  "type": "normal",
+  "power": null
+ },
+ {
+  "id": 514,
+  "en": "retaliate",
+  "es": "Represalia",
+  "type": "normal",
+  "power": 70
+ },
+ {
+  "id": 515,
+  "en": "final-gambit",
+  "es": "Sacrificio",
+  "type": "fighting",
+  "power": null
+ },
+ {
+  "id": 516,
+  "en": "bestow",
+  "es": "Ofrenda",
+  "type": "normal",
+  "power": null
+ },
+ {
+  "id": 517,
+  "en": "inferno",
+  "es": "Infierno",
+  "type": "fire",
+  "power": 100
+ },
+ {
+  "id": 518,
+  "en": "water-pledge",
+  "es": "Voto Agua",
+  "type": "water",
+  "power": 80
+ },
+ {
+  "id": 519,
+  "en": "fire-pledge",
+  "es": "Voto Fuego",
+  "type": "fire",
+  "power": 80
+ },
+ {
+  "id": 520,
+  "en": "grass-pledge",
+  "es": "Voto Planta",
+  "type": "grass",
+  "power": 80
+ },
+ {
+  "id": 521,
+  "en": "volt-switch",
+  "es": "Voltiocambio",
+  "type": "electric",
+  "power": 70
+ },
+ {
+  "id": 522,
+  "en": "struggle-bug",
+  "es": "Estoicismo",
+  "type": "bug",
+  "power": 50
+ },
+ {
+  "id": 523,
+  "en": "bulldoze",
+  "es": "Terratemblor",
+  "type": "ground",
+  "power": 60
+ },
+ {
+  "id": 524,
+  "en": "frost-breath",
+  "es": "Vaho Gélido",
+  "type": "ice",
+  "power": 60
+ },
+ {
+  "id": 525,
+  "en": "dragon-tail",
+  "es": "Cola Dragón",
+  "type": "dragon",
+  "power": 60
+ },
+ {
+  "id": 526,
+  "en": "work-up",
+  "es": "Avivar",
+  "type": "normal",
+  "power": null
+ },
+ {
+  "id": 527,
+  "en": "electroweb",
+  "es": "Electrotela",
+  "type": "electric",
+  "power": 55
+ },
+ {
+  "id": 528,
+  "en": "wild-charge",
+  "es": "Voltio Cruel",
+  "type": "electric",
+  "power": 90
+ },
+ {
+  "id": 529,
+  "en": "drill-run",
+  "es": "Taladradora",
+  "type": "ground",
+  "power": 80
+ },
+ {
+  "id": 530,
+  "en": "dual-chop",
+  "es": "Golpe Bis",
+  "type": "dragon",
+  "power": 40
+ },
+ {
+  "id": 531,
+  "en": "heart-stamp",
+  "es": "Arrumaco",
+  "type": "psychic",
+  "power": 60
+ },
+ {
+  "id": 532,
+  "en": "horn-leech",
+  "es": "Asta Drenaje",
+  "type": "grass",
+  "power": 75
+ },
+ {
+  "id": 533,
+  "en": "sacred-sword",
+  "es": "Espada Santa",
+  "type": "fighting",
+  "power": 90
+ },
+ {
+  "id": 534,
+  "en": "razor-shell",
+  "es": "Concha Filo",
+  "type": "water",
+  "power": 75
+ },
+ {
+  "id": 535,
+  "en": "heat-crash",
+  "es": "Golpe Calor",
+  "type": "fire",
+  "power": null
+ },
+ {
+  "id": 536,
+  "en": "leaf-tornado",
+  "es": "Ciclón de Hojas",
+  "type": "grass",
+  "power": 65
+ },
+ {
+  "id": 537,
+  "en": "steamroller",
+  "es": "Rodillo de Púas",
+  "type": "bug",
+  "power": 65
+ },
+ {
+  "id": 538,
+  "en": "cotton-guard",
+  "es": "Rizo Algodón",
+  "type": "grass",
+  "power": null
+ },
+ {
+  "id": 539,
+  "en": "night-daze",
+  "es": "Pulso Noche",
+  "type": "dark",
+  "power": 85
+ },
+ {
+  "id": 540,
+  "en": "psystrike",
+  "es": "Onda Mental",
+  "type": "psychic",
+  "power": 100
+ },
+ {
+  "id": 541,
+  "en": "tail-slap",
+  "es": "Plumerazo",
+  "type": "normal",
+  "power": 25
+ },
+ {
+  "id": 542,
+  "en": "hurricane",
+  "es": "Vendaval",
+  "type": "flying",
+  "power": 110
+ },
+ {
+  "id": 543,
+  "en": "head-charge",
+  "es": "Ariete",
+  "type": "normal",
+  "power": 120
+ },
+ {
+  "id": 544,
+  "en": "gear-grind",
+  "es": "Rueda Doble",
+  "type": "steel",
+  "power": 50
+ },
+ {
+  "id": 545,
+  "en": "searing-shot",
+  "es": "Bomba Ígnea",
+  "type": "fire",
+  "power": 100
+ },
+ {
+  "id": 546,
+  "en": "techno-blast",
+  "es": "Tecno Shock",
+  "type": "normal",
+  "power": 120
+ },
+ {
+  "id": 547,
+  "en": "relic-song",
+  "es": "Canto Arcaico",
+  "type": "normal",
+  "power": 75
+ },
+ {
+  "id": 548,
+  "en": "secret-sword",
+  "es": "Sable Místico",
+  "type": "fighting",
+  "power": 85
+ },
+ {
+  "id": 549,
+  "en": "glaciate",
+  "es": "Mundo Gélido",
+  "type": "ice",
+  "power": 65
+ },
+ {
+  "id": 550,
+  "en": "bolt-strike",
+  "es": "Ataque Fulgor",
+  "type": "electric",
+  "power": 130
+ },
+ {
+  "id": 551,
+  "en": "blue-flare",
+  "es": "Llama Azul",
+  "type": "fire",
+  "power": 130
+ },
+ {
+  "id": 552,
+  "en": "fiery-dance",
+  "es": "Danza Llama",
+  "type": "fire",
+  "power": 80
+ },
+ {
+  "id": 553,
+  "en": "freeze-shock",
+  "es": "Rayo Gélido",
+  "type": "ice",
+  "power": 140
+ },
+ {
+  "id": 554,
+  "en": "ice-burn",
+  "es": "Llama Gélida",
+  "type": "ice",
+  "power": 140
+ },
+ {
+  "id": 555,
+  "en": "snarl",
+  "es": "Alarido",
+  "type": "dark",
+  "power": 55
+ },
+ {
+  "id": 556,
+  "en": "icicle-crash",
+  "es": "Chuzos",
+  "type": "ice",
+  "power": 85
+ },
+ {
+  "id": 557,
+  "en": "v-create",
+  "es": "V de Fuego",
+  "type": "fire",
+  "power": 180
+ },
+ {
+  "id": 558,
+  "en": "fusion-flare",
+  "es": "Llama Fusión",
+  "type": "fire",
+  "power": 100
+ },
+ {
+  "id": 559,
+  "en": "fusion-bolt",
+  "es": "Rayo Fusión",
+  "type": "electric",
+  "power": 100
+ },
+ {
+  "id": 560,
+  "en": "flying-press",
+  "es": "Plancha Voladora",
+  "type": "fighting",
+  "power": 100
+ },
+ {
+  "id": 561,
+  "en": "mat-block",
+  "es": "Escudo Tatami",
+  "type": "fighting",
+  "power": null
+ },
+ {
+  "id": 562,
+  "en": "belch",
+  "es": "Eructo",
+  "type": "poison",
+  "power": 120
+ },
+ {
+  "id": 563,
+  "en": "rototiller",
+  "es": "Fertilizante",
+  "type": "ground",
+  "power": null
+ },
+ {
+  "id": 564,
+  "en": "sticky-web",
+  "es": "Red Viscosa",
+  "type": "bug",
+  "power": null
+ },
+ {
+  "id": 565,
+  "en": "fell-stinger",
+  "es": "Aguijón Letal",
+  "type": "bug",
+  "power": 50
+ },
+ {
+  "id": 566,
+  "en": "phantom-force",
+  "es": "Golpe Fantasma",
+  "type": "ghost",
+  "power": 90
+ },
+ {
+  "id": 567,
+  "en": "trick-or-treat",
+  "es": "Halloween",
+  "type": "ghost",
+  "power": null
+ },
+ {
+  "id": 568,
+  "en": "noble-roar",
+  "es": "Rugido de Guerra",
+  "type": "normal",
+  "power": null
+ },
+ {
+  "id": 569,
+  "en": "ion-deluge",
+  "es": "Cortina Plasma",
+  "type": "electric",
+  "power": null
+ },
+ {
+  "id": 570,
+  "en": "parabolic-charge",
+  "es": "Carga Parábola",
+  "type": "electric",
+  "power": 65
+ },
+ {
+  "id": 571,
+  "en": "forests-curse",
+  "es": "Condena Silvana",
+  "type": "grass",
+  "power": null
+ },
+ {
+  "id": 572,
+  "en": "petal-blizzard",
+  "es": "Tormenta Floral",
+  "type": "grass",
+  "power": 90
+ },
+ {
+  "id": 573,
+  "en": "freeze-dry",
+  "es": "Liofilización",
+  "type": "ice",
+  "power": 70
+ },
+ {
+  "id": 574,
+  "en": "disarming-voice",
+  "es": "Voz Cautivadora",
+  "type": "fairy",
+  "power": 40
+ },
+ {
+  "id": 575,
+  "en": "parting-shot",
+  "es": "Última Palabra",
+  "type": "dark",
+  "power": null
+ },
+ {
+  "id": 576,
+  "en": "topsy-turvy",
+  "es": "Reversión",
+  "type": "dark",
+  "power": null
+ },
+ {
+  "id": 577,
+  "en": "draining-kiss",
+  "es": "Beso Drenaje",
+  "type": "fairy",
+  "power": 50
+ },
+ {
+  "id": 578,
+  "en": "crafty-shield",
+  "es": "Truco Defensa",
+  "type": "fairy",
+  "power": null
+ },
+ {
+  "id": 579,
+  "en": "flower-shield",
+  "es": "Defensa Floral",
+  "type": "fairy",
+  "power": null
+ },
+ {
+  "id": 580,
+  "en": "grassy-terrain",
+  "es": "Campo de Hierba",
+  "type": "grass",
+  "power": null
+ },
+ {
+  "id": 581,
+  "en": "misty-terrain",
+  "es": "Campo de Niebla",
+  "type": "fairy",
+  "power": null
+ },
+ {
+  "id": 582,
+  "en": "electrify",
+  "es": "Electrificación",
+  "type": "electric",
+  "power": null
+ },
+ {
+  "id": 583,
+  "en": "play-rough",
+  "es": "Carantoña",
+  "type": "fairy",
+  "power": 90
+ },
+ {
+  "id": 584,
+  "en": "fairy-wind",
+  "es": "Viento Feérico",
+  "type": "fairy",
+  "power": 40
+ },
+ {
+  "id": 585,
+  "en": "moonblast",
+  "es": "Fuerza Lunar",
+  "type": "fairy",
+  "power": 95
+ },
+ {
+  "id": 586,
+  "en": "boomburst",
+  "es": "Estruendo",
+  "type": "normal",
+  "power": 140
+ },
+ {
+  "id": 587,
+  "en": "fairy-lock",
+  "es": "Cerrojo Feérico",
+  "type": "fairy",
+  "power": null
+ },
+ {
+  "id": 588,
+  "en": "kings-shield",
+  "es": "Escudo Real",
+  "type": "steel",
+  "power": null
+ },
+ {
+  "id": 589,
+  "en": "play-nice",
+  "es": "Camaradería",
+  "type": "normal",
+  "power": null
+ },
+ {
+  "id": 590,
+  "en": "confide",
+  "es": "Confidencia",
+  "type": "normal",
+  "power": null
+ },
+ {
+  "id": 591,
+  "en": "diamond-storm",
+  "es": "Tormenta de Diamantes",
+  "type": "rock",
+  "power": 100
+ },
+ {
+  "id": 592,
+  "en": "steam-eruption",
+  "es": "Chorro de Vapor",
+  "type": "water",
+  "power": 110
+ },
+ {
+  "id": 593,
+  "en": "hyperspace-hole",
+  "es": "Paso Dimensional",
+  "type": "psychic",
+  "power": 80
+ },
+ {
+  "id": 594,
+  "en": "water-shuriken",
+  "es": "Shuriken de Agua",
+  "type": "water",
+  "power": 15
+ },
+ {
+  "id": 595,
+  "en": "mystical-fire",
+  "es": "Llama Embrujada",
+  "type": "fire",
+  "power": 75
+ },
+ {
+  "id": 596,
+  "en": "spiky-shield",
+  "es": "Barrera Espinosa",
+  "type": "grass",
+  "power": null
+ },
+ {
+  "id": 597,
+  "en": "aromatic-mist",
+  "es": "Niebla Aromática",
+  "type": "fairy",
+  "power": null
+ },
+ {
+  "id": 598,
+  "en": "eerie-impulse",
+  "es": "Onda Anómala",
+  "type": "electric",
+  "power": null
+ },
+ {
+  "id": 599,
+  "en": "venom-drench",
+  "es": "Trampa Venenosa",
+  "type": "poison",
+  "power": null
+ },
+ {
+  "id": 600,
+  "en": "powder",
+  "es": "Polvo Explosivo",
+  "type": "bug",
+  "power": null
+ },
+ {
+  "id": 601,
+  "en": "geomancy",
+  "es": "Geocontrol",
+  "type": "fairy",
+  "power": null
+ },
+ {
+  "id": 602,
+  "en": "magnetic-flux",
+  "es": "Aura Magnética",
+  "type": "electric",
+  "power": null
+ },
+ {
+  "id": 603,
+  "en": "happy-hour",
+  "es": "Paga Extra",
+  "type": "normal",
+  "power": null
+ },
+ {
+  "id": 604,
+  "en": "electric-terrain",
+  "es": "Campo Eléctrico",
+  "type": "electric",
+  "power": null
+ },
+ {
+  "id": 605,
+  "en": "dazzling-gleam",
+  "es": "Brillo Mágico",
+  "type": "fairy",
+  "power": 80
+ },
+ {
+  "id": 606,
+  "en": "celebrate",
+  "es": "Celebración",
+  "type": "normal",
+  "power": null
+ },
+ {
+  "id": 607,
+  "en": "hold-hands",
+  "es": "Manos Juntas",
+  "type": "normal",
+  "power": null
+ },
+ {
+  "id": 608,
+  "en": "baby-doll-eyes",
+  "es": "Ojitos Tiernos",
+  "type": "fairy",
+  "power": null
+ },
+ {
+  "id": 609,
+  "en": "nuzzle",
+  "es": "Moflete Estático",
+  "type": "electric",
+  "power": 20
+ },
+ {
+  "id": 610,
+  "en": "hold-back",
+  "es": "Clemencia",
+  "type": "normal",
+  "power": 40
+ },
+ {
+  "id": 611,
+  "en": "infestation",
+  "es": "Acoso",
+  "type": "bug",
+  "power": 20
+ },
+ {
+  "id": 612,
+  "en": "power-up-punch",
+  "es": "Puño Incremento",
+  "type": "fighting",
+  "power": 40
+ },
+ {
+  "id": 613,
+  "en": "oblivion-wing",
+  "es": "Ala Mortífera",
+  "type": "flying",
+  "power": 80
+ },
+ {
+  "id": 614,
+  "en": "thousand-arrows",
+  "es": "Mil Flechas",
+  "type": "ground",
+  "power": 90
+ },
+ {
+  "id": 615,
+  "en": "thousand-waves",
+  "es": "Mil Temblores",
+  "type": "ground",
+  "power": 90
+ },
+ {
+  "id": 616,
+  "en": "lands-wrath",
+  "es": "Fuerza Telúrica",
+  "type": "ground",
+  "power": 90
+ },
+ {
+  "id": 617,
+  "en": "light-of-ruin",
+  "es": "Luz Aniquiladora",
+  "type": "fairy",
+  "power": 140
+ },
+ {
+  "id": 618,
+  "en": "origin-pulse",
+  "es": "Pulso Primigenio",
+  "type": "water",
+  "power": 110
+ },
+ {
+  "id": 619,
+  "en": "precipice-blades",
+  "es": "Filo del Abismo",
+  "type": "ground",
+  "power": 120
+ },
+ {
+  "id": 620,
+  "en": "dragon-ascent",
+  "es": "Ascenso Draco",
+  "type": "flying",
+  "power": 120
+ },
+ {
+  "id": 621,
+  "en": "hyperspace-fury",
+  "es": "Cerco Dimensión",
+  "type": "dark",
+  "power": 100
+ },
+ {
+  "id": 622,
+  "en": "breakneck-blitz--physical",
+  "es": "Carrera Arrolladora",
+  "type": "normal",
+  "power": null
+ },
+ {
+  "id": 623,
+  "en": "breakneck-blitz--special",
+  "es": "Carrera Arrolladora",
+  "type": "normal",
+  "power": null
+ },
+ {
+  "id": 624,
+  "en": "all-out-pummeling--physical",
+  "es": "Ráfaga Demoledora",
+  "type": "fighting",
+  "power": null
+ },
+ {
+  "id": 625,
+  "en": "all-out-pummeling--special",
+  "es": "Ráfaga Demoledora",
+  "type": "fighting",
+  "power": null
+ },
+ {
+  "id": 626,
+  "en": "supersonic-skystrike--physical",
+  "es": "Picado Supersónico",
+  "type": "flying",
+  "power": null
+ },
+ {
+  "id": 627,
+  "en": "supersonic-skystrike--special",
+  "es": "Picado Supersónico",
+  "type": "flying",
+  "power": null
+ },
+ {
+  "id": 628,
+  "en": "acid-downpour--physical",
+  "es": "Diluvio Corrosivo",
+  "type": "poison",
+  "power": null
+ },
+ {
+  "id": 629,
+  "en": "acid-downpour--special",
+  "es": "Diluvio Corrosivo",
+  "type": "poison",
+  "power": null
+ },
+ {
+  "id": 630,
+  "en": "tectonic-rage--physical",
+  "es": "Barrena Telúrica",
+  "type": "ground",
+  "power": null
+ },
+ {
+  "id": 631,
+  "en": "tectonic-rage--special",
+  "es": "Barrena Telúrica",
+  "type": "ground",
+  "power": null
+ },
+ {
+  "id": 632,
+  "en": "continental-crush--physical",
+  "es": "Aplastamiento Gigalítico",
+  "type": "rock",
+  "power": null
+ },
+ {
+  "id": 633,
+  "en": "continental-crush--special",
+  "es": "Aplastamiento Gigalítico",
+  "type": "rock",
+  "power": null
+ },
+ {
+  "id": 634,
+  "en": "savage-spin-out--physical",
+  "es": "Guadaña Sedosa",
+  "type": "bug",
+  "power": null
+ },
+ {
+  "id": 635,
+  "en": "savage-spin-out--special",
+  "es": "Guadaña Sedosa",
+  "type": "bug",
+  "power": null
+ },
+ {
+  "id": 636,
+  "en": "never-ending-nightmare--physical",
+  "es": "Presa Espectral",
+  "type": "ghost",
+  "power": null
+ },
+ {
+  "id": 637,
+  "en": "never-ending-nightmare--special",
+  "es": "Presa Espectral",
+  "type": "ghost",
+  "power": null
+ },
+ {
+  "id": 638,
+  "en": "corkscrew-crash--physical",
+  "es": "Hélice Trepanadora",
+  "type": "steel",
+  "power": null
+ },
+ {
+  "id": 639,
+  "en": "corkscrew-crash--special",
+  "es": "Hélice Trepanadora",
+  "type": "steel",
+  "power": null
+ },
+ {
+  "id": 640,
+  "en": "inferno-overdrive--physical",
+  "es": "Hecatombe Pírica",
+  "type": "fire",
+  "power": null
+ },
+ {
+  "id": 641,
+  "en": "inferno-overdrive--special",
+  "es": "Hecatombe Pírica",
+  "type": "fire",
+  "power": null
+ },
+ {
+  "id": 642,
+  "en": "hydro-vortex--physical",
+  "es": "Hidrovórtice Abisal",
+  "type": "water",
+  "power": null
+ },
+ {
+  "id": 643,
+  "en": "hydro-vortex--special",
+  "es": "Hidrovórtice Abisal",
+  "type": "water",
+  "power": null
+ },
+ {
+  "id": 644,
+  "en": "bloom-doom--physical",
+  "es": "Megatón Floral",
+  "type": "grass",
+  "power": null
+ },
+ {
+  "id": 645,
+  "en": "bloom-doom--special",
+  "es": "Megatón Floral",
+  "type": "grass",
+  "power": null
+ },
+ {
+  "id": 646,
+  "en": "gigavolt-havoc--physical",
+  "es": "Gigavoltio Destructor",
+  "type": "electric",
+  "power": null
+ },
+ {
+  "id": 647,
+  "en": "gigavolt-havoc--special",
+  "es": "Gigavoltio Destructor",
+  "type": "electric",
+  "power": null
+ },
+ {
+  "id": 648,
+  "en": "shattered-psyche--physical",
+  "es": "Disruptor Psíquico",
+  "type": "psychic",
+  "power": null
+ },
+ {
+  "id": 649,
+  "en": "shattered-psyche--special",
+  "es": "Disruptor Psíquico",
+  "type": "psychic",
+  "power": null
+ },
+ {
+  "id": 650,
+  "en": "subzero-slammer--physical",
+  "es": "Crioaliento Despiadado",
+  "type": "ice",
+  "power": null
+ },
+ {
+  "id": 651,
+  "en": "subzero-slammer--special",
+  "es": "Crioaliento Despiadado",
+  "type": "ice",
+  "power": null
+ },
+ {
+  "id": 652,
+  "en": "devastating-drake--physical",
+  "es": "Dracoaliento Devastador",
+  "type": "dragon",
+  "power": null
+ },
+ {
+  "id": 653,
+  "en": "devastating-drake--special",
+  "es": "Dracoaliento Devastador",
+  "type": "dragon",
+  "power": null
+ },
+ {
+  "id": 654,
+  "en": "black-hole-eclipse--physical",
+  "es": "Agujero Negro Aniquilador",
+  "type": "dark",
+  "power": null
+ },
+ {
+  "id": 655,
+  "en": "black-hole-eclipse--special",
+  "es": "Agujero Negro Aniquilador",
+  "type": "dark",
+  "power": null
+ },
+ {
+  "id": 656,
+  "en": "twinkle-tackle--physical",
+  "es": "Arrumaco Sideral",
+  "type": "fairy",
+  "power": null
+ },
+ {
+  "id": 657,
+  "en": "twinkle-tackle--special",
+  "es": "Arrumaco Sideral",
+  "type": "fairy",
+  "power": null
+ },
+ {
+  "id": 658,
+  "en": "catastropika",
+  "es": "Pikavoltio Letal",
+  "type": "electric",
+  "power": 210
+ },
+ {
+  "id": 659,
+  "en": "shore-up",
+  "es": "Recogearena",
+  "type": "ground",
+  "power": null
+ },
+ {
+  "id": 660,
+  "en": "first-impression",
+  "es": "Escaramuza",
+  "type": "bug",
+  "power": 90
+ },
+ {
+  "id": 661,
+  "en": "baneful-bunker",
+  "es": "Búnker",
+  "type": "poison",
+  "power": null
+ },
+ {
+  "id": 662,
+  "en": "spirit-shackle",
+  "es": "Puntada Sombría",
+  "type": "ghost",
+  "power": 80
+ },
+ {
+  "id": 663,
+  "en": "darkest-lariat",
+  "es": "Lariat Oscuro",
+  "type": "dark",
+  "power": 85
+ },
+ {
+  "id": 664,
+  "en": "sparkling-aria",
+  "es": "Aria Burbuja",
+  "type": "water",
+  "power": 90
+ },
+ {
+  "id": 665,
+  "en": "ice-hammer",
+  "es": "Martillo Hielo",
+  "type": "ice",
+  "power": 100
+ },
+ {
+  "id": 666,
+  "en": "floral-healing",
+  "es": "Cura Floral",
+  "type": "fairy",
+  "power": null
+ },
+ {
+  "id": 667,
+  "en": "high-horsepower",
+  "es": "Fuerza Equina",
+  "type": "ground",
+  "power": 95
+ },
+ {
+  "id": 668,
+  "en": "strength-sap",
+  "es": "Absorbefuerza",
+  "type": "grass",
+  "power": null
+ },
+ {
+  "id": 669,
+  "en": "solar-blade",
+  "es": "Cuchilla Solar",
+  "type": "grass",
+  "power": 125
+ },
+ {
+  "id": 670,
+  "en": "leafage",
+  "es": "Follaje",
+  "type": "grass",
+  "power": 40
+ },
+ {
+  "id": 671,
+  "en": "spotlight",
+  "es": "Foco",
+  "type": "normal",
+  "power": null
+ },
+ {
+  "id": 672,
+  "en": "toxic-thread",
+  "es": "Hilo Venenoso",
+  "type": "poison",
+  "power": null
+ },
+ {
+  "id": 673,
+  "en": "laser-focus",
+  "es": "Aguzar",
+  "type": "normal",
+  "power": null
+ },
+ {
+  "id": 674,
+  "en": "gear-up",
+  "es": "Piñón Auxiliar",
+  "type": "steel",
+  "power": null
+ },
+ {
+  "id": 675,
+  "en": "throat-chop",
+  "es": "Golpe Mordaza",
+  "type": "dark",
+  "power": 80
+ },
+ {
+  "id": 676,
+  "en": "pollen-puff",
+  "es": "Bola de Polen",
+  "type": "bug",
+  "power": 90
+ },
+ {
+  "id": 677,
+  "en": "anchor-shot",
+  "es": "Anclaje",
+  "type": "steel",
+  "power": 80
+ },
+ {
+  "id": 678,
+  "en": "psychic-terrain",
+  "es": "Campo Psíquico",
+  "type": "psychic",
+  "power": null
+ },
+ {
+  "id": 679,
+  "en": "lunge",
+  "es": "Plancha",
+  "type": "bug",
+  "power": 80
+ },
+ {
+  "id": 680,
+  "en": "fire-lash",
+  "es": "Látigo Ígneo",
+  "type": "fire",
+  "power": 80
+ },
+ {
+  "id": 681,
+  "en": "power-trip",
+  "es": "Chulería",
+  "type": "dark",
+  "power": 20
+ },
+ {
+  "id": 682,
+  "en": "burn-up",
+  "es": "Llama Final",
+  "type": "fire",
+  "power": 130
+ },
+ {
+  "id": 683,
+  "en": "speed-swap",
+  "es": "Cambiavelocidad",
+  "type": "psychic",
+  "power": null
+ },
+ {
+  "id": 684,
+  "en": "smart-strike",
+  "es": "Cuerno Certero",
+  "type": "steel",
+  "power": 70
+ },
+ {
+  "id": 685,
+  "en": "purify",
+  "es": "Purificación",
+  "type": "poison",
+  "power": null
+ },
+ {
+  "id": 686,
+  "en": "revelation-dance",
+  "es": "Danza Despertar",
+  "type": "normal",
+  "power": 90
+ },
+ {
+  "id": 687,
+  "en": "core-enforcer",
+  "es": "Núcleo Castigo",
+  "type": "dragon",
+  "power": 100
+ },
+ {
+  "id": 688,
+  "en": "trop-kick",
+  "es": "Patada Tropical",
+  "type": "grass",
+  "power": 70
+ },
+ {
+  "id": 689,
+  "en": "instruct",
+  "es": "Mandato",
+  "type": "psychic",
+  "power": null
+ },
+ {
+  "id": 690,
+  "en": "beak-blast",
+  "es": "Pico Cañón",
+  "type": "flying",
+  "power": 100
+ },
+ {
+  "id": 691,
+  "en": "clanging-scales",
+  "es": "Fragor Escamas",
+  "type": "dragon",
+  "power": 110
+ },
+ {
+  "id": 692,
+  "en": "dragon-hammer",
+  "es": "Martillo Dragón",
+  "type": "dragon",
+  "power": 90
+ },
+ {
+  "id": 693,
+  "en": "brutal-swing",
+  "es": "Giro Vil",
+  "type": "dark",
+  "power": 60
+ },
+ {
+  "id": 694,
+  "en": "aurora-veil",
+  "es": "Velo Aurora",
+  "type": "ice",
+  "power": null
+ },
+ {
+  "id": 695,
+  "en": "sinister-arrow-raid",
+  "es": "Aluvión de Flechas Sombrías",
+  "type": "ghost",
+  "power": 180
+ },
+ {
+  "id": 696,
+  "en": "malicious-moonsault",
+  "es": "Hiperplancha Oscura",
+  "type": "dark",
+  "power": 180
+ },
+ {
+  "id": 697,
+  "en": "oceanic-operetta",
+  "es": "Sinfonía de la Diva Marina",
+  "type": "water",
+  "power": 195
+ },
+ {
+  "id": 698,
+  "en": "guardian-of-alola",
+  "es": "Cólera del Guardián",
+  "type": "fairy",
+  "power": null
+ },
+ {
+  "id": 699,
+  "en": "soul-stealing-7-star-strike",
+  "es": "Constelación Robaalmas",
+  "type": "ghost",
+  "power": 195
+ },
+ {
+  "id": 700,
+  "en": "stoked-sparksurfer",
+  "es": "Surfeo Galvánico",
+  "type": "electric",
+  "power": 175
+ },
+ {
+  "id": 701,
+  "en": "pulverizing-pancake",
+  "es": "Arrojo Intempestivo",
+  "type": "normal",
+  "power": 210
+ },
+ {
+  "id": 702,
+  "en": "extreme-evoboost",
+  "es": "Novena Potencia",
+  "type": "normal",
+  "power": null
+ },
+ {
+  "id": 703,
+  "en": "genesis-supernova",
+  "es": "Supernova Original",
+  "type": "psychic",
+  "power": 185
+ },
+ {
+  "id": 704,
+  "en": "shell-trap",
+  "es": "Coraza Trampa",
+  "type": "fire",
+  "power": 150
+ },
+ {
+  "id": 705,
+  "en": "fleur-cannon",
+  "es": "Cañón Floral",
+  "type": "fairy",
+  "power": 130
+ },
+ {
+  "id": 706,
+  "en": "psychic-fangs",
+  "es": "Psicocolmillo",
+  "type": "psychic",
+  "power": 85
+ },
+ {
+  "id": 707,
+  "en": "stomping-tantrum",
+  "es": "Pataleta",
+  "type": "ground",
+  "power": 75
+ },
+ {
+  "id": 708,
+  "en": "shadow-bone",
+  "es": "Hueso Sombrío",
+  "type": "ghost",
+  "power": 85
+ },
+ {
+  "id": 709,
+  "en": "accelerock",
+  "es": "Roca Veloz",
+  "type": "rock",
+  "power": 40
+ },
+ {
+  "id": 710,
+  "en": "liquidation",
+  "es": "Hidroariete",
+  "type": "water",
+  "power": 85
+ },
+ {
+  "id": 711,
+  "en": "prismatic-laser",
+  "es": "Láser Prisma",
+  "type": "psychic",
+  "power": 160
+ },
+ {
+  "id": 712,
+  "en": "spectral-thief",
+  "es": "Robasombra",
+  "type": "ghost",
+  "power": 90
+ },
+ {
+  "id": 713,
+  "en": "sunsteel-strike",
+  "es": "Meteoimpacto",
+  "type": "steel",
+  "power": 100
+ },
+ {
+  "id": 714,
+  "en": "moongeist-beam",
+  "es": "Rayo Umbrío",
+  "type": "ghost",
+  "power": 100
+ },
+ {
+  "id": 715,
+  "en": "tearful-look",
+  "es": "Ojos Llorosos",
+  "type": "normal",
+  "power": null
+ },
+ {
+  "id": 716,
+  "en": "zing-zap",
+  "es": "Electropunzada",
+  "type": "electric",
+  "power": 80
+ },
+ {
+  "id": 717,
+  "en": "natures-madness",
+  "es": "Furia Natural",
+  "type": "fairy",
+  "power": null
+ },
+ {
+  "id": 718,
+  "en": "multi-attack",
+  "es": "Multiataque",
+  "type": "normal",
+  "power": 120
+ },
+ {
+  "id": 719,
+  "en": "10-000-000-volt-thunderbolt",
+  "es": "Gigarrayo Fulminante",
+  "type": "electric",
+  "power": 195
+ },
+ {
+  "id": 720,
+  "en": "mind-blown",
+  "es": "Cabeza Sorpresa",
+  "type": "fire",
+  "power": 150
+ },
+ {
+  "id": 721,
+  "en": "plasma-fists",
+  "es": "Puños Plasma",
+  "type": "electric",
+  "power": 100
+ },
+ {
+  "id": 722,
+  "en": "photon-geyser",
+  "es": "Géiser Fotónico",
+  "type": "psychic",
+  "power": 100
+ },
+ {
+  "id": 723,
+  "en": "light-that-burns-the-sky",
+  "es": "Fotodestrucción Apocalíptica",
+  "type": "psychic",
+  "power": 200
+ },
+ {
+  "id": 724,
+  "en": "searing-sunraze-smash",
+  "es": "Embestida Solar",
+  "type": "steel",
+  "power": 200
+ },
+ {
+  "id": 725,
+  "en": "menacing-moonraze-maelstrom",
+  "es": "Deflagración Lunar",
+  "type": "ghost",
+  "power": 200
+ },
+ {
+  "id": 726,
+  "en": "lets-snuggle-forever",
+  "es": "Somanta Amistosa",
+  "type": "fairy",
+  "power": 190
+ },
+ {
+  "id": 727,
+  "en": "splintered-stormshards",
+  "es": "Tempestad Rocosa",
+  "type": "rock",
+  "power": 190
+ },
+ {
+  "id": 728,
+  "en": "clangorous-soulblaze",
+  "es": "Estruendo Implacable",
+  "type": "dragon",
+  "power": 185
+ },
+ {
+  "id": 729,
+  "en": "zippy-zap",
+  "es": "Pikaturbo",
+  "type": "electric",
+  "power": 80
+ },
+ {
+  "id": 730,
+  "en": "splishy-splash",
+  "es": "Salpikasurf",
+  "type": "water",
+  "power": 90
+ },
+ {
+  "id": 731,
+  "en": "floaty-fall",
+  "es": "Pikapicado",
+  "type": "flying",
+  "power": 90
+ },
+ {
+  "id": 732,
+  "en": "pika-papow",
+  "es": "Pikatormenta",
+  "type": "electric",
+  "power": null
+ },
+ {
+  "id": 733,
+  "en": "bouncy-bubble",
+  "es": "Vapodrenaje",
+  "type": "water",
+  "power": 60
+ },
+ {
+  "id": 734,
+  "en": "buzzy-buzz",
+  "es": "Joltioparálisis",
+  "type": "electric",
+  "power": 60
+ },
+ {
+  "id": 735,
+  "en": "sizzly-slide",
+  "es": "Flarembestida",
+  "type": "fire",
+  "power": 60
+ },
+ {
+  "id": 736,
+  "en": "glitzy-glow",
+  "es": "Espeaura",
+  "type": "psychic",
+  "power": 80
+ },
+ {
+  "id": 737,
+  "en": "baddy-bad",
+  "es": "Umbreozona",
+  "type": "dark",
+  "power": 80
+ },
+ {
+  "id": 738,
+  "en": "sappy-seed",
+  "es": "Leafitobombas",
+  "type": "grass",
+  "power": 100
+ },
+ {
+  "id": 739,
+  "en": "freezy-frost",
+  "es": "Glaceoprisma",
+  "type": "ice",
+  "power": 100
+ },
+ {
+  "id": 740,
+  "en": "sparkly-swirl",
+  "es": "Sylveotornado",
+  "type": "fairy",
+  "power": 120
+ },
+ {
+  "id": 741,
+  "en": "veevee-volley",
+  "es": "Eevimpacto",
+  "type": "normal",
+  "power": null
+ },
+ {
+  "id": 742,
+  "en": "double-iron-bash",
+  "es": "Ferropuño Doble",
+  "type": "steel",
+  "power": 60
+ },
+ {
+  "id": 743,
+  "en": "max-guard",
+  "es": "Maxibarrera",
+  "type": "normal",
+  "power": null
+ },
+ {
+  "id": 744,
+  "en": "dynamax-cannon",
+  "es": "Cañón Dinamax",
+  "type": "dragon",
+  "power": 100
+ },
+ {
+  "id": 745,
+  "en": "snipe-shot",
+  "es": "Disparo Certero",
+  "type": "water",
+  "power": 80
+ },
+ {
+  "id": 746,
+  "en": "jaw-lock",
+  "es": "Presa Maxilar",
+  "type": "dark",
+  "power": 80
+ },
+ {
+  "id": 747,
+  "en": "stuff-cheeks",
+  "es": "Atiborramiento",
+  "type": "normal",
+  "power": null
+ },
+ {
+  "id": 748,
+  "en": "no-retreat",
+  "es": "Bastión Final",
+  "type": "fighting",
+  "power": null
+ },
+ {
+  "id": 749,
+  "en": "tar-shot",
+  "es": "Alquitranazo",
+  "type": "rock",
+  "power": null
+ },
+ {
+  "id": 750,
+  "en": "magic-powder",
+  "es": "Polvo Mágico",
+  "type": "psychic",
+  "power": null
+ },
+ {
+  "id": 751,
+  "en": "dragon-darts",
+  "es": "Dracoflechas",
+  "type": "dragon",
+  "power": 50
+ },
+ {
+  "id": 752,
+  "en": "teatime",
+  "es": "Hora del Té",
+  "type": "normal",
+  "power": null
+ },
+ {
+  "id": 753,
+  "en": "octolock",
+  "es": "Octopresa",
+  "type": "fighting",
+  "power": null
+ },
+ {
+  "id": 754,
+  "en": "bolt-beak",
+  "es": "Electropico",
+  "type": "electric",
+  "power": 85
+ },
+ {
+  "id": 755,
+  "en": "fishious-rend",
+  "es": "Branquibocado",
+  "type": "water",
+  "power": 85
+ },
+ {
+  "id": 756,
+  "en": "court-change",
+  "es": "Cambio de Cancha",
+  "type": "normal",
+  "power": null
+ },
+ {
+  "id": 757,
+  "en": "max-flare",
+  "es": "Maxignición",
+  "type": "fire",
+  "power": 100
+ },
+ {
+  "id": 758,
+  "en": "max-flutterby",
+  "es": "Maxinsecto",
+  "type": "bug",
+  "power": 10
+ },
+ {
+  "id": 759,
+  "en": "max-lightning",
+  "es": "Maxitormenta",
+  "type": "electric",
+  "power": 10
+ },
+ {
+  "id": 760,
+  "en": "max-strike",
+  "es": "Maxiataque",
+  "type": "normal",
+  "power": 10
+ },
+ {
+  "id": 761,
+  "en": "max-knuckle",
+  "es": "Maxipuño",
+  "type": "fighting",
+  "power": 10
+ },
+ {
+  "id": 762,
+  "en": "max-phantasm",
+  "es": "Maxiespectro",
+  "type": "ghost",
+  "power": 10
+ },
+ {
+  "id": 763,
+  "en": "max-hailstorm",
+  "es": "Maxihelada",
+  "type": "ice",
+  "power": 10
+ },
+ {
+  "id": 764,
+  "en": "max-ooze",
+  "es": "Maxiácido",
+  "type": "poison",
+  "power": 10
+ },
+ {
+  "id": 765,
+  "en": "max-geyser",
+  "es": "Maxichorro",
+  "type": "water",
+  "power": 10
+ },
+ {
+  "id": 766,
+  "en": "max-airstream",
+  "es": "Maxiciclón",
+  "type": "flying",
+  "power": 10
+ },
+ {
+  "id": 767,
+  "en": "max-starfall",
+  "es": "Maxiestela",
+  "type": "fairy",
+  "power": 10
+ },
+ {
+  "id": 768,
+  "en": "max-wyrmwind",
+  "es": "Maxidraco",
+  "type": "dragon",
+  "power": 10
+ },
+ {
+  "id": 769,
+  "en": "max-mindstorm",
+  "es": "Maxionda",
+  "type": "psychic",
+  "power": 10
+ },
+ {
+  "id": 770,
+  "en": "max-rockfall",
+  "es": "Maxilito",
+  "type": "rock",
+  "power": 10
+ },
+ {
+  "id": 771,
+  "en": "max-quake",
+  "es": "Maxitemblor",
+  "type": "ground",
+  "power": 10
+ },
+ {
+  "id": 772,
+  "en": "max-darkness",
+  "es": "Maxisombra",
+  "type": "dark",
+  "power": 10
+ },
+ {
+  "id": 773,
+  "en": "max-overgrowth",
+  "es": "Maxiflora",
+  "type": "grass",
+  "power": 10
+ },
+ {
+  "id": 774,
+  "en": "max-steelspike",
+  "es": "Maximetal",
+  "type": "steel",
+  "power": 10
+ },
+ {
+  "id": 775,
+  "en": "clangorous-soul",
+  "es": "Estruendo Escama",
+  "type": "dragon",
+  "power": null
+ },
+ {
+  "id": 776,
+  "en": "body-press",
+  "es": "Plancha Corporal",
+  "type": "fighting",
+  "power": 80
+ },
+ {
+  "id": 777,
+  "en": "decorate",
+  "es": "Decoración",
+  "type": "fairy",
+  "power": null
+ },
+ {
+  "id": 778,
+  "en": "drum-beating",
+  "es": "Batería Asalto",
+  "type": "grass",
+  "power": 80
+ },
+ {
+  "id": 779,
+  "en": "snap-trap",
+  "es": "Cepo",
+  "type": "grass",
+  "power": 35
+ },
+ {
+  "id": 780,
+  "en": "pyro-ball",
+  "es": "Balón Ígneo",
+  "type": "fire",
+  "power": 120
+ },
+ {
+  "id": 781,
+  "en": "behemoth-blade",
+  "es": "Tajo Supremo",
+  "type": "steel",
+  "power": 100
+ },
+ {
+  "id": 782,
+  "en": "behemoth-bash",
+  "es": "Embate Supremo",
+  "type": "steel",
+  "power": 100
+ },
+ {
+  "id": 783,
+  "en": "aura-wheel",
+  "es": "Rueda Aural",
+  "type": "electric",
+  "power": 110
+ },
+ {
+  "id": 784,
+  "en": "breaking-swipe",
+  "es": "Vasto Impacto",
+  "type": "dragon",
+  "power": 60
+ },
+ {
+  "id": 785,
+  "en": "branch-poke",
+  "es": "Punzada Rama",
+  "type": "grass",
+  "power": 40
+ },
+ {
+  "id": 786,
+  "en": "overdrive",
+  "es": "Amplificador",
+  "type": "electric",
+  "power": 80
+ },
+ {
+  "id": 787,
+  "en": "apple-acid",
+  "es": "Ácido Málico",
+  "type": "grass",
+  "power": 80
+ },
+ {
+  "id": 788,
+  "en": "grav-apple",
+  "es": "Fuerza G",
+  "type": "grass",
+  "power": 80
+ },
+ {
+  "id": 789,
+  "en": "spirit-break",
+  "es": "Choque Anímico",
+  "type": "fairy",
+  "power": 75
+ },
+ {
+  "id": 790,
+  "en": "strange-steam",
+  "es": "Cautivapor",
+  "type": "fairy",
+  "power": 90
+ },
+ {
+  "id": 791,
+  "en": "life-dew",
+  "es": "Gota Vital",
+  "type": "water",
+  "power": null
+ },
+ {
+  "id": 792,
+  "en": "obstruct",
+  "es": "Obstrucción",
+  "type": "dark",
+  "power": null
+ },
+ {
+  "id": 793,
+  "en": "false-surrender",
+  "es": "Irreverencia",
+  "type": "dark",
+  "power": 80
+ },
+ {
+  "id": 794,
+  "en": "meteor-assault",
+  "es": "Asalto Estelar",
+  "type": "fighting",
+  "power": 150
+ },
+ {
+  "id": 795,
+  "en": "eternabeam",
+  "es": "Rayo Infinito",
+  "type": "dragon",
+  "power": 160
+ },
+ {
+  "id": 796,
+  "en": "steel-beam",
+  "es": "Metaláser",
+  "type": "steel",
+  "power": 140
+ },
+ {
+  "id": 797,
+  "en": "expanding-force",
+  "es": "Vasta Fuerza",
+  "type": "psychic",
+  "power": 80
+ },
+ {
+  "id": 798,
+  "en": "steel-roller",
+  "es": "Allanador Férreo",
+  "type": "steel",
+  "power": 130
+ },
+ {
+  "id": 799,
+  "en": "scale-shot",
+  "es": "Ráfaga Escamas",
+  "type": "dragon",
+  "power": 25
+ },
+ {
+  "id": 800,
+  "en": "meteor-beam",
+  "es": "Rayo Meteórico",
+  "type": "rock",
+  "power": 120
+ },
+ {
+  "id": 801,
+  "en": "shell-side-arm",
+  "es": "Moluscañón",
+  "type": "poison",
+  "power": 90
+ },
+ {
+  "id": 802,
+  "en": "misty-explosion",
+  "es": "Bruma Explosiva",
+  "type": "fairy",
+  "power": 100
+ },
+ {
+  "id": 803,
+  "en": "grassy-glide",
+  "es": "Fitoimpulso",
+  "type": "grass",
+  "power": 55
+ },
+ {
+  "id": 804,
+  "en": "rising-voltage",
+  "es": "Alto Voltaje",
+  "type": "electric",
+  "power": 70
+ },
+ {
+  "id": 805,
+  "en": "terrain-pulse",
+  "es": "Pulso de Campo",
+  "type": "normal",
+  "power": 50
+ },
+ {
+  "id": 806,
+  "en": "skitter-smack",
+  "es": "Golpe Rastrero",
+  "type": "bug",
+  "power": 70
+ },
+ {
+  "id": 807,
+  "en": "burning-jealousy",
+  "es": "Envidia Ardiente",
+  "type": "fire",
+  "power": 70
+ },
+ {
+  "id": 808,
+  "en": "lash-out",
+  "es": "Desahogo",
+  "type": "dark",
+  "power": 75
+ },
+ {
+  "id": 809,
+  "en": "poltergeist",
+  "es": "Poltergeist",
+  "type": "ghost",
+  "power": 110
+ },
+ {
+  "id": 810,
+  "en": "corrosive-gas",
+  "es": "Gas Corrosivo",
+  "type": "poison",
+  "power": null
+ },
+ {
+  "id": 811,
+  "en": "coaching",
+  "es": "Motivación",
+  "type": "fighting",
+  "power": null
+ },
+ {
+  "id": 812,
+  "en": "flip-turn",
+  "es": "Viraje",
+  "type": "water",
+  "power": 60
+ },
+ {
+  "id": 813,
+  "en": "triple-axel",
+  "es": "Triple Axel",
+  "type": "ice",
+  "power": 20
+ },
+ {
+  "id": 814,
+  "en": "dual-wingbeat",
+  "es": "Ala Bis",
+  "type": "flying",
+  "power": 40
+ },
+ {
+  "id": 815,
+  "en": "scorching-sands",
+  "es": "Arenas Ardientes",
+  "type": "ground",
+  "power": 70
+ },
+ {
+  "id": 816,
+  "en": "jungle-healing",
+  "es": "Cura Selvática",
+  "type": "grass",
+  "power": null
+ },
+ {
+  "id": 817,
+  "en": "wicked-blow",
+  "es": "Golpe Oscuro",
+  "type": "dark",
+  "power": 75
+ },
+ {
+  "id": 818,
+  "en": "surging-strikes",
+  "es": "Azote Torrencial",
+  "type": "water",
+  "power": 25
+ },
+ {
+  "id": 819,
+  "en": "thunder-cage",
+  "es": "Electrojaula",
+  "type": "electric",
+  "power": 80
+ },
+ {
+  "id": 820,
+  "en": "dragon-energy",
+  "es": "Dracoenergía",
+  "type": "dragon",
+  "power": 150
+ },
+ {
+  "id": 821,
+  "en": "freezing-glare",
+  "es": "Mirada Heladora",
+  "type": "psychic",
+  "power": 90
+ },
+ {
+  "id": 822,
+  "en": "fiery-wrath",
+  "es": "Furia Candente",
+  "type": "dark",
+  "power": 90
+ },
+ {
+  "id": 823,
+  "en": "thunderous-kick",
+  "es": "Patada Relámpago",
+  "type": "fighting",
+  "power": 90
+ },
+ {
+  "id": 824,
+  "en": "glacial-lance",
+  "es": "Lanza Glacial",
+  "type": "ice",
+  "power": 120
+ },
+ {
+  "id": 825,
+  "en": "astral-barrage",
+  "es": "Orbes Espectro",
+  "type": "ghost",
+  "power": 120
+ },
+ {
+  "id": 826,
+  "en": "eerie-spell",
+  "es": "Conjuro Funesto",
+  "type": "psychic",
+  "power": 80
+ },
+ {
+  "id": 827,
+  "en": "dire-claw",
+  "es": "Garra Nociva",
+  "type": "poison",
+  "power": 80
+ },
+ {
+  "id": 828,
+  "en": "psyshield-bash",
+  "es": "Asalto Barrera",
+  "type": "psychic",
+  "power": 70
+ },
+ {
+  "id": 829,
+  "en": "power-shift",
+  "es": "Cambiapoder",
+  "type": "normal",
+  "power": 0
+ },
+ {
+  "id": 830,
+  "en": "stone-axe",
+  "es": "Hachazo Pétreo",
+  "type": "rock",
+  "power": 65
+ },
+ {
+  "id": 831,
+  "en": "springtide-storm",
+  "es": "Ciclón Primavera",
+  "type": "fairy",
+  "power": 100
+ },
+ {
+  "id": 832,
+  "en": "mystical-power",
+  "es": "Poder Místico",
+  "type": "psychic",
+  "power": 70
+ },
+ {
+  "id": 833,
+  "en": "raging-fury",
+  "es": "Erupción de Ira",
+  "type": "fire",
+  "power": 120
+ },
+ {
+  "id": 834,
+  "en": "wave-crash",
+  "es": "Envite Acuático",
+  "type": "water",
+  "power": 120
+ },
+ {
+  "id": 835,
+  "en": "chloroblast",
+  "es": "Clorofiláser",
+  "type": "grass",
+  "power": 150
+ },
+ {
+  "id": 836,
+  "en": "mountain-gale",
+  "es": "Viento Carámbano",
+  "type": "ice",
+  "power": 100
+ },
+ {
+  "id": 837,
+  "en": "victory-dance",
+  "es": "Danza Triunfal",
+  "type": "fighting",
+  "power": 0
+ },
+ {
+  "id": 838,
+  "en": "headlong-rush",
+  "es": "Arremetida",
+  "type": "ground",
+  "power": 120
+ },
+ {
+  "id": 839,
+  "en": "barb-barrage",
+  "es": "Mil Púas Tóxicas",
+  "type": "poison",
+  "power": 60
+ },
+ {
+  "id": 840,
+  "en": "esper-wing",
+  "es": "Ala Aural",
+  "type": "psychic",
+  "power": 80
+ },
+ {
+  "id": 841,
+  "en": "bitter-malice",
+  "es": "Rencor Reprimido",
+  "type": "ghost",
+  "power": 75
+ },
+ {
+  "id": 842,
+  "en": "shelter",
+  "es": "Retracción",
+  "type": "steel",
+  "power": 0
+ },
+ {
+  "id": 843,
+  "en": "triple-arrows",
+  "es": "Triple Flecha",
+  "type": "fighting",
+  "power": 90
+ },
+ {
+  "id": 844,
+  "en": "infernal-parade",
+  "es": "Marcha Espectral",
+  "type": "ghost",
+  "power": 60
+ },
+ {
+  "id": 845,
+  "en": "ceaseless-edge",
+  "es": "Tajo Metralla",
+  "type": "dark",
+  "power": 65
+ },
+ {
+  "id": 846,
+  "en": "bleakwind-storm",
+  "es": "Vendaval Gélido",
+  "type": "flying",
+  "power": 100
+ },
+ {
+  "id": 847,
+  "en": "wildbolt-storm",
+  "es": "Electormenta",
+  "type": "electric",
+  "power": 100
+ },
+ {
+  "id": 848,
+  "en": "sandsear-storm",
+  "es": "Simún de Arena",
+  "type": "ground",
+  "power": 100
+ },
+ {
+  "id": 849,
+  "en": "lunar-blessing",
+  "es": "Plegaria Lunar",
+  "type": "psychic",
+  "power": 0
+ },
+ {
+  "id": 850,
+  "en": "take-heart",
+  "es": "Bálsamo Osado",
+  "type": "psychic",
+  "power": 0
+ },
+ {
+  "id": 851,
+  "en": "tera-blast",
+  "es": "Teraexplosión",
+  "type": "normal",
+  "power": 80
+ },
+ {
+  "id": 852,
+  "en": "silk-trap",
+  "es": "Telatrampa",
+  "type": "bug",
+  "power": 0
+ },
+ {
+  "id": 853,
+  "en": "axe-kick",
+  "es": "Patada Hacha",
+  "type": "fighting",
+  "power": 120
+ },
+ {
+  "id": 854,
+  "en": "last-respects",
+  "es": "Homenaje Póstumo",
+  "type": "ghost",
+  "power": 50
+ },
+ {
+  "id": 855,
+  "en": "lumina-crash",
+  "es": "Fotocolisión",
+  "type": "psychic",
+  "power": 80
+ },
+ {
+  "id": 856,
+  "en": "order-up",
+  "es": "Oído Cocina",
+  "type": "dragon",
+  "power": 80
+ },
+ {
+  "id": 857,
+  "en": "jet-punch",
+  "es": "Puño Jet",
+  "type": "water",
+  "power": 60
+ },
+ {
+  "id": 858,
+  "en": "spicy-extract",
+  "es": "Extracto Picante",
+  "type": "grass",
+  "power": 0
+ },
+ {
+  "id": 859,
+  "en": "spin-out",
+  "es": "Quemarrueda",
+  "type": "steel",
+  "power": 100
+ },
+ {
+  "id": 860,
+  "en": "population-bomb",
+  "es": "Proliferación",
+  "type": "normal",
+  "power": 20
+ },
+ {
+  "id": 861,
+  "en": "ice-spinner",
+  "es": "Pirueta Helada",
+  "type": "ice",
+  "power": 80
+ },
+ {
+  "id": 862,
+  "en": "glaive-rush",
+  "es": "Asalto Espadón",
+  "type": "dragon",
+  "power": 120
+ },
+ {
+  "id": 863,
+  "en": "revival-blessing",
+  "es": "Plegaria Vital",
+  "type": "normal",
+  "power": 0
+ },
+ {
+  "id": 864,
+  "en": "salt-cure",
+  "es": "Salazón",
+  "type": "rock",
+  "power": 40
+ },
+ {
+  "id": 865,
+  "en": "triple-dive",
+  "es": "Triple Inmersión",
+  "type": "water",
+  "power": 30
+ },
+ {
+  "id": 866,
+  "en": "mortal-spin",
+  "es": "Giro Mortífero",
+  "type": "poison",
+  "power": 30
+ },
+ {
+  "id": 867,
+  "en": "doodle",
+  "es": "Decalcomanía",
+  "type": "normal",
+  "power": 0
+ },
+ {
+  "id": 868,
+  "en": "fillet-away",
+  "es": "Deslome",
+  "type": "normal",
+  "power": 0
+ },
+ {
+  "id": 869,
+  "en": "kowtow-cleave",
+  "es": "Genufendiente",
+  "type": "dark",
+  "power": 85
+ },
+ {
+  "id": 870,
+  "en": "flower-trick",
+  "es": "Truco Floral",
+  "type": "grass",
+  "power": 70
+ },
+ {
+  "id": 871,
+  "en": "torch-song",
+  "es": "Canto Ardiente",
+  "type": "fire",
+  "power": 80
+ },
+ {
+  "id": 872,
+  "en": "aqua-step",
+  "es": "Danza Acuática",
+  "type": "water",
+  "power": 80
+ },
+ {
+  "id": 873,
+  "en": "raging-bull",
+  "es": "Furia Taurina",
+  "type": "normal",
+  "power": 90
+ },
+ {
+  "id": 874,
+  "en": "make-it-rain",
+  "es": "Fiebre Dorada",
+  "type": "steel",
+  "power": 120
+ },
+ {
+  "id": 875,
+  "en": "psyblade",
+  "es": "Psicohojas",
+  "type": "psychic",
+  "power": 80
+ },
+ {
+  "id": 876,
+  "en": "hydro-steam",
+  "es": "Hidrovapor",
+  "type": "water",
+  "power": 80
+ },
+ {
+  "id": 877,
+  "en": "ruination",
+  "es": "Calamidad",
+  "type": "dark",
+  "power": 1
+ },
+ {
+  "id": 878,
+  "en": "collision-course",
+  "es": "Nitrochoque",
+  "type": "fighting",
+  "power": 100
+ },
+ {
+  "id": 879,
+  "en": "electro-drift",
+  "es": "Electroderrape",
+  "type": "electric",
+  "power": 100
+ },
+ {
+  "id": 880,
+  "en": "shed-tail",
+  "es": "Autotomía",
+  "type": "normal",
+  "power": 0
+ },
+ {
+  "id": 881,
+  "en": "chilly-reception",
+  "es": "Fría Acogida",
+  "type": "ice",
+  "power": 0
+ },
+ {
+  "id": 882,
+  "en": "tidy-up",
+  "es": "Limpieza General",
+  "type": "normal",
+  "power": 0
+ },
+ {
+  "id": 883,
+  "en": "snowscape",
+  "es": "Paisaje Nevado",
+  "type": "ice",
+  "power": 0
+ },
+ {
+  "id": 884,
+  "en": "pounce",
+  "es": "Brinco",
+  "type": "bug",
+  "power": 50
+ },
+ {
+  "id": 885,
+  "en": "trailblaze",
+  "es": "Abrecaminos",
+  "type": "grass",
+  "power": 50
+ },
+ {
+  "id": 886,
+  "en": "chilling-water",
+  "es": "Agua Fría",
+  "type": "water",
+  "power": 50
+ },
+ {
+  "id": 887,
+  "en": "hyper-drill",
+  "es": "Hipertaladro",
+  "type": "normal",
+  "power": 100
+ },
+ {
+  "id": 888,
+  "en": "twin-beam",
+  "es": "Láser Doble",
+  "type": "psychic",
+  "power": 40
+ },
+ {
+  "id": 889,
+  "en": "rage-fist",
+  "es": "Puño Furia",
+  "type": "ghost",
+  "power": 50
+ },
+ {
+  "id": 890,
+  "en": "armor-cannon",
+  "es": "Cañón Armadura",
+  "type": "fire",
+  "power": 120
+ },
+ {
+  "id": 891,
+  "en": "bitter-blade",
+  "es": "Espada Lamento",
+  "type": "fire",
+  "power": 90
+ },
+ {
+  "id": 892,
+  "en": "double-shock",
+  "es": "Electropalmas",
+  "type": "electric",
+  "power": 120
+ },
+ {
+  "id": 893,
+  "en": "gigaton-hammer",
+  "es": "Martillo Colosal",
+  "type": "steel",
+  "power": 160
+ },
+ {
+  "id": 894,
+  "en": "comeuppance",
+  "es": "Resarcimiento",
+  "type": "dark",
+  "power": 1
+ },
+ {
+  "id": 895,
+  "en": "aqua-cutter",
+  "es": "Tajo Acuático",
+  "type": "water",
+  "power": 70
+ },
+ {
+  "id": 896,
+  "en": "blazing-torque",
+  "es": "Pirochoque",
+  "type": "fire",
+  "power": 80
+ },
+ {
+  "id": 897,
+  "en": "wicked-torque",
+  "es": "Ominochoque",
+  "type": "dark",
+  "power": 80
+ },
+ {
+  "id": 898,
+  "en": "noxious-torque",
+  "es": "Ponzochoque",
+  "type": "poison",
+  "power": 100
+ },
+ {
+  "id": 899,
+  "en": "combat-torque",
+  "es": "Pugnachoque",
+  "type": "fighting",
+  "power": 100
+ },
+ {
+  "id": 900,
+  "en": "magical-torque",
+  "es": "Feerichoque",
+  "type": "fairy",
+  "power": 100
+ },
+ {
+  "id": 901,
+  "en": "blood-moon",
+  "es": "Luna Roja",
+  "type": "normal",
+  "power": 140
+ },
+ {
+  "id": 902,
+  "en": "matcha-gotcha",
+  "es": "Cañón Batidor",
+  "type": "grass",
+  "power": 80
+ },
+ {
+  "id": 903,
+  "en": "syrup-bomb",
+  "es": "Bomba Caramelo",
+  "type": "grass",
+  "power": 60
+ },
+ {
+  "id": 904,
+  "en": "ivy-cudgel",
+  "es": "Garrote Liana",
+  "type": "grass",
+  "power": 100
+ },
+ {
+  "id": 905,
+  "en": "electro-shot",
+  "es": "Electrorrayo",
+  "type": "electric",
+  "power": 130
+ },
+ {
+  "id": 906,
+  "en": "tera-starstorm",
+  "es": "Teraclúster",
+  "type": "normal",
+  "power": 120
+ },
+ {
+  "id": 907,
+  "en": "fickle-beam",
+  "es": "Láser Veleidoso",
+  "type": "dragon",
+  "power": 80
+ },
+ {
+  "id": 908,
+  "en": "burning-bulwark",
+  "es": "Llama Protectora",
+  "type": "fire",
+  "power": 0
+ },
+ {
+  "id": 909,
+  "en": "thunderclap",
+  "es": "Relámpago Súbito",
+  "type": "electric",
+  "power": 70
+ },
+ {
+  "id": 910,
+  "en": "mighty-cleave",
+  "es": "Filo Potente",
+  "type": "rock",
+  "power": 95
+ },
+ {
+  "id": 911,
+  "en": "tachyon-cutter",
+  "es": "Tajo Taquión",
+  "type": "steel",
+  "power": 50
+ },
+ {
+  "id": 912,
+  "en": "hard-press",
+  "es": "Prensa Metálica",
+  "type": "steel",
+  "power": 0
+ },
+ {
+  "id": 913,
+  "en": "dragon-cheer",
+  "es": "Bramido Dragón",
+  "type": "dragon",
+  "power": 0
+ },
+ {
+  "id": 914,
+  "en": "alluring-voice",
+  "es": "Canto Encantador",
+  "type": "fairy",
+  "power": 80
+ },
+ {
+  "id": 915,
+  "en": "temper-flare",
+  "es": "Cólera Ardiente",
+  "type": "fire",
+  "power": 75
+ },
+ {
+  "id": 916,
+  "en": "supercell-slam",
+  "es": "Plancha Voltaica",
+  "type": "electric",
+  "power": 100
+ },
+ {
+  "id": 917,
+  "en": "psychic-noise",
+  "es": "Psicorruido",
+  "type": "psychic",
+  "power": 75
+ },
+ {
+  "id": 918,
+  "en": "upper-hand",
+  "es": "Palma Rauda",
+  "type": "fighting",
+  "power": 65
+ },
+ {
+  "id": 919,
+  "en": "malignant-chain",
+  "es": "Cadena Virulenta",
+  "type": "poison",
+  "power": 100
+ },
+ {
+  "id": 920,
+  "en": "nihil-light",
+  "es": "Luz Devastadora",
+  "type": "dragon",
+  "power": 100
+ }
+]

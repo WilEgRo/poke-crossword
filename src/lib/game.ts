@@ -19,7 +19,7 @@
  * - Sin límite de tiempo. Autoguardado en localStorage e historial
  *   local de partidas. Sin publicidad, sin login, sin tracking.
  */
-import { cellKey, wordCells, type PlacedWord, type Puzzle } from './crossword'
+import { cellKey, wordCells, type Difficulty, type PlacedWord, type Puzzle } from './crossword'
 
 export interface HistoryEntry {
   id: string
@@ -57,9 +57,12 @@ export interface GameState {
   finished: boolean
   startedAt: string
   generation: number
+  /** Dificultad con la que se generó el tablero (tamaño). Las
+      partidas viejas no la tienen: se normalizan a 'medio'. */
+  difficulty: Difficulty
 }
 
-export const SAVE_KEY = 'poke-crossword:save:v5'
+export const SAVE_KEY = 'poke-crossword:save:v6'
 export const HISTORY_KEY = 'poke-crossword:history:v1'
 export const DECK_SIZE = 5
 
@@ -89,7 +92,7 @@ export function drawDeck(puzzle: Puzzle, filled: Record<string, string>): string
   return shuffle(remainingLetters(puzzle, filled)).slice(0, DECK_SIZE)
 }
 
-export function createGame(puzzle: Puzzle, generation: number): GameState {
+export function createGame(puzzle: Puzzle, generation: number, difficulty: Difficulty = 'medio'): GameState {
   const filled: Record<string, string> = {}
   return {
     puzzle,
@@ -111,6 +114,7 @@ export function createGame(puzzle: Puzzle, generation: number): GameState {
     finished: false,
     startedAt: new Date().toISOString(),
     generation,
+    difficulty,
   }
 }
 
@@ -523,6 +527,13 @@ export function loadGame(): GameState | null {
       wordHintUses: parsed.wordHintUses ?? 1,
       swapUses: parsed.swapUses ?? 1,
       plusUses: parsed.plusUses ?? 1,
+      // La clave pasó a v6: las partidas v5 (siempre 10x10) no se
+      // cargan con esta clave; el fallback cubre cualquier guardado
+      // sin dificultad, que se toma como 'medio'.
+      difficulty:
+        parsed.difficulty === 'facil' || parsed.difficulty === 'medio' || parsed.difficulty === 'dificil'
+          ? parsed.difficulty
+          : 'medio',
     }
   } catch {
     return null

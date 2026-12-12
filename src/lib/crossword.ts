@@ -34,56 +34,56 @@
  *    texto corto (p. ej. "TIPO BICHO"). El nombre solo se revela
  *    cuando la palabra está completa.
  * 5. PLANTILLAS CORREGIDAS (2026-12-12, corrección de Wilson a las
- *    plantillas de bandas): el tablero es 10x10 y se llena al 100%:
- *    cada celda es letra o pista, cero casillas nulas. La fila 0 es
- *    TODA casillas de pista SOLO verticales (▼), salvo la (0,0),
- *    que es el LOGO (por ahora un marcador; después Wilson sube ahí
- *    una torre/imagen). La columna 0 es TODA casillas de pista SOLO
+ *    plantillas de bandas): el tablero se llena al 100%: cada celda
+ *    es letra o pista, cero casillas nulas. La fila 0 es TODA
+ *    casillas de pista SOLO verticales (▼), salvo la (0,0), que es
+ *    el LOGO (por ahora un marcador; después Wilson sube ahí una
+ *    torre/imagen). La columna 0 es TODA casillas de pista SOLO
  *    horizontales (▶), salvo la (0,0). NO hay preguntas verticales
- *    en la columna 1: las plantillas de bandas violaban esto (sus
- *    celdas (2,0), (4,0)... eran letras de palabras verticales de
- *    1 letra con su pista en la columna 0) y saturaban el tablero
- *    con ~45 respuestas de 1 letra. Las plantillas nuevas tienen
- *    4-6 pistas interiores POCAS y dispersas (nunca una fila entera
- *    de pistas en el medio: no se puede cerrar en el medio con un
- *    techo de solo preguntas), huecos en su mayoría LARGOS (5 a 9
- *    letras, para darle dificultad), MÁXIMO 2 huecos de 1 letra y
- *    MÁXIMO 3 de 2 por tablero, y ningún hueco de 3. Una palabra
- *    puede terminar antes del borde y la siguiente celda es una
- *    pista (p. ej. una palabra de 9 termina en la columna 9 y la
- *    10 es una pregunta).
+ *    en la columna 1. Las plantillas tienen 4-6 pistas interiores
+ *    POCAS y dispersas (nunca una fila entera de pistas en el
+ *    medio: no se puede cerrar en el medio con un techo de solo
+ *    preguntas), huecos en su mayoría LARGOS (5 a 9 letras, para
+ *    darle dificultad), MÁXIMO 4 huecos de 1 letra y MÁXIMO 3 de
+ *    2 por tablero, y ningún hueco de 3 ni de 4. Una palabra puede
+ *    terminar antes del borde y la siguiente celda es una pista
+ *    (p. ej. una palabra de 9 termina en la columna 9 y la 10 es
+ *    una pregunta).
  * 6. ABREVIATURAS (regla de Wilson): se acepta UNA sola letra
  *    como respuesta (Pikachu -> P, Mewtwo -> M) y abreviaturas
  *    por INICIALES ("Pueblo Paleta" -> PP, "Bici de Carrera"
  *    -> BC, "Máquina Técnica" -> MT). Las abreviaturas de 1
  *    letra solo valen en huecos de 1 casilla, las de 2 en
- *    huecos de 2. Las letras Q, U, X, Y no tienen ninguna
- *    entrada en Gen 1 que empiece por ellas, así que las
- *    palabras largas que las contienen se descartan al generar.
+ *    huecos de 2. Con Gen 1-9 las 26 letras tienen abreviaturas.
  *
- * NOTA HONESTA (2026-12-12): con el vocabulario de Gen 1 estas
- *    plantillas NO se llenan (0/20 por plantilla en el test, con
- *    el mismo solver que llenaba las bandas 20/20). No es falta
- *    de intentos: cada palabra larga cruza 6-9 palabras largas y
- *    con ~50 palabras por longitud el crucigrama queda
- *    sobre-restringido (p. ej. ninguna palabra de 9 letras
- *    empieza con U, así que fijar una U en un cruce ya mata el
- *    tablero). Hasta la plantilla EXACTA de la captura del
- *    original (7x9) da 0/10 con este vocabulario: el original
- *    lo logra porque su diccionario tiene miles de palabras
- *    cortas (de 3-4 letras), y acá solo hay 2 de 3 y 10 de 4.
- *    Por eso `generatePuzzle` cae al generador anterior por
- *    cruces como respaldo (tablero válido, llenado ~0,56, cero
- *    palabras de 1 letra). El camino para que las plantillas se
- *    llenen es ampliar el vocabulario (Gen 2-9, más ataques) o
- *    aceptar más huecos de 1 letra, como tiene el original (4
- *    en su tablero 7x9). Ninguna de esas dos decisiones está
- *    tomada: hace falta que Wilson elija.
+ * DIFICULTAD POR TAMAÑO (2026-12-12): Fácil 7x7 (2 plantillas),
+ *    Medio 10x10 (3 plantillas), Difícil 12x12 (sin plantillas:
+ *    no existe ninguna válida bajo estas reglas; ver la nota en
+ *    TEMPLATES). Todas con las mismas reglas del punto 5.
  *
- * Vocabulario: TODO Gen 1 en español (`src/data/words.json`,
- * ver `src/lib/words.ts`): Pokémon, ataques, ciudades de
- * Kanto, líderes de gimnasio, objetos y tipos, más sus
- * abreviaturas. 730 entradas en total.
+ * NOTA HONESTA (2026-12-12, actualizada con Gen 2-9): ni con el
+ *    vocabulario ampliado a las 9 generaciones (1.973 palabras
+ *    completas de 5-9 letras) las plantillas densas se llenan
+ *    (0/20 por plantilla, mismo solver). La búsqueda exhaustiva
+ *    lo prueba: hasta el patrón SIN pistas interiores falla en
+ *    1.385 nodos en 7x7, 3.361 en 10x10 y 911 en 12x12. El cuello
+ *    de botella NO es el tamaño del vocabulario por longitud,
+ *    sino la densidad de cruces: cada palabra larga cruza 5-9
+ *    palabras largas y el sistema queda sobre-restringido. Las
+ *    únicas plantillas densas que se llenan son las bandas
+ *    (huecos de 1 letra perpendiculares, que no restringen nada),
+ *    que Wilson rechazó. Por eso `generatePuzzle` cae al generador
+ *    anterior por cruces como respaldo (tablero válido, llenado
+ *    ~0,56-0,57, cero palabras de 1 letra). Las plantillas se
+ *    mantienen: si un día el vocabulario crece (más ciudades,
+ *    líderes u objetos de otras generaciones), el solver las
+ *    puede llenar sin cambiar el código.
+ *
+ * Vocabulario: Gen 1-9 en español (`src/data/words.json`, ver
+ * `src/lib/words.ts`): 1.025 Pokémon, 938 ataques, ciudades de
+ * Kanto, líderes de gimnasio, objetos y tipos (estos últimos
+ * siguen siendo solo Gen 1), más sus abreviaturas. 3.946
+ * entradas en total.
  */
 import { initialAvailability, makeClueFor, type Clue, type WordEntry } from './words'
 
@@ -143,18 +143,74 @@ export const GRID_SIZE = 10
 export interface Template {
   name: string
   rows: string[]
+  /** Dificultad a la que pertenece (tamaño del tablero). */
+  difficulty: Difficulty
+}
+
+/** Dificultad por tamaño de tablero (regla de Wilson, 2026-12-12):
+ * Fácil = tablero chico 7x7, Medio = 10x10, Difícil = tablero grande 12x12. */
+export type Difficulty = 'facil' | 'medio' | 'dificil'
+
+export const DIFFICULTY_SIZE: Record<Difficulty, number> = {
+  facil: 7,
+  medio: 10,
+  dificil: 12,
+}
+
+export const DIFFICULTY_LABEL: Record<Difficulty, string> = {
+  facil: 'Fácil · 7x7',
+  medio: 'Medio · 10x10',
+  dificil: 'Difícil · 12x12',
+}
+
+/** Plantillas de un tamaño (dificultad). */
+export function templatesFor(difficulty: Difficulty): Template[] {
+  return TEMPLATES.filter((t) => t.difficulty === difficulty)
 }
 
 export const TEMPLATES: Template[] = [
+  // ---- Fácil 7x7 (como la captura original, 7 columnas) ----
   {
-    // Pistas interiores en (2,9), (3,8), (7,9) y (9,7): dispersas,
+    // Pista interior en (6,6). Huecos: 1 de 1, 7 de 5, 4 de 6.
+    name: 'Fácil A',
+    difficulty: 'facil',
+    rows: [
+      '#######',
+      '##.....',
+      '##.....',
+      '##.....',
+      '##.....',
+      '##.....',
+      '#.....#',
+    ],
+  },
+  {
+    // Pistas interiores en (6,3) y (6,6). Huecos: 1 de 1, 2 de 2,
+    // 7 de 5, 3 de 6.
+    name: 'Fácil B',
+    difficulty: 'facil',
+    rows: [
+      '#######',
+      '##.....',
+      '##.....',
+      '##.....',
+      '##.....',
+      '##.....',
+      '#..#..#',
+    ],
+  },
+  // ---- Medio 10x10 ----
+  {
+    // Pistas interiores en (2,8), (3,8), (7,9) y (9,7): dispersas,
     // nunca una fila entera de pistas en el medio. Huecos: 11 de 9,
-    // 3 de 8, 1 de 7, 2 de 6, 1 de 4, 3 de 2 y 2 de 1.
+    // 2 de 8, 2 de 7, 3 de 6, 2 de 2 y 3 de 1. Corregida 2026-12-12:
+    // la pista (2,9) se movió a (2,8) para no dejar un hueco de 4.
     name: 'Clásica',
+    difficulty: 'medio',
     rows: [
       '##########',
       '#.........',
-      '#........#',
+      '#.......#.',
       '#.......#.',
       '#.........',
       '#.........',
@@ -168,6 +224,7 @@ export const TEMPLATES: Template[] = [
     // Pistas interiores en (1,3), (3,3), (6,1) y (9,1). Huecos:
     // 12 de 9, 2 de 8, 3 de 6, 1 de 5, 3 de 2 y 1 de 1.
     name: 'Rincón',
+    difficulty: 'medio',
     rows: [
       '##########',
       '#..#......',
@@ -185,6 +242,7 @@ export const TEMPLATES: Template[] = [
     // Pistas interiores en (1,1), (2,7), (7,9) y (8,1). Huecos:
     // 11 de 9, 3 de 8, 1 de 7, 3 de 6, 2 de 2 y 2 de 1.
     name: 'Esquina',
+    difficulty: 'medio',
     rows: [
       '##########',
       '##........',
@@ -198,6 +256,15 @@ export const TEMPLATES: Template[] = [
       '#.........',
     ],
   },
+  // ---- Difícil 12x12: SIN plantillas (nota honesta 2026-12-12) ----
+  // No existe ninguna plantilla 12x12 válida bajo las reglas
+  // (huecos 5-9, sin huecos de 3 ni 4, máx 4 de 1 y 3 de 2, sin fila
+  // entera de pistas en el medio): se probaron cientos de patrones
+  // por muestreo, CSP y annealing, y los únicos "válidos" que salen
+  // son tableros degenerados con ~58 casillas separadoras azules
+  // sin pista (el 40% del tablero vacío de contenido). Por eso el
+  // difícil usa solo el generador por cruces a 12x12, que sí llena
+  // tableros de ese tamaño. Ver docs/vocabulario-investigacion.md.
 ]
 
 interface Slot {
@@ -268,12 +335,12 @@ function slotCells(slot: Slot): Array<{ row: number; col: number }> {
 }
 
 /**
- * Rellena una plantilla con el vocabulario unificado de Gen 1 por
- * backtracking (el hueco con menos candidatos primero, como en un
- * crucigrama de verdad).
+ * Rellena una plantilla con el vocabulario unificado de Gen 1-9
+ * por backtracking (el hueco con menos candidatos primero, como
+ * en un crucigrama de verdad).
  *
  * Los huecos de 2 letras se llenan con ABREVIATURAS de 2 letras
- * (PP, BC, MT...): no hay palabras completas de 2 letras en Gen 1.
+ * (PP, BC, MT...): no hay palabras completas de 2 letras.
  * Los huecos de 1 letra (abreviaturas) no restringen a los demás:
  * su letra la fija la palabra que los cruza, o es libre.
  *
@@ -282,11 +349,11 @@ function slotCells(slot: Slot): Array<{ row: number; col: number }> {
  * tienen que coincidir. Las palabras se eligen entre las más
  * baratas en "escasez": una palabra es cara si tiene letras que
  * pocas abreviaturas pueden responder (I, J, Z, W, O tienen
- * 2-5 entradas; Q, U, X, Y no tienen ninguna en Gen 1). Una
- * palabra larga solo se descarta por una letra sin abreviatura
- * si esa letra cae en una casilla de un hueco de 1 letra (ahí
- * sí hace falta la abreviatura); en cualquier otro cruce la
- * letra la fija la palabra que cruza, sin abreviatura.
+ * pocas entradas; con Gen 1-9 todas las letras tienen alguna).
+ * Una palabra larga solo se descarta por una letra sin
+ * abreviatura si esa letra cae en una casilla de un hueco de 1
+ * letra (ahí sí hace falta la abreviatura); en cualquier otro
+ * cruce la letra la fija la palabra que cruza, sin abreviatura.
  * Entre las más baratas se elige al azar, así cada partida es
  * distinta.
  *
@@ -335,7 +402,7 @@ export function fillTemplate(
     byLength.set(e.word.length, list)
   }
   // Huecos de 2 letras: solo hay abreviaturas de 2 (PP, BC, MT...),
-  // ninguna palabra completa de 2 letras en Gen 1.
+  // ninguna palabra completa de 2 letras.
   const abbrevByLength = new Map<number, WordEntry[]>()
   for (const e of pool.filter((e) => e.isAbbrev)) {
     const list = abbrevByLength.get(e.word.length) ?? []
@@ -718,7 +785,15 @@ function tryPlace(
 
 function tryBuild(pool: WordEntry[], targetCount: number, size: number): Draft | null {
   const draft: Draft = { grid: emptyGrid(size), words: [], clueTaken: new Map() }
-  const chosen = shuffle(pool).filter((p) => !p.isAbbrev && p.word.length >= 4 && p.word.length <= size)
+  // Subconjunto aleatorio y acotado de candidatos (2026-12-12): con
+  // Gen 1-9 el pool tiene ~1.973 palabras completas y recorrerlo
+  // entero en cada intento (más el shuffle del pool completo en la
+  // fase de llenado) hacía cada intento 10-50 veces más lento, sin
+  // mejorar el tablero: solo hacen falta ~6 palabras por intento.
+  // 150 candidatas aleatorias sobran para colocarlas y llenar.
+  const chosen = shuffle(pool)
+    .filter((p) => !p.isAbbrev && p.word.length >= 4 && p.word.length <= size)
+    .slice(0, 150)
   if (chosen.length === 0) return null
 
   const first = chosen[0]
@@ -795,8 +870,11 @@ function tryBuild(pool: WordEntry[], targetCount: number, size: number): Draft |
           if (!hasLetter || !hasEmpty) continue
           const re = new RegExp(`^${pattern}$`)
           const used = new Set(draft.words.map((w) => w.word))
-          const cand = shuffle(pool).find(
-            (p) => !p.isAbbrev && p.word.length === len && re.test(p.word) && !used.has(p.word),
+          // Se busca en el mismo subconjunto acotado de candidatas
+          // (ver arriba): barajar el pool completo acá era el
+          // cuello de botella con Gen 1-9.
+          const cand = shuffle(chosen).find(
+            (p) => p.word.length === len && re.test(p.word) && !used.has(p.word),
           )
           if (!cand) continue
           if (tryPlace(draft, cand, sr, sc, run.direction)) progress = true
@@ -846,10 +924,10 @@ function findRuns(grid: (BoardCell | null)[][]): Array<{ direction: Direction; r
 }
 
 /** Rectángulo que ocupan letras + pistas. */
-function computeBounds(draft: Draft): Puzzle['bounds'] {
-  let minRow = GRID_SIZE
+function computeBounds(draft: Draft, size: number): Puzzle['bounds'] {
+  let minRow = size
   let maxRow = -1
-  let minCol = GRID_SIZE
+  let minCol = size
   let maxCol = -1
   const mark = (r: number, c: number): void => {
     minRow = Math.min(minRow, r)
@@ -863,7 +941,7 @@ function computeBounds(draft: Draft): Puzzle['bounds'] {
     }
     mark(w.clueRow, w.clueCol)
   }
-  if (maxRow < 0) return { minRow: 0, maxRow: GRID_SIZE - 1, minCol: 0, maxCol: GRID_SIZE - 1 }
+  if (maxRow < 0) return { minRow: 0, maxRow: size - 1, minCol: 0, maxCol: size - 1 }
   return { minRow, maxRow, minCol, maxCol }
 }
 
@@ -894,7 +972,7 @@ export function validatePuzzle(puzzle: Puzzle): string[] {
   // columna 0 es TODA casillas de pista SOLO horizontales (▶), la
   // (0,0) es el logo, no hay casillas nulas (llenado 1,0), ninguna
   // fila ni columna interior es toda pistas (no se puede cerrar
-  // en el medio con un techo de solo preguntas), hay MÁXIMO 2
+  // en el medio con un techo de solo preguntas), hay MÁXIMO 4
   // palabras de 1 letra y MÁXIMO 3 de 2 por tablero, y cada
   // casilla de letra pertenece a al menos una palabra registrada
   // (así los huecos de 1 letra también quedan cubiertos).
@@ -935,9 +1013,9 @@ export function validatePuzzle(puzzle: Puzzle): string[] {
         errors.push(`La columna ${c} es toda casillas de pista.`)
       }
     }
-    // Palabras de 1 letra: máximo 2 por tablero. De 2: máximo 3.
+    // Palabras de 1 letra: máximo 4 por tablero. De 2: máximo 3.
     const ones = puzzle.words.filter((w) => w.word.length === 1).length
-    if (ones > 2) errors.push(`Hay ${ones} palabras de 1 letra (máximo 2).`)
+    if (ones > 4) errors.push(`Hay ${ones} palabras de 1 letra (máximo 4).`)
     const twos = puzzle.words.filter((w) => w.word.length === 2).length
     if (twos > 3) errors.push(`Hay ${twos} palabras de 2 letras (máximo 3).`)
     for (let r = 0; r < puzzle.size; r++) {
@@ -1045,7 +1123,7 @@ export function validatePuzzle(puzzle: Puzzle): string[] {
   return errors
 }
 
-function finishDraft(draft: Draft): Puzzle {
+function finishDraft(draft: Draft, size: number): Puzzle {
   // Numeración en orden de lectura.
   const starts = [...draft.words].sort((a, b) => a.row - b.row || a.col - b.col)
   starts.forEach((w, i) => {
@@ -1070,15 +1148,21 @@ function finishDraft(draft: Draft): Puzzle {
       }
     }
   }
-  const bounds = computeBounds(draft)
-  return { size: GRID_SIZE, bounds, cells: grid, words: draft.words }
+  const bounds = computeBounds(draft, size)
+  return { size, bounds, cells: grid, words: draft.words }
 }
 
-/** Genera un crucigrama: primero intenta las plantillas (tablero
- * denso, fila 0 y columna 0 con pistas, llenado 1,0) y, si ninguna
- * se llena con Gen 1, usa el generador anterior por cruces. */
-export function generatePuzzle(pool: WordEntry[], targetCount = 5): Puzzle {
-  const shuffledTemplates = [...TEMPLATES]
+/** Genera un crucigrama de la dificultad pedida: primero intenta
+ * las plantillas de ese tamaño (tablero denso, fila 0 y columna 0
+ * con pistas, llenado 1,0) y, si ninguna se llena, usa el generador
+ * anterior por cruces a ese tamaño. */
+export function generatePuzzle(
+  pool: WordEntry[],
+  difficulty: Difficulty = 'medio',
+  targetCount = 5,
+): Puzzle {
+  const size = DIFFICULTY_SIZE[difficulty]
+  const shuffledTemplates = [...templatesFor(difficulty)]
   for (let i = shuffledTemplates.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1))
     ;[shuffledTemplates[i], shuffledTemplates[j]] = [shuffledTemplates[j], shuffledTemplates[i]]
@@ -1092,18 +1176,21 @@ export function generatePuzzle(pool: WordEntry[], targetCount = 5): Puzzle {
       if (errors.length === 0) return puzzle
     }
   }
-  // Fallback: generador anterior por cruces (válido, pero con
-  // casillas bloqueadas y sin plantilla). Ver la nota honesta
-  // arriba: con Gen 1 las plantillas nuevas no se llenan (0/20),
-  // así que hoy casi todas las partidas salen de acá. Es el
-  // mejor resultado posible con este vocabulario sin violar las
-  // reglas de Wilson (máximo 2 palabras de 1 letra).
+  // Fallback: generador anterior por cruces a este tamaño (válido,
+  // pero con casillas bloqueadas y sin plantilla). En difícil no
+  // hay plantillas (ver la nota en TEMPLATES), así que el 12x12
+  // siempre sale de acá; en fácil y medio, las plantillas tampoco
+  // se llenan con Gen 1-9 (ver la nota honesta arriba: el cuello de
+  // botella es la densidad de cruces, no el tamaño del vocabulario),
+  // así que casi todas las partidas salen de acá. Es el mejor
+  // resultado posible sin violar las reglas de Wilson (huecos de
+  // 5-9, máximo 4 palabras de 1 letra, máximo 3 de 2).
   let best: Puzzle | null = null
   let bestScore = -1
   for (let attempt = 0; attempt < 150; attempt++) {
-    const draft = tryBuild(pool, targetCount, GRID_SIZE)
+    const draft = tryBuild(pool, targetCount, size)
     if (!draft) continue
-    const puzzle = finishDraft(draft)
+    const puzzle = finishDraft(draft, size)
     const errors = validatePuzzle(puzzle)
     // Puntuación: válido primero, luego más lleno y con más palabras.
     // La fase de llenado puede apilar palabras por encima del objetivo.

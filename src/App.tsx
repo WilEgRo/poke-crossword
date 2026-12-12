@@ -3,8 +3,9 @@ import CrosswordBoard from './components/CrosswordBoard'
 import LetterDeck from './components/LetterDeck'
 import HistoryPanel from './components/HistoryPanel'
 import GenerationSelector from './components/GenerationSelector'
+import DifficultySelector from './components/DifficultySelector'
 import { getWordPool } from './lib/words'
-import { generatePuzzle, type Puzzle } from './lib/crossword'
+import { generatePuzzle, DIFFICULTY_LABEL, type Difficulty, type Puzzle } from './lib/crossword'
 import {
   addLetterToDeck,
   clearSave,
@@ -86,6 +87,7 @@ export default function App() {
   const [history, setHistory] = useState<HistoryEntry[]>(() => loadHistory())
   const [loading, setLoading] = useState(false)
   const [generation, setGeneration] = useState(1)
+  const [difficulty, setDifficulty] = useState<Difficulty>(() => loadGame()?.difficulty ?? 'medio')
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [hasSave, setHasSave] = useState(() => loadGame() !== null)
   // Arrastre de cartas (puntero/táctil, no HTML5 drag): la carta que
@@ -149,19 +151,20 @@ export default function App() {
   // Nivel del tablero: cantidad de palabras - 1 (en la referencia es Nivel 4).
   const level = game ? Math.max(1, Math.min(9, game.puzzle.words.length - 1)) : 4
 
-  function newGame(gen: number) {
+  function newGame(gen: number, diff: Difficulty = difficulty) {
     setLoading(true)
     try {
-      // Vocabulario unificado Gen 1, 100% local (src/data/words.json):
+      // Vocabulario unificado Gen 1-9, 100% local (src/data/words.json):
       // Pokémon, ataques, ciudades, líderes, objetos y tipos, más
       // abreviaturas. Cero llamadas a PokéAPI al jugar.
       const pool = shuffle(getWordPool())
-      const puzzle: Puzzle = generatePuzzle(pool, 6)
-      setGame(createGame(puzzle, gen))
+      const puzzle: Puzzle = generatePuzzle(pool, diff, 6)
+      setGame(createGame(puzzle, gen, diff))
       setSelectedDeckIndex(null)
       setDrag(null)
       setDropTarget(null)
       setGeneration(gen)
+      setDifficulty(diff)
       setHasSave(true)
       setSettingsOpen(false)
     } catch (err) {
@@ -277,6 +280,9 @@ export default function App() {
             <div className="mt-2">
               <GenerationSelector generation={generation} onSelect={setGeneration} disabled={loading} />
             </div>
+            <div className="mt-2">
+              <DifficultySelector difficulty={difficulty} onSelect={setDifficulty} disabled={loading} />
+            </div>
             <div className="mt-3 flex gap-2">
               <button
                 type="button"
@@ -307,7 +313,7 @@ export default function App() {
             </p>
             <h1 className="text-3xl font-black">Poke-Crucigrama</h1>
             <p className="mx-auto max-w-xs text-sm text-slate-600">
-              Crucigrama por turnos con Pokémon · Gen 1 · Sin publicidad.
+              Crucigrama por turnos con Pokémon · Gen 1-9 · Sin publicidad.
               Arrastrá una carta del mazo de 5 a una casilla, o tocá una
               carta y después una casilla. Las letras quedan provisorias
               hasta que apretés <b>Validar</b>: cada letra correcta suma
@@ -315,13 +321,18 @@ export default function App() {
               completar una palabra ganás puntos extra iguales a su
               longitud.
             </p>
-            <div className="mx-auto max-w-xs text-left">
+            <div className="mx-auto max-w-xs space-y-3 text-left">
               <GenerationSelector generation={generation} onSelect={setGeneration} disabled={loading} />
+              <DifficultySelector difficulty={difficulty} onSelect={setDifficulty} disabled={loading} />
             </div>
             {hasSave && (
               <button
                 type="button"
-                onClick={() => setGame(loadGame())}
+                onClick={() => {
+                  const saved = loadGame()
+                  if (saved) setDifficulty(saved.difficulty)
+                  setGame(saved)
+                }}
                 className="w-full max-w-xs rounded-xl border-2 border-[#2a75bb] px-6 py-3 font-bold text-[#2a75bb]"
               >
                 Continuar partida guardada
@@ -491,7 +502,10 @@ export default function App() {
                 Palabras: {game.completedWordIds.length}/{game.puzzle.words.length}
               </span>
               <span className="rounded-full bg-white px-3 py-1 shadow">
-                Plantilla: {game.puzzle.templateName ?? 'Clásica'}
+                Plantilla: {game.puzzle.templateName ?? 'Por cruces'}
+              </span>
+              <span className="rounded-full bg-white px-3 py-1 shadow">
+                {DIFFICULTY_LABEL[game.difficulty ?? difficulty]} · {game.puzzle.size}x{game.puzzle.size}
               </span>
               <span className="rounded-full bg-white px-3 py-1 shadow">
                 Datos locales (sin llamadas a PokéAPI)
