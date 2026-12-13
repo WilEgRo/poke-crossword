@@ -10,6 +10,7 @@ import GymResultModal from './components/GymResultModal'
 import BagModal from './components/BagModal'
 import ZoneDetailModal from './components/ZoneDetailModal'
 import { ITEM_SPRITES, consumeBagItem, loadBag, rewardBagForWin, type BagItems } from './lib/bag'
+import { downloadProgressBackup, importProgressBackupText } from './lib/backup'
 import { REGIONAL_DEX_SET } from './lib/regional-dex'
 import {
   ATTACK_SPECS,
@@ -143,6 +144,49 @@ export default function App() {
   const [captureOpen, setCaptureOpen] = useState(false)
   const [gymResultOpen, setGymResultOpen] = useState(false)
   const [hasSave, setHasSave] = useState(() => loadGame() !== null)
+  const [backupNotice, setBackupNotice] = useState<{ ok: boolean; text: string } | null>(null)
+  const backupFileInputRef = useRef<HTMLInputElement | null>(null)
+
+  function showBackupNotice(ok: boolean, text: string) {
+    setBackupNotice({ ok, text })
+    window.setTimeout(() => {
+      setBackupNotice((prev) => (prev?.text === text ? null : prev))
+    }, 5000)
+  }
+
+  function handleDownloadProgress() {
+    const filename = downloadProgressBackup()
+    showBackupNotice(true, `Progreso descargado (${filename}). Guardalo para cargarlo en otro dispositivo.`)
+  }
+
+  async function handleImportBackupFile(file: File | null) {
+    if (!file) return
+    try {
+      const text = await file.text()
+      const res = importProgressBackupText(text)
+      if (!res.ok) {
+        showBackupNotice(false, res.error)
+        return
+      }
+      setPokedex(loadPokedex())
+      setBadges(loadBadges())
+      setBag(loadBag())
+      setBuddyId(loadBuddyId())
+      setStreak(loadStreak())
+      setGymStreak(loadGymStreak())
+      setHistory(loadHistory())
+      const saved = loadGame()
+      setHasSave(saved !== null)
+      if (saved) {
+        setDifficulty(saved.difficulty)
+        if (saved.regionId) setSelectedRegionId(saved.regionId)
+        if (saved.biomeId) setSelectedBiomeId(saved.biomeId)
+      }
+      showBackupNotice(true, '¡Partida cargada! Se restauraron tu Pokédex, Medallas, Mochila y rachas.')
+    } catch {
+      showBackupNotice(false, 'No se pudo leer el archivo seleccionado.')
+    }
+  }
 
   const [drag, setDrag] = useState<{ letter: string; index: number; x: number; y: number } | null>(null)
   const [dropTarget, setDropTarget] = useState<{ row: number; col: number } | null>(null)
@@ -807,6 +851,30 @@ export default function App() {
               <div className="mt-3">
                 <DifficultySelector difficulty={difficulty} onSelect={setDifficulty} disabled={loading} />
               </div>
+              <div className="mt-4 border-t border-[#E5E7EB] pt-3">
+                <p className="font-display text-xs font-extrabold uppercase tracking-wider text-[#4B5563]">
+                  Guardar o cambiar de dispositivo
+                </p>
+                <p className="mt-0.5 text-xs text-[#4B5563]">
+                  Descargá tu progreso en un archivo <code className="font-mono">.json</code> para llevar tu Pokédex, Medallas y Mochila a otro teléfono o PC.
+                </p>
+                <div className="mt-2.5 flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={handleDownloadProgress}
+                    className="rounded-xl border-2 border-b-4 border-[#111827] bg-[#111827] px-3.5 py-2 font-display text-xs font-extrabold text-white transition hover:bg-[#1F2937] active:translate-y-0.5 active:border-b-2"
+                  >
+                    Descargar progreso
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => backupFileInputRef.current?.click()}
+                    className="rounded-xl border-2 border-b-4 border-[#111827] bg-white px-3.5 py-2 font-display text-xs font-extrabold text-[#111827] transition hover:bg-[#F3F4F6] active:translate-y-0.5 active:border-b-2"
+                  >
+                    Cargar partida
+                  </button>
+                </div>
+              </div>
             </section>
           )}
 
@@ -1118,6 +1186,57 @@ export default function App() {
               )}
             </div>
           </section>
+
+          {/* Respaldo local para cambiar de dispositivo (sin base de datos) */}
+          <section className="flex flex-col items-stretch justify-between gap-3 rounded-2xl border-2 border-[#111827] bg-white/95 p-3.5 shadow-sm sm:flex-row sm:items-center">
+            <div>
+              <p className="font-display text-xs font-extrabold uppercase tracking-wider text-[#111827]">
+                Respaldo de progreso
+              </p>
+              <p className="text-xs text-[#4B5563]">
+                Guardá tu Pokédex, Medallas y Mochila en un archivo para jugar en otro dispositivo.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={handleDownloadProgress}
+                className="rounded-xl border-2 border-b-4 border-[#111827] bg-[#111827] px-4 py-2 font-display text-xs font-extrabold text-white transition hover:bg-[#1F2937] active:translate-y-0.5 active:border-b-2"
+              >
+                Descargar progreso
+              </button>
+              <button
+                type="button"
+                onClick={() => backupFileInputRef.current?.click()}
+                className="rounded-xl border-2 border-b-4 border-[#111827] bg-white px-4 py-2 font-display text-xs font-extrabold text-[#111827] transition hover:bg-[#F3F4F6] active:translate-y-0.5 active:border-b-2"
+              >
+                Cargar partida
+              </button>
+            </div>
+          </section>
+
+          {backupNotice && (
+            <div
+              role="status"
+              className={`rounded-xl border-2 border-[#111827] px-4 py-2.5 text-center font-display text-xs font-extrabold shadow-sm ${
+                backupNotice.ok ? 'bg-[#EEF0FF] text-[#2563EB]' : 'bg-[#FFEDEA] text-[#E30613]'
+              }`}
+            >
+              {backupNotice.text}
+            </div>
+          )}
+
+          <input
+            ref={backupFileInputRef}
+            type="file"
+            accept=".json,application/json"
+            className="hidden"
+            onChange={(e) => {
+              const file = e.target.files?.[0] ?? null
+              e.currentTarget.value = ''
+              void handleImportBackupFile(file)
+            }}
+          />
 
           {/* Historial colapsable */}
           <details className="rounded-2xl border-2 border-[#111827] bg-white/95 p-3 shadow-sm">

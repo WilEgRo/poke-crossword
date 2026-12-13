@@ -66,6 +66,7 @@ Empezás tu aventura con un kit inicial (`2 Bayas Frambu` y `1 Cura Total`) y ga
   - **Probabilidad transparente:** `Base del Pokémon (38% común / 26% raro / 14% legendario) + Bono de Ball + Baya Frambu (+15%) + Bono/Penalización de tiempo − Errores (−4% c/u) − Pistas (−8% c/u)` (entre 10% y 90%, o 100% con Master Ball).
 - **✨ Pokémon Shiny (Variocolor):** cada encuentro tiene una probabilidad especial de aparecer en su versión **Shiny** (1 en 30 base; 1 en 12 durante Eventos o con Racha ≥ 3; +2% en Difícil), mostrando su artwork variocolor oficial y quedando guardado junto a la versión normal en la **misma tarjeta de la Pokédex** (con insignia `✨` para alternar entre Normal y Shiny al hacer clic).
 - Los Pokémon vistos y atrapados se guardan en tu **Pokédex personal** (`localStorage`), junto con tu **Mochila**, tu **racha de partidas**, tus **Medallas de Gimnasio** y tu progreso por región.
+- **Respaldo para cambiar de dispositivo:** sin necesidad de cuenta ni base de datos, podés usar **Descargar progreso** (exporta un archivo `pokegrama-progreso-YYYY-MM-DD.json` con tu Pokédex, Medallas, Mochila, Compañero, rachas e historial) y **Cargar partida** en cualquier otro teléfono o PC.
 
 ---
 
@@ -92,6 +93,11 @@ npm run build
 npm run preview
 ```
 
+### Despliegue en Netlify
+El proyecto incluye [netlify.toml](netlify.toml) listo para publicar sin configuración extra (`npm run build` → carpeta `dist` con redirección SPA):
+- **Opción rápida (sin Git):** ejecutá `npm run build` y arrastrá la carpeta `dist/` a [Netlify Drop](https://app.netlify.com/drop).
+- **Opción automática (con GitHub):** conectá el repositorio en Netlify y se desplegará automáticamente en cada push.
+
 ---
 
 ## Tecnologías y estructura
@@ -105,6 +111,7 @@ npm run preview
   - `src/lib/world.ts` — Regiones (Kanto, Johto, Hoenn), 9 zonas con hábitats reales, desbloqueo >50% vistos, Gimnasios y Medallas oficiales.
   - `src/lib/regional-dex.ts` — Listas oficiales de Pokédex Regional (Kanto 151, Johto 251, Hoenn 202) en su orden canónico.
   - `src/lib/bag.ts` — Mochila de Entrenador (`Baya Frambu`, `Cura Total`, `Master Ball`) y recompensas por victoria.
+  - `src/lib/backup.ts` — Exportación (**Descargar progreso**) e importación (**Cargar partida**) en formato `.json` para cambiar de dispositivo.
   - `src/lib/pokedex.ts` — Pokédex personal (`localStorage`), selección por hábitat de zona, Shiny y cálculo de probabilidades de captura.
   - `src/lib/game.ts` — Estado de la partida, mazo de 5 cartas, puntuación, historial y autoguardado local.
   - `src/components/CrosswordBoard.tsx` — Tablero editorial monocromático con vista ampliada de pistas y 4ª esquina objetivo.
