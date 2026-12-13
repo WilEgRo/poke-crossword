@@ -7,7 +7,6 @@ import CaptureModal from './components/CaptureModal'
 import PokedexModal from './components/PokedexModal'
 import { getWordPoolForDifficulty } from './lib/words'
 import {
-  DIFFICULTY_LABEL,
   DIFFICULTY_MAX_GEN,
   generatePuzzle,
   type Difficulty,
@@ -167,9 +166,6 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [drag !== null])
 
-  // Nivel del tablero: cantidad de palabras - 1 (en la referencia es Nivel 4).
-  const level = game ? Math.max(1, Math.min(9, game.puzzle.words.length - 1)) : 4
-
   function newGame(diff: Difficulty = difficulty) {
     setLoading(true)
     try {
@@ -308,7 +304,7 @@ export default function App() {
 
   return (
     <div className="relative min-h-screen bg-white text-slate-800">
-      <div className="mx-auto max-w-md px-3 pb-10 pt-2">
+      <div className="mx-auto w-full max-w-3xl px-2 pb-10 pt-2 sm:px-4">
         {/* Barra superior: atrás, Pokédex y ajustes. Sin monedas. */}
         <header className="flex items-center justify-between py-2">
           <button
@@ -376,7 +372,7 @@ export default function App() {
         )}
 
         {!game && (
-          <main className="space-y-4 py-6 text-center">
+          <main className="mx-auto max-w-md space-y-4 py-6 text-center">
             <p className="text-xs font-extrabold uppercase tracking-widest text-[#2a75bb]">
               Poké Cruci
             </p>
@@ -425,30 +421,18 @@ export default function App() {
         {game && (
           <main className="space-y-3">
             {/* Marcador Tú vs Oponente. */}
-            <div className="flex items-center justify-center gap-3 text-lg">
+            <div className="flex items-center justify-center gap-3 text-base sm:text-lg">
               <span className="font-medium text-slate-700">Tú</span>
-              <span className="min-w-16 rounded-xl border-2 border-[#2a75bb] bg-blue-50 px-3 py-1 text-center text-2xl font-black text-[#2a75bb]">
+              <span className="min-w-14 rounded-xl border-2 border-[#2a75bb] bg-blue-50 px-3 py-0.5 text-center text-xl font-black text-[#2a75bb] sm:text-2xl">
                 {game.score}
               </span>
               <span className="font-bold text-slate-400">vs</span>
-              <span className="min-w-16 rounded-xl border-2 border-slate-300 bg-slate-100 px-3 py-1 text-center text-2xl font-black text-slate-500">
+              <span className="min-w-14 rounded-xl border-2 border-slate-300 bg-slate-100 px-3 py-0.5 text-center text-xl font-black text-slate-500 sm:text-2xl">
                 {game.opponentScore ?? 0}
               </span>
               <span className="font-medium text-slate-500">Oponente</span>
             </div>
 
-            {/* Cinta de nivel en flujo normal, arriba del tablero:
-                antes era absoluta y tapaba la casilla de pista. */}
-            <div className="flex justify-start">
-              <div className="-rotate-2 shadow">
-                <div className="bg-[#2a75bb] px-2 py-0.5 text-xs font-extrabold text-white">
-                  Poké Cruci
-                </div>
-                <div className="bg-[#ffcb05] px-2 py-0.5 text-sm font-black text-slate-900">
-                  Nivel {level}
-                </div>
-              </div>
-            </div>
             <CrosswordBoard
               game={game}
               puzzle={game.puzzle}
@@ -462,158 +446,125 @@ export default function App() {
               onClickTarget={handleClickTarget}
             />
 
-            {/* Mazo de 5 cartas + botón +. */}
-            <LetterDeck
-              deck={game.deck}
-              onPick={(letter, index) => handlePickLetter(letter, index)}
-              onDragStart={(letter, index, event) => handleDragStart(letter, index, event)}
-              selectedIndex={selectedDeckIndex}
-              draggingIndex={drag ? drag.index : null}
-              disabled={game.finished || loading}
-              plusUses={game.plusUses ?? 1}
-              onAddLetter={() => setGame((prev) => (prev ? addLetterToDeck(prev) : prev))}
-            />
+            <div className="mx-auto max-w-xl space-y-3">
+              {/* Mazo de 5 cartas + botón +. */}
+              <LetterDeck
+                deck={game.deck}
+                onPick={(letter, index) => handlePickLetter(letter, index)}
+                onDragStart={(letter, index, event) => handleDragStart(letter, index, event)}
+                selectedIndex={selectedDeckIndex}
+                draggingIndex={drag ? drag.index : null}
+                disabled={game.finished || loading}
+                plusUses={game.plusUses ?? 1}
+                onAddLetter={() => setGame((prev) => (prev ? addLetterToDeck(prev) : prev))}
+              />
 
-            <p role="status" className="rounded-lg bg-slate-50 px-3 py-2 text-center text-sm text-slate-700">
-              {game.message}
-            </p>
+              <p role="status" className="rounded-lg bg-slate-50 px-3 py-2 text-center text-sm text-slate-700">
+                {game.message}
+              </p>
 
-            {/* Barra de acciones: Cambiar / Validar / Pasar / Palabra / Pista.
-                Validar y Pasar son los dos botones principales: Validar
-                revisa las letras provisorias (+1 correcta, −1 incorrecta,
-                sin bajar de 0) y Pasar cede el turno (oponente +2) y
-                devuelve las provisorias al mazo. */}
-            <div className="flex items-end justify-between gap-1 pt-1">
-              <button
-                type="button"
-                onClick={() => setGame((prev) => (prev ? swapDeck(prev) : prev))}
-                disabled={game.finished || (game.swapUses ?? 1) <= 0}
-                className="relative flex flex-col items-center gap-1 disabled:opacity-40"
-                aria-label="Cambiar letras del mazo"
-              >
-                <span className="relative">
-                  <SwapIcon />
-                  <span className="absolute -right-2 -top-2 flex h-5 w-5 items-center justify-center rounded-full bg-[#2a75bb] text-[11px] font-bold text-white">
-                    {game.swapUses ?? 1}
+              {/* Barra de acciones: Cambiar / Validar / Pasar / Palabra / Pista. */}
+              <div className="flex items-end justify-between gap-1 pt-1">
+                <button
+                  type="button"
+                  onClick={() => setGame((prev) => (prev ? swapDeck(prev) : prev))}
+                  disabled={game.finished || (game.swapUses ?? 1) <= 0}
+                  className="relative flex flex-col items-center gap-1 disabled:opacity-40"
+                  aria-label="Cambiar letras del mazo"
+                >
+                  <span className="relative">
+                    <SwapIcon />
+                    <span className="absolute -right-2 -top-2 flex h-5 w-5 items-center justify-center rounded-full bg-[#2a75bb] text-[11px] font-bold text-white">
+                      {game.swapUses ?? 1}
+                    </span>
                   </span>
-                </span>
-                <span className="text-xs font-medium text-slate-600">Cambiar</span>
-              </button>
+                  <span className="text-xs font-medium text-slate-600">Cambiar</span>
+                </button>
 
-              <button
-                type="button"
-                onClick={handleValidate}
-                disabled={game.finished || Object.keys(game.pending ?? {}).length === 0}
-                className="relative flex-1 rounded-full bg-[#16a34a] px-4 py-3 text-xl font-bold text-white shadow-[0_4px_0_#166534] hover:bg-green-600 active:translate-y-0.5 active:shadow-none disabled:opacity-50"
-              >
-                Validar
-                {Object.keys(game.pending ?? {}).length > 0 && (
-                  <span className="absolute -right-1 -top-2 flex h-6 w-6 items-center justify-center rounded-full bg-[#ffcb05] text-sm font-black text-slate-900">
-                    {Object.keys(game.pending ?? {}).length}
+                <button
+                  type="button"
+                  onClick={handleValidate}
+                  disabled={game.finished || Object.keys(game.pending ?? {}).length === 0}
+                  className="relative flex-1 rounded-full bg-[#16a34a] px-4 py-3 text-xl font-bold text-white shadow-[0_4px_0_#166534] hover:bg-green-600 active:translate-y-0.5 active:shadow-none disabled:opacity-50"
+                >
+                  Validar
+                  {Object.keys(game.pending ?? {}).length > 0 && (
+                    <span className="absolute -right-1 -top-2 flex h-6 w-6 items-center justify-center rounded-full bg-[#ffcb05] text-sm font-black text-slate-900">
+                      {Object.keys(game.pending ?? {}).length}
+                    </span>
+                  )}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setGame((prev) => (prev ? passTurn(prev) : prev))}
+                  disabled={game.finished}
+                  className="flex-1 rounded-full bg-[#2a75bb] px-6 py-3 text-xl font-bold text-white shadow-[0_4px_0_#1d4ed8] hover:bg-blue-600 active:translate-y-0.5 active:shadow-none disabled:opacity-50"
+                >
+                  Pasar
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setGame((prev) => (prev ? useWordHint(prev) : prev))}
+                  disabled={game.finished || (game.wordHintUses ?? 1) <= 0}
+                  className="relative flex flex-col items-center gap-1 disabled:opacity-40"
+                  aria-label="Pista de palabra"
+                >
+                  <span className="relative">
+                    <WordHintIcon />
+                    <span className="absolute -right-2 -top-2 flex h-5 w-5 items-center justify-center rounded-full bg-[#2a75bb] text-[11px] font-bold text-white">
+                      {game.wordHintUses ?? 1}
+                    </span>
                   </span>
-                )}
-              </button>
+                  <span className="text-xs font-medium text-slate-600">Palabra</span>
+                </button>
 
-              <button
-                type="button"
-                onClick={() => setGame((prev) => (prev ? passTurn(prev) : prev))}
-                disabled={game.finished}
-                className="flex-1 rounded-full bg-[#2a75bb] px-6 py-3 text-xl font-bold text-white shadow-[0_4px_0_#1d4ed8] hover:bg-blue-600 active:translate-y-0.5 active:shadow-none disabled:opacity-50"
-              >
-                Pasar
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setGame((prev) => (prev ? useWordHint(prev) : prev))}
-                disabled={game.finished || (game.wordHintUses ?? 1) <= 0}
-                className="relative flex flex-col items-center gap-1 disabled:opacity-40"
-                aria-label="Pista de palabra"
-              >
-                <span className="relative">
-                  <WordHintIcon />
-                  <span className="absolute -right-2 -top-2 flex h-5 w-5 items-center justify-center rounded-full bg-[#2a75bb] text-[11px] font-bold text-white">
-                    {game.wordHintUses ?? 1}
+                <button
+                  type="button"
+                  onClick={handleUseHint}
+                  disabled={game.finished || (game.hintUses ?? 1) <= 0}
+                  className="relative flex flex-col items-center gap-1 disabled:opacity-40"
+                  aria-label="Pista: revelar una letra"
+                >
+                  <span className="relative">
+                    <BulbIcon />
+                    <span className="absolute -right-2 -top-2 flex h-5 w-5 items-center justify-center rounded-full bg-[#2a75bb] text-[11px] font-bold text-white">
+                      {game.hintUses ?? 1}
+                    </span>
                   </span>
-                </span>
-                <span className="text-xs font-medium text-slate-600">Palabra</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={handleUseHint}
-                disabled={game.finished || (game.hintUses ?? 1) <= 0}
-                className="relative flex flex-col items-center gap-1 disabled:opacity-40"
-                aria-label="Pista: revelar una letra"
-              >
-                <span className="relative">
-                  <BulbIcon />
-                  <span className="absolute -right-2 -top-2 flex h-5 w-5 items-center justify-center rounded-full bg-[#2a75bb] text-[11px] font-bold text-white">
-                    {game.hintUses ?? 1}
-                  </span>
-                </span>
-                <span className="text-xs font-medium text-slate-600">Pista</span>
-              </button>
-            </div>
-
-            {/* Las preguntas ya no van abajo: están todas en el
-                tablero, en las casillas azules (techo, izquierda
-                e interior). Tocá una casilla de pista para
-                seleccionar su palabra; el botón Palabra muestra
-                su pista en el mensaje de arriba. */}
-
-            {game.finished && (
-              <div className="space-y-2 rounded-xl bg-green-100 px-3 py-2.5 text-center">
-                <p className="font-bold text-green-800">
-                  ¡Partida completa! {game.score} vs {game.opponentScore ?? 0}
-                </p>
-                {game.targetPokemon && !game.captureDone && (
-                  <button
-                    type="button"
-                    onClick={() => setCaptureOpen(true)}
-                    className="rounded-lg bg-[#e30613] px-4 py-2 text-sm font-black text-white shadow hover:bg-red-600"
-                  >
-                    ¡Atrapar Pokémon salvaje!
-                  </button>
-                )}
+                  <span className="text-xs font-medium text-slate-600">Pista</span>
+                </button>
               </div>
-            )}
 
-            <div className="flex flex-wrap items-center gap-2 text-xs">
-              <span className="rounded-full bg-white px-3 py-1 shadow">
-                Palabras: {game.completedWordIds.length}/{game.puzzle.words.length}
-              </span>
-              <span className="rounded-full bg-white px-3 py-1 shadow">
-                Plantilla: {game.puzzle.templateName ?? 'Por cruces'}
-              </span>
-              <span className="rounded-full bg-white px-3 py-1 shadow">
-                {DIFFICULTY_LABEL[game.difficulty ?? difficulty]} · {game.puzzle.size}x{game.puzzle.cols ?? game.puzzle.size}
-              </span>
-              <span className="rounded-full bg-white px-3 py-1 shadow">
-                Datos locales (sin llamadas a PokéAPI)
-              </span>
-              <button
-                type="button"
-                onClick={() => void newGame(difficulty)}
-                disabled={loading}
-                className="rounded-full bg-white px-3 py-1 font-bold shadow disabled:opacity-50"
-              >
-                Nueva partida
-              </button>
+              {game.finished && (
+                <div className="space-y-2 rounded-xl bg-green-100 px-3 py-2.5 text-center">
+                  <p className="font-bold text-green-800">
+                    ¡Partida completa! {game.score} vs {game.opponentScore ?? 0}
+                  </p>
+                  {game.targetPokemon && !game.captureDone && (
+                    <button
+                      type="button"
+                      onClick={() => setCaptureOpen(true)}
+                      className="rounded-lg bg-[#e30613] px-4 py-2 text-sm font-black text-white shadow hover:bg-red-600"
+                    >
+                      ¡Atrapar Pokémon salvaje!
+                    </button>
+                  )}
+                </div>
+              )}
+
+              <div className="flex justify-center pt-1">
+                <button
+                  type="button"
+                  onClick={() => void newGame(difficulty)}
+                  disabled={loading}
+                  className="rounded-full border border-slate-300 bg-white px-4 py-1.5 text-xs font-bold text-slate-700 shadow-xs hover:bg-slate-50 disabled:opacity-50"
+                >
+                  Nueva partida
+                </button>
+              </div>
             </div>
-
-            <details className="rounded-xl bg-white p-4 text-sm shadow">
-              <summary className="cursor-pointer font-bold">Palabras de esta partida (para verificar)</summary>
-              <ul className="mt-2 list-disc pl-5">
-                {game.puzzle.words.map((w) => (
-                  <li key={w.id}>
-                    {w.number}. {w.entry.displayName} ({w.entry.category}, {w.word.length} letras,{' '}
-                    {w.direction === 'across' ? 'horizontal' : 'vertical'}
-                    {w.featured ? ', protagonista' : ''})
-                  </li>
-                ))}
-              </ul>
-            </details>
           </main>
         )}
       </div>

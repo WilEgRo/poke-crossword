@@ -16,7 +16,7 @@ Autodefinido 100% del universo Pokémon con mecánica de captura y Pokédex pers
 ### 2. Completá el Autodefinido
 - Todas las palabras del tablero son **100% completas** y pertenecen exclusivamente al universo Pokémon: nombres de Pokémon, ataques, siglas oficiales (`MT`, `MO`, `PS`, `PP`, `PC`, `KO`, `EV`, `IV`...), personajes, bayas, objetos, regiones y ciudades.
 - Las **3 primeras esquinas** muestran bloques grandes con el artwork oficial de los Pokémon protagonistas y una flecha que apunta directamente al inicio de su palabra.
-- Las pistas interiores viven dentro del tablero (casillas verdes con sprite del Pokémon o texto corto y flecha `▶` / `▼`). Los Pokémon no muestran letras de ayuda: se reconocen por su imagen.
+- Las pistas interiores viven dentro del tablero (casillas verdes con sprite del Pokémon o texto corto y flecha `▶` / `▼`). Al tocar o hacer clic en una casilla de pista, se abre una **vista ampliada** para leerla con total claridad. Cuando una casilla tiene **dos pistas**, la mitad superior apunta a la **derecha (`▶`)** y la mitad inferior apunta hacia **abajo (`▼`)**. Los Pokémon no muestran letras de ayuda: se reconocen por su imagen.
 - El mazo tiene **5 cartas**. Arrastrá una carta a una casilla blanca (o tocá la carta y luego la casilla) para colocarla de forma provisoria, y apretá **Validar**:
   - Cada letra correcta suma **+1 punto** y queda fija en azul.
   - Cada letra incorrecta resta **−1 punto** (sin bajar de 0) y vuelve al mazo.

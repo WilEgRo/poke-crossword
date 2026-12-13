@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { cellKey, type Clue, type Direction, type PhotoBlock, type Puzzle } from '../lib/crossword'
 import type { GameState } from '../lib/game'
 import type { TargetPokemon, TargetVisibility } from '../lib/pokedex'
@@ -15,6 +16,12 @@ interface Props {
   onClickTarget?: () => void
 }
 
+interface ZoomedClueCell {
+  row: number
+  col: number
+  clues: Array<{ wordId: number; clue: Clue; direction: Direction }>
+}
+
 function ClueContent({ clue, direction, compact = false }: { clue: Clue; direction: Direction; compact?: boolean }) {
   const arrow = direction === 'across' ? '▶' : '▼'
   return (
@@ -23,28 +30,34 @@ function ClueContent({ clue, direction, compact = false }: { clue: Clue; directi
         <img
           src={clue.spriteUrl}
           alt="Pista: sprite del Pokémon"
-          width={36}
-          height={36}
+          width={44}
+          height={44}
           loading="lazy"
-          className={compact ? 'h-4 w-4 object-contain sm:h-5 sm:w-5' : 'h-7 w-7 object-contain sm:h-9 sm:w-9'}
+          className={
+            compact
+              ? 'h-4 w-4 object-contain sm:h-6 sm:w-6 md:h-7 md:w-7'
+              : 'h-7 w-7 object-contain sm:h-10 sm:w-10 md:h-11 md:w-11'
+          }
         />
       ) : (
         <span
           className={`whitespace-pre-line text-center font-extrabold leading-[1.05] text-slate-900 ${
-            compact ? 'text-[5.5px] sm:text-[7px]' : 'text-[6.5px] sm:text-[8px]'
+            compact
+              ? 'text-[5.5px] sm:text-[7.5px] md:text-[8.5px]'
+              : 'text-[6.5px] sm:text-[9px] md:text-[10px]'
           }`}
         >
           {clue.text}
         </span>
       )}
       {clue.pattern && !compact ? (
-        <span className="max-w-full truncate font-mono text-[5.5px] font-bold leading-none tracking-tighter text-slate-800 sm:text-[7px]">
+        <span className="max-w-full truncate font-mono text-[5.5px] font-bold leading-none tracking-tighter text-slate-800 sm:text-[8px]">
           {clue.pattern}
         </span>
       ) : null}
       <span
         aria-hidden
-        className="absolute bottom-0 right-0.5 text-[7px] font-black leading-none text-slate-800"
+        className="absolute bottom-0 right-0.5 text-[7px] font-black leading-none text-slate-800 sm:text-[9px]"
       >
         {arrow}
       </span>
@@ -58,7 +71,7 @@ function PokeballBadge({ small = false }: { small?: boolean }) {
       title="Ya atrapado en tu Pokédex"
       aria-label="Ya atrapado"
       className={`relative block overflow-hidden rounded-full border border-slate-900 bg-white shadow ${
-        small ? 'h-3.5 w-3.5' : 'h-4 w-4'
+        small ? 'h-3.5 w-3.5 sm:h-4 sm:w-4' : 'h-4 w-4 sm:h-5 sm:w-5'
       }`}
     >
       <span className="absolute inset-x-0 top-0 h-1/2 bg-[#e30613]" />
@@ -131,7 +144,7 @@ function PhotoBlockCard({
           {isSilhouette && (
             <span
               aria-hidden
-              className="pointer-events-none absolute right-1 top-0.5 rounded-full bg-slate-900/75 px-1 text-[9px] font-black text-amber-300"
+              className="pointer-events-none absolute right-1 top-0.5 rounded-full bg-slate-900/75 px-1.5 text-[10px] font-black text-amber-300 sm:text-xs"
             >
               ?
             </span>
@@ -143,7 +156,7 @@ function PhotoBlockCard({
           )}
           {!isSmall && (
             <span
-              className={`pointer-events-none absolute bottom-0.5 rounded px-1 text-[7px] font-black uppercase tracking-wider ${
+              className={`pointer-events-none absolute bottom-1 rounded px-1.5 py-0.5 text-[8px] font-black uppercase tracking-wider sm:text-[10px] ${
                 isSilhouette ? 'bg-slate-900/70 text-white' : 'bg-black/55 text-emerald-200'
               }`}
             >
@@ -162,7 +175,7 @@ function PhotoBlockCard({
         <span
           aria-hidden
           className={`relative block overflow-hidden rounded-full border-2 border-slate-950 bg-white shadow-md ${
-            isSmall ? 'h-8 w-8 sm:h-9 sm:w-9' : 'h-11 w-11 sm:h-12 sm:w-12'
+            isSmall ? 'h-8 w-8 sm:h-10 sm:w-10' : 'h-11 w-11 sm:h-14 sm:w-14'
           }`}
         >
           <span className="absolute inset-x-0 top-0 h-1/2 bg-[#e30613]" />
@@ -205,7 +218,7 @@ function PhotoBlockCard({
         <span
           aria-hidden
           style={{ left: `${arrowLeftPct}%` }}
-          className="pointer-events-none absolute bottom-0 -translate-x-1/2 text-[11px] font-black leading-none text-pink-500 drop-shadow"
+          className="pointer-events-none absolute bottom-0 -translate-x-1/2 text-xs font-black leading-none text-pink-500 drop-shadow sm:text-sm"
         >
           ▼
         </span>
@@ -213,13 +226,18 @@ function PhotoBlockCard({
         <span
           aria-hidden
           style={{ top: `${arrowTopPct}%` }}
-          className="pointer-events-none absolute right-0.5 -translate-y-1/2 text-[11px] font-black leading-none text-pink-500 drop-shadow"
+          className="pointer-events-none absolute right-0.5 -translate-y-1/2 text-xs font-black leading-none text-pink-500 drop-shadow sm:text-sm"
         >
           ▶
         </span>
       )}
     </button>
   )
+}
+
+/** Orden estándar de pistas partidas: arriba horizontal (▶), abajo vertical (▼). */
+function sortSplitClues<T extends { direction: Direction }>(clues: T[]): T[] {
+  return [...clues].sort((a, b) => (a.direction === 'across' ? 0 : 1) - (b.direction === 'across' ? 0 : 1))
 }
 
 export default function CrosswordBoard({
@@ -232,6 +250,8 @@ export default function CrosswordBoard({
   targetVisibility,
   onClickTarget,
 }: Props) {
+  const [zoomedClue, setZoomedClue] = useState<ZoomedClueCell | null>(null)
+
   const { minRow, maxRow, minCol, maxCol } = puzzle.bounds
   const rows: number[] = []
   for (let r = minRow; r <= maxRow; r++) rows.push(r)
@@ -240,8 +260,7 @@ export default function CrosswordBoard({
 
   const photoBlocks = puzzle.photoBlocks ?? []
 
-  // Conjuntos para marcar con bordes gruesos dónde termina cada palabra
-  // y dónde empieza, para que se distinga con total claridad cada tramo.
+  // Conjuntos para marcar con bordes gruesos dónde termina cada palabra y dónde empieza.
   const endAcross = new Set<string>()
   const endDown = new Set<string>()
   const startAcross = new Set<string>()
@@ -257,54 +276,46 @@ export default function CrosswordBoard({
   }
 
   return (
-    <div
-      className="grid gap-[1.5px] border-2 border-slate-800 bg-slate-500 shadow-sm"
-      style={{
-        gridTemplateColumns: `repeat(${cols.length}, minmax(0, 1fr))`,
-        gridTemplateRows: `repeat(${rows.length}, minmax(0, 1fr))`,
-      }}
-      role="grid"
-      aria-label="Tablero de Autodefinido Pokémon"
-    >
-      {/* Bloques grandes de artwork oficial (3x3 o 2x2) + 4ª esquina objetivo */}
-      {photoBlocks.map((block) => (
-        <PhotoBlockCard
-          key={`photo-${block.id}`}
-          block={block}
-          selected={game.selectedWordId === block.wordId}
-          onSelect={() => onSelectWord?.(block.wordId)}
-          gridRow={`${block.row - minRow + 1} / span ${block.rowSpan}`}
-          gridColumn={`${block.col - minCol + 1} / span ${block.colSpan}`}
-          targetPokemon={block.decorative ? targetPokemon : undefined}
-          targetVisibility={block.decorative ? targetVisibility : undefined}
-          onClickTarget={block.decorative ? onClickTarget : undefined}
-        />
-      ))}
+    <div className="relative">
+      <div
+        className="mx-auto grid w-full max-w-[680px] gap-[1.5px] border-2 border-slate-800 bg-slate-500 shadow-sm"
+        style={{
+          gridTemplateColumns: `repeat(${cols.length}, minmax(0, 1fr))`,
+          gridTemplateRows: `repeat(${rows.length}, minmax(0, 1fr))`,
+        }}
+        role="grid"
+        aria-label="Tablero de Autodefinido Pokémon"
+      >
+        {/* Bloques grandes de artwork oficial (3x3 o 2x2) + 4ª esquina objetivo */}
+        {photoBlocks.map((block) => (
+          <PhotoBlockCard
+            key={`photo-${block.id}`}
+            block={block}
+            selected={game.selectedWordId === block.wordId}
+            onSelect={() => {
+              setZoomedClue(null)
+              onSelectWord?.(block.wordId)
+            }}
+            gridRow={`${block.row - minRow + 1} / span ${block.rowSpan}`}
+            gridColumn={`${block.col - minCol + 1} / span ${block.colSpan}`}
+            targetPokemon={block.decorative ? targetPokemon : undefined}
+            targetVisibility={block.decorative ? targetVisibility : undefined}
+            onClickTarget={block.decorative ? onClickTarget : undefined}
+          />
+        ))}
 
-      {/* Celdas individuales (letras, pistas y casillas bloqueadas oscuras) */}
-      {rows.map((row) =>
-        cols.map((col) => {
-          const cell = puzzle.cells[row]?.[col]
-          if (cell?.type === 'photo') return null
+        {/* Celdas individuales (letras, pistas y casillas bloqueadas oscuras) */}
+        {rows.map((row) =>
+          cols.map((col) => {
+            const cell = puzzle.cells[row]?.[col]
+            if (cell?.type === 'photo') return null
 
-          const posStyle = {
-            gridRow: row - minRow + 1,
-            gridColumn: col - minCol + 1,
-          }
+            const posStyle = {
+              gridRow: row - minRow + 1,
+              gridColumn: col - minCol + 1,
+            }
 
-          if (!cell) {
-            return (
-              <div
-                key={`${row}-${col}`}
-                style={posStyle}
-                aria-hidden
-                className="aspect-square bg-slate-800"
-              />
-            )
-          }
-
-          if (cell.type === 'clue') {
-            if (cell.clues.length === 0) {
+            if (!cell) {
               return (
                 <div
                   key={`${row}-${col}`}
@@ -314,102 +325,200 @@ export default function CrosswordBoard({
                 />
               )
             }
-            const selectWord = () => {
-              const first = cell.clues[0]
-              if (first && onSelectWord) onSelectWord(first.wordId)
+
+            if (cell.type === 'clue') {
+              if (cell.clues.length === 0) {
+                return (
+                  <div
+                    key={`${row}-${col}`}
+                    style={posStyle}
+                    aria-hidden
+                    className="aspect-square bg-slate-800"
+                  />
+                )
+              }
+              const orderedClues = sortSplitClues(cell.clues)
+              const isActiveClue = orderedClues.some((c) => c.wordId === game.selectedWordId)
+              const openZoom = (wordId: number) => {
+                onSelectWord?.(wordId)
+                setZoomedClue({ row, col, clues: orderedClues })
+              }
+
+              if (orderedClues.length === 1) {
+                const only = orderedClues[0]
+                return (
+                  <button
+                    key={`${row}-${col}`}
+                    type="button"
+                    style={posStyle}
+                    onClick={() => openZoom(only.wordId)}
+                    className={`relative aspect-square transition ${
+                      isActiveClue
+                        ? 'z-10 scale-105 bg-[#a3e635] shadow-md ring-2 ring-inset ring-slate-900'
+                        : 'bg-[#bef264] hover:bg-[#a3e635]'
+                    }`}
+                    aria-label={`Pista de la palabra ${only.wordId + 1} (tocar para ampliar)`}
+                  >
+                    <ClueContent clue={only.clue} direction={only.direction} />
+                  </button>
+                )
+              }
+
+              // Dos pistas en la misma casilla: arriba a la derecha (▶), abajo hacia abajo (▼).
+              return (
+                <div
+                  key={`${row}-${col}`}
+                  style={posStyle}
+                  className={`relative flex aspect-square flex-col divide-y divide-slate-800/50 transition ${
+                    isActiveClue
+                      ? 'z-10 scale-105 bg-[#a3e635] shadow-md ring-2 ring-inset ring-slate-900'
+                      : 'bg-[#bef264]'
+                  }`}
+                >
+                  {orderedClues.map((x) => (
+                    <button
+                      key={x.wordId}
+                      type="button"
+                      onClick={() => openZoom(x.wordId)}
+                      className="min-h-0 w-full flex-1 hover:bg-[#a3e635]"
+                      aria-label={`Pista ${x.direction === 'across' ? 'horizontal' : 'vertical'} (tocar para ampliar)`}
+                    >
+                      <ClueContent clue={x.clue} direction={x.direction} compact />
+                    </button>
+                  ))}
+                </div>
+              )
             }
-            const isActiveClue = cell.clues.some((c) => c.wordId === game.selectedWordId)
+
+            const key = cellKey(row, col)
+            const filled = game.filled[key]
+            const pendingLetter = (game.pending ?? {})[key]
+            const isSelected = game.selectedCell?.row === row && game.selectedCell?.col === col
+            const isDropTarget = dropTarget?.row === row && dropTarget?.col === col
+            const inSelectedWord =
+              game.selectedWordId !== null && cell.wordIds.includes(game.selectedWordId)
+
+            const sepClasses = [
+              endAcross.has(key) ? 'border-r-[3px] border-r-slate-900' : '',
+              endDown.has(key) ? 'border-b-[3px] border-b-slate-900' : '',
+              startAcross.has(key) ? 'border-l-2 border-l-lime-700' : '',
+              startDown.has(key) ? 'border-t-2 border-t-lime-700' : '',
+            ]
+              .filter(Boolean)
+              .join(' ')
+
             return (
               <button
-                key={`${row}-${col}`}
+                key={key}
                 type="button"
                 style={posStyle}
-                onClick={selectWord}
-                className={`relative aspect-square transition ${
-                  isActiveClue
-                    ? 'bg-[#a3e635] ring-2 ring-inset ring-slate-900'
-                    : 'bg-[#bef264] hover:bg-[#a3e635]'
+                data-cell="letter"
+                data-row={row}
+                data-col={col}
+                onClick={() => {
+                  setZoomedClue(null)
+                  onSelectCell(row, col)
+                }}
+                className={`relative aspect-square text-base font-black sm:text-xl md:text-2xl ${sepClasses} ${
+                  isDropTarget
+                    ? 'bg-[#bfdbfe] ring-2 ring-inset ring-[#2a75bb]'
+                    : isSelected
+                      ? 'bg-sky-200 ring-2 ring-inset ring-[#2a75bb]'
+                      : inSelectedWord
+                        ? 'bg-sky-50'
+                        : 'bg-white'
+                } ${
+                  pendingLetter
+                    ? 'text-slate-500 ring-2 ring-inset ring-dashed ring-slate-400'
+                    : filled
+                      ? 'text-[#1d4ed8]'
+                      : 'text-black'
+                } hover:bg-sky-50`}
+                aria-label={`Casilla fila ${row + 1}, columna ${col + 1}${
+                  pendingLetter
+                    ? `, letra provisoria ${pendingLetter} (tocá para devolverla)`
+                    : filled
+                      ? `, letra ${filled}`
+                      : ''
                 }`}
-                aria-label={`Pista de la palabra ${cell.clues.map((x) => x.wordId + 1).join(' y ')}`}
               >
-                {cell.clues.length === 1 ? (
-                  <ClueContent clue={cell.clues[0].clue} direction={cell.clues[0].direction} />
-                ) : (
-                  <div className="flex h-full w-full flex-col divide-y divide-slate-800/40">
-                    {[...cell.clues]
-                      .sort((a, b) => (a.direction === 'down' ? 0 : 1) - (b.direction === 'down' ? 0 : 1))
-                      .map((x) => (
-                        <div key={x.wordId} className="min-h-0 flex-1">
-                          <ClueContent clue={x.clue} direction={x.direction} compact />
-                        </div>
-                      ))}
-                  </div>
-                )}
+                {cell.number !== undefined ? (
+                  <span
+                    aria-hidden
+                    className="pointer-events-none absolute left-0.5 top-0 text-[7px] font-bold leading-none text-slate-400 sm:text-[9px]"
+                  >
+                    {cell.number}
+                  </span>
+                ) : null}
+                {pendingLetter ?? filled ?? ''}
               </button>
             )
-          }
+          }),
+        )}
+      </div>
 
-          const key = cellKey(row, col)
-          const filled = game.filled[key]
-          const pendingLetter = (game.pending ?? {})[key]
-          const isSelected = game.selectedCell?.row === row && game.selectedCell?.col === col
-          const isDropTarget = dropTarget?.row === row && dropTarget?.col === col
-          const inSelectedWord =
-            game.selectedWordId !== null && cell.wordIds.includes(game.selectedWordId)
-
-          const sepClasses = [
-            endAcross.has(key) ? 'border-r-[3px] border-r-slate-900' : '',
-            endDown.has(key) ? 'border-b-[3px] border-b-slate-900' : '',
-            startAcross.has(key) ? 'border-l-2 border-l-lime-700' : '',
-            startDown.has(key) ? 'border-t-2 border-t-lime-700' : '',
-          ]
-            .filter(Boolean)
-            .join(' ')
-
-          return (
+      {/* Vista ampliada de la pista al hacer clic para leerla con total claridad */}
+      {zoomedClue && (
+        <div
+          className="fixed inset-0 z-40 flex items-center justify-center bg-slate-950/40 p-4"
+          onClick={() => setZoomedClue(null)}
+          role="dialog"
+          aria-label="Pista ampliada"
+        >
+          <div
+            className="w-full max-w-xs overflow-hidden rounded-2xl border-2 border-slate-900 bg-[#d9f99d] shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="divide-y-2 divide-slate-900/25">
+              {zoomedClue.clues.map((item) => {
+                const isAcross = item.direction === 'across'
+                const word = puzzle.words.find((w) => w.id === item.wordId)
+                const isSelected = game.selectedWordId === item.wordId
+                return (
+                  <button
+                    key={item.wordId}
+                    type="button"
+                    onClick={() => {
+                      onSelectWord?.(item.wordId)
+                      setZoomedClue(null)
+                    }}
+                    className={`flex w-full flex-col items-center gap-2 p-4 text-center transition hover:bg-[#bef264] ${
+                      isSelected ? 'bg-[#bef264]' : ''
+                    }`}
+                  >
+                    <span className="rounded-full bg-slate-900 px-2.5 py-0.5 text-[11px] font-black text-white">
+                      {isAcross ? '▶ Horizontal (derecha)' : '▼ Vertical (abajo)'}
+                      {word ? ` · ${word.word.length} letras` : ''}
+                    </span>
+                    {item.clue.kind === 'sprite' && item.clue.spriteUrl ? (
+                      <img
+                        src={item.clue.spriteUrl}
+                        alt="Pista: sprite del Pokémon"
+                        className="h-24 w-24 object-contain drop-shadow"
+                      />
+                    ) : (
+                      <p className="whitespace-pre-line text-lg font-black leading-snug text-slate-900">
+                        {item.clue.text}
+                      </p>
+                    )}
+                    {item.clue.pattern ? (
+                      <span className="rounded bg-white/70 px-2 py-0.5 font-mono text-sm font-black tracking-widest text-slate-800">
+                        {item.clue.pattern}
+                      </span>
+                    ) : null}
+                  </button>
+                )
+              })}
+            </div>
             <button
-              key={key}
               type="button"
-              style={posStyle}
-              data-cell="letter"
-              data-row={row}
-              data-col={col}
-              onClick={() => onSelectCell(row, col)}
-              className={`relative aspect-square text-lg font-black sm:text-xl ${sepClasses} ${
-                isDropTarget
-                  ? 'bg-[#bfdbfe] ring-2 ring-inset ring-[#2a75bb]'
-                  : isSelected
-                    ? 'bg-sky-200 ring-2 ring-inset ring-[#2a75bb]'
-                    : inSelectedWord
-                      ? 'bg-sky-50'
-                      : 'bg-white'
-              } ${
-                pendingLetter
-                  ? 'text-slate-500 ring-2 ring-inset ring-dashed ring-slate-400'
-                  : filled
-                    ? 'text-[#1d4ed8]'
-                    : 'text-black'
-              } hover:bg-sky-50`}
-              aria-label={`Casilla fila ${row + 1}, columna ${col + 1}${
-                pendingLetter
-                  ? `, letra provisoria ${pendingLetter} (tocá para devolverla)`
-                  : filled
-                    ? `, letra ${filled}`
-                    : ''
-              }`}
+              onClick={() => setZoomedClue(null)}
+              className="w-full bg-slate-900 py-2 text-xs font-bold text-white hover:bg-slate-800"
             >
-              {cell.number !== undefined ? (
-                <span
-                  aria-hidden
-                  className="pointer-events-none absolute left-0.5 top-0 text-[7px] font-bold leading-none text-slate-400"
-                >
-                  {cell.number}
-                </span>
-              ) : null}
-              {pendingLetter ?? filled ?? ''}
+              Cerrar
             </button>
-          )
-        }),
+          </div>
+        </div>
       )}
     </div>
   )
