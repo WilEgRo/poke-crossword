@@ -8,6 +8,7 @@ import {
   type Difficulty,
   type WordEntry,
 } from './words'
+import type { Biome, BiomeId, DailyEvent } from './world'
 
 export type BallType = 'pokeball' | 'superball' | 'ultraball'
 
@@ -20,6 +21,7 @@ export interface PokedexRecord {
   firstSeenAt: string
   caughtAt?: string
   ballUsed?: BallType
+  biomeId?: BiomeId
 }
 
 export type PokedexMap = Record<string, PokedexRecord>
@@ -157,7 +159,12 @@ export function markPokemonSeen(map: PokedexMap, target: TargetPokemon): Pokedex
   return next
 }
 
-export function markPokemonCaught(map: PokedexMap, target: TargetPokemon, ball: BallType): PokedexMap {
+export function markPokemonCaught(
+  map: PokedexMap,
+  target: TargetPokemon,
+  ball: BallType,
+  biomeId?: BiomeId,
+): PokedexMap {
   const prev = map[target.id]
   const now = new Date().toISOString()
   const next: PokedexMap = {
@@ -171,6 +178,7 @@ export function markPokemonCaught(map: PokedexMap, target: TargetPokemon, ball: 
       firstSeenAt: prev?.firstSeenAt ?? now,
       caughtAt: prev?.caughtAt ?? now,
       ballUsed: ball,
+      biomeId: biomeId ?? prev?.biomeId,
     },
   }
   savePokedex(next)
@@ -190,35 +198,57 @@ export function getTargetVisibility(map: PokedexMap, pokemonId: string): TargetV
   return 'unseen'
 }
 
-/** Elige el Pokémon salvaje objetivo de la 4ª esquina para la partida.
- * Prioriza Pokémon de la dificultad actual que aún no estén atrapados y que
- * no estén repetidos en el tablero. */
+/** Elige el Pokémon salvaje objetivo de la 4ª esquina según la dificultad,
+ * la ubicación (bioma) y el evento diario activo. Prioriza especies no atrapadas. */
 export function selectTargetPokemon(
   difficulty: Difficulty,
   pokedex: PokedexMap,
   excludeIds: Set<string>,
-): TargetPokemon {
+  biome?: Biome,
+  activeEvent?: DailyEvent,
+): { target: TargetPokemon; isEventEncounter: boolean } {
   const allPokes = getWordPoolForDifficulty(difficulty).filter((w) => w.category === 'pokemon')
   const fresh = allPokes.filter((w) => !excludeIds.has(w.id))
-  const candidates = fresh.length > 0 ? fresh : allPokes
+  const basePool = fresh.length > 0 ? fresh : allPokes
+
+  // Chance de encuentro de evento (35% si jugás en el bioma del evento, 15% en otro)
+  const eventChance = activeEvent && biome && activeEvent.biomeId === biome.id ? 0.35 : 0.15
+  if (activeEvent && Math.random() < eventChance) {
+    const featured = basePool.find((w) => pokemonDexNumber(w.id) === activeEvent.featuredDexNumber)
+    if (featured && Math.random() < 0.45) {
+      return { target: toTargetPokemon(featured), isEventEncounter: true }
+    }
+    const eventTypePool = basePool.filter((w) => w.types.includes(activeEvent.type))
+    if (eventTypePool.length > 0) {
+      const uncaughtEvent = eventTypePool.filter((w) => !pokedex[w.id]?.caught)
+      const pickPool = uncaughtEvent.length > 0 ? uncaughtEvent : eventTypePool
+      const chosen = pickPool[Math.floor(Math.random() * pickPool.length)]
+      return { target: toTargetPokemon(chosen), isEventEncounter: true }
+    }
+  }
+
+  // Filtro por tipos del bioma elegido
+  const biomePool = biome
+    ? basePool.filter((w) => w.types.some((t) => biome.types.includes(t)))
+    : basePool
+  const candidates = biomePool.length > 0 ? biomePool : basePool
 
   const uncaught = candidates.filter((w) => !pokedex[w.id]?.caught)
   const pool = uncaught.length > 0 ? uncaught : candidates
   const chosen = pool[Math.floor(Math.random() * pool.length)]
-  return toTargetPokemon(chosen)
+  return { target: toTargetPokemon(chosen), isEventEncounter: false }
 }
 
-/** Tipo de Poké Ball otorgado (3 intentos) según el desempeño en la partida. */
+/** Tipo de Poké Ball otorgado (3 intentos) según el desempeño solo del jugador. */
 export function chooseBallForGame(
   score: number,
-  opponentScore: number,
   hintsUsed: number,
   totalWords: number,
 ): BallType {
-  if (score > opponentScore && hintsUsed === 0 && score >= Math.max(20, totalWords * 3)) {
+  if (hintsUsed === 0 && score >= Math.max(25, totalWords * 3.2)) {
     return 'ultraball'
   }
-  if (score > opponentScore && score >= Math.max(10, totalWords * 1.5)) {
+  if (score >= Math.max(12, totalWords * 1.8)) {
     return 'superball'
   }
   return 'pokeball'
@@ -237,15 +267,13 @@ export function computeCaptureOdds(
   target: TargetPokemon,
   ball: BallType,
   score: number,
-  opponentScore: number,
   totalWords: number,
 ): CaptureOdds {
   const basePokemon = getPokemonBaseRate(target)
   const bonusBall = BALL_INFO[ball].bonus
   const refScore = Math.max(15, totalWords * 4)
   const rawScoreRatio = Math.min(1, Math.max(0, score / refScore))
-  const marginBonus = score > opponentScore ? 0.04 : 0
-  const bonusScore = Math.round((rawScoreRatio * 0.14 + marginBonus) * 100) / 100
+  const bonusScore = Math.round(rawScoreRatio * 0.18 * 100) / 100
   const total = Math.min(0.95, Math.max(0.15, Math.round((basePokemon + bonusBall + bonusScore) * 100) / 100))
   return { basePokemon, bonusBall, bonusScore, total }
 }

@@ -1,14 +1,16 @@
-import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
 import CrosswordBoard from './components/CrosswordBoard'
 import LetterDeck from './components/LetterDeck'
 import HistoryPanel from './components/HistoryPanel'
 import DifficultySelector from './components/DifficultySelector'
 import CaptureModal from './components/CaptureModal'
 import PokedexModal from './components/PokedexModal'
-import { getWordPoolForDifficulty } from './lib/words'
+import { getFullWords, getWordPoolForDifficulty } from './lib/words'
 import {
+  DIFFICULTY_LABEL,
   DIFFICULTY_MAX_GEN,
   generatePuzzle,
+  wordCells,
   type Difficulty,
   type Puzzle,
 } from './lib/crossword'
@@ -18,17 +20,25 @@ import {
   loadPokedex,
   markPokemonCaught,
   markPokemonSeen,
+  pokemonDexNumber,
   selectTargetPokemon,
   type BallType,
   type PokedexMap,
 } from './lib/pokedex'
+import {
+  getActiveDailyEvent,
+  getBiomeById,
+  getBiomeStatuses,
+  incrementStreak,
+  loadStreak,
+  type BiomeId,
+} from './lib/world'
 import {
   addLetterToDeck,
   clearSave,
   createGame,
   loadGame,
   loadHistory,
-  passTurn,
   placePending,
   recordHistory,
   removePending,
@@ -51,49 +61,34 @@ function shuffle<T>(items: T[]): T[] {
   return arr
 }
 
-function BackIcon() {
+function PokeballMini({ size = 'md' }: { size?: 'sm' | 'md' }) {
+  const cls = size === 'sm' ? 'h-4 w-4' : 'h-6 w-6'
   return (
-    <svg viewBox="0 0 24 24" className="h-8 w-8" fill="none" stroke="currentColor" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-      <path d="M15 5 L8 12 L15 19" />
-    </svg>
+    <span
+      aria-hidden
+      className={`relative inline-block shrink-0 overflow-hidden rounded-full border-2 border-[#111827] bg-white ${cls}`}
+    >
+      <span className="absolute inset-x-0 top-0 h-1/2 bg-[#E30613]" />
+      <span className="absolute inset-x-0 top-1/2 h-[2px] -translate-y-1/2 bg-[#111827]" />
+      <span className="absolute left-1/2 top-1/2 h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[#111827] bg-white" />
+    </span>
   )
 }
 
 function GearIcon() {
   return (
-    <svg viewBox="0 0 24 24" className="h-8 w-8" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+    <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
       <circle cx="12" cy="12" r="3.2" />
       <path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5 5l2.1 2.1M16.9 16.9L19 19M19 5l-2.1 2.1M7.1 16.9L5 19" />
     </svg>
   )
 }
 
-function SwapIcon() {
+function LockIcon() {
   return (
-    <svg viewBox="0 0 48 48" className="h-9 w-9" fill="none" stroke="currentColor" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-      <rect x="6" y="10" width="20" height="20" rx="4" fill="#f7e8c3" stroke="#d9b380" />
-      <rect x="22" y="20" width="20" height="20" rx="4" fill="#d1fae5" stroke="#6ee7b7" />
-      <text x="16" y="25" fontSize="13" fontWeight="900" fill="#1f2937" stroke="none" textAnchor="middle">A</text>
-      <text x="32" y="35" fontSize="13" fontWeight="900" fill="#065f46" stroke="none" textAnchor="middle">?</text>
-    </svg>
-  )
-}
-
-function WordHintIcon() {
-  return (
-    <svg viewBox="0 0 48 48" className="h-9 w-9" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-      <circle cx="21" cy="21" r="13" fill="#dbeafe" stroke="#2a75bb" />
-      <path d="M31 31 L42 42" stroke="#92400e" />
-      <text x="21" y="27" fontSize="15" fontWeight="900" fill="#2a75bb" stroke="none" textAnchor="middle">W</text>
-    </svg>
-  )
-}
-
-function BulbIcon() {
-  return (
-    <svg viewBox="0 0 48 48" className="h-9 w-9" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-      <path d="M24 6a12 12 0 0 0-6.5 22c1.5 1.2 2.5 2.6 2.5 4.5h8c0-1.9 1-3.3 2.5-4.5A12 12 0 0 0 24 6z" fill="#fde047" stroke="#d97706" />
-      <path d="M20 36h8M21 41h6" stroke="#92400e" />
+    <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <rect x="5" y="11" width="14" height="10" rx="2" />
+      <path d="M8 11V7a4 4 0 0 1 8 0v4" />
     </svg>
   )
 }
@@ -102,32 +97,61 @@ export default function App() {
   const [game, setGame] = useState<GameState | null>(() => loadGame())
   const [history, setHistory] = useState<HistoryEntry[]>(() => loadHistory())
   const [pokedex, setPokedex] = useState<PokedexMap>(() => loadPokedex())
+  const [streak, setStreak] = useState<number>(() => loadStreak())
   const [loading, setLoading] = useState(false)
   const [difficulty, setDifficulty] = useState<Difficulty>(() => loadGame()?.difficulty ?? 'facil')
+  const [selectedBiomeId, setSelectedBiomeId] = useState<BiomeId>(() => loadGame()?.biomeId ?? 'bosque')
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [pokedexOpen, setPokedexOpen] = useState(false)
   const [captureOpen, setCaptureOpen] = useState(false)
   const [hasSave, setHasSave] = useState(() => loadGame() !== null)
-  // Arrastre de cartas (puntero/táctil, no HTML5 drag): la carta que
-  // se está arrastrando y dónde está el puntero.
+
   const [drag, setDrag] = useState<{ letter: string; index: number; x: number; y: number } | null>(null)
   const [dropTarget, setDropTarget] = useState<{ row: number; col: number } | null>(null)
-  // Carta seleccionada por toque (alternativa al arrastre).
   const [selectedDeckIndex, setSelectedDeckIndex] = useState<number | null>(null)
-  // Si el puntero se movió al soltar, fue un arrastre: el click que
-  // sigue no debe tratarse como un toque.
   const dragMovedRef = useRef(false)
   const dragStartRef = useRef<{ x: number; y: number } | null>(null)
+  const dropTargetRef = useRef<{ row: number; col: number } | null>(null)
+
+  const dailyEvent = useMemo(() => getActiveDailyEvent(), [])
+  const biomeStatuses = useMemo(() => getBiomeStatuses(pokedex), [pokedex])
+  const unlockedCount = useMemo(() => biomeStatuses.filter((b) => b.unlocked).length, [biomeStatuses])
+  const activeBiome = getBiomeById(game?.biomeId ?? selectedBiomeId)
+
+  const allPokemonEntries = useMemo(
+    () =>
+      getFullWords()
+        .filter((w) => w.category === 'pokemon')
+        .sort((a, b) => pokemonDexNumber(a.id) - pokemonDexNumber(b.id)),
+    [],
+  )
+
+  const maxGenForDiff = DIFFICULTY_MAX_GEN[difficulty]
+  const dexTotalForDiff = useMemo(
+    () => allPokemonEntries.filter((p) => (p.generation ?? 1) <= maxGenForDiff).length,
+    [allPokemonEntries, maxGenForDiff],
+  )
+  const caughtForDiff = useMemo(
+    () => allPokemonEntries.filter((p) => (p.generation ?? 1) <= maxGenForDiff && pokedex[p.id]?.caught).length,
+    [allPokemonEntries, maxGenForDiff, pokedex],
+  )
+  const caughtTotal = useMemo(() => Object.values(pokedex).filter((r) => r.caught).length, [pokedex])
+  const dexPct = dexTotalForDiff > 0 ? Math.round((caughtForDiff / dexTotalForDiff) * 100) : 0
+
+  const recentDiscovered = useMemo(() => {
+    const byId = new Map(allPokemonEntries.map((p) => [p.id, p]))
+    const recs = Object.values(pokedex)
+      .filter((r) => r.seen)
+      .sort((a, b) => (b.caughtAt ?? b.firstSeenAt).localeCompare(a.caughtAt ?? a.firstSeenAt))
+      .slice(0, 6)
+    return recs.map((r) => ({ rec: r, entry: byId.get(r.id) })).filter((x) => x.entry)
+  }, [allPokemonEntries, pokedex])
 
   useEffect(() => {
     if (game) saveGame(game)
   }, [game])
 
-  // Mientras se arrastra, seguir el puntero y detectar la casilla
-  // que está debajo. Al soltar, la carta cae en esa casilla.
-  // El objetivo se guarda también en un ref porque el listener de
-  // pointerup debe leerlo sin depender del render.
-  const dropTargetRef = useRef<{ row: number; col: number } | null>(null)
+  // Arrastre táctil / puntero de cartas del mazo
   useEffect(() => {
     if (!drag) return
     function onMove(event: PointerEvent) {
@@ -161,25 +185,80 @@ export default function App() {
       window.removeEventListener('pointerup', onUp)
       window.removeEventListener('pointercancel', onUp)
     }
-    // placePendingAt se lee del cierre del render en que empezó el
-    // arrastre; el game no cambia mientras se arrastra.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [drag !== null])
 
-  function newGame(diff: Difficulty = difficulty) {
+  // Soporte de teclado físico en PC cuando hay una casilla seleccionada
+  useEffect(() => {
+    if (!game || game.finished || captureOpen || pokedexOpen || settingsOpen) return
+    function onKeyDown(e: KeyboardEvent) {
+      if (!game) return
+      if (e.metaKey || e.ctrlKey || e.altKey) return
+      if (e.key === 'Enter' && Object.keys(game.pending ?? {}).length > 0) {
+        e.preventDefault()
+        handleValidate()
+        return
+      }
+      if (!game.selectedCell) return
+      const { row, col } = game.selectedCell
+      if (e.key === 'Backspace') {
+        const key = `${row},${col}`
+        if ((game.pending ?? {})[key]) {
+          e.preventDefault()
+          setGame(removePending(game, row, col))
+        }
+        return
+      }
+      if (/^[a-zA-Z]$/.test(e.key)) {
+        const upper = e.key.toUpperCase()
+        const idx = game.deck.indexOf(upper)
+        if (idx < 0) return
+        e.preventDefault()
+        const res = placePending(game, row, col, idx)
+        if (!res.ok) return
+        // Avanzar automáticamente a la siguiente casilla vacía de la palabra activa
+        const activeWord = res.state.puzzle.words.find((w) => w.id === res.state.selectedWordId)
+        let nextCell = res.state.selectedCell
+        if (activeWord) {
+          const cells = wordCells(activeWord)
+          const curIdx = cells.findIndex((c) => c.row === row && c.col === col)
+          const nextEmpty = cells
+            .slice(curIdx + 1)
+            .find((c) => !res.state.filled[`${c.row},${c.col}`] && !res.state.pending[`${c.row},${c.col}`])
+          if (nextEmpty) nextCell = { row: nextEmpty.row, col: nextEmpty.col }
+        }
+        setGame({ ...res.state, selectedCell: nextCell })
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [game, captureOpen, pokedexOpen, settingsOpen])
+
+  function onGameCompleted(completed: GameState) {
+    setHistory(recordHistory(completed))
+    setStreak(incrementStreak())
+    clearSave()
+    setHasSave(false)
+    if (completed.targetPokemon && !completed.captureDone) {
+      setCaptureOpen(true)
+    }
+  }
+
+  function newGame(diff: Difficulty = difficulty, biomeId: BiomeId = selectedBiomeId) {
     setLoading(true)
     try {
-      // Vocabulario filtrado por dificultad (Gen 1 en Fácil, Gen 1–3 en Medio,
-      // Gen 1–9 en Difícil), 100% local y palabras completas.
+      const biome = getBiomeById(biomeId)
       const pool = shuffle(getWordPoolForDifficulty(diff))
       const puzzle: Puzzle = generatePuzzle(pool, diff, 10)
       const excludeIds = new Set(puzzle.words.map((w) => w.entry.id))
-      const target = selectTargetPokemon(diff, pokedex, excludeIds)
-      setGame(createGame(puzzle, DIFFICULTY_MAX_GEN[diff], diff, target))
+      const { target, isEventEncounter } = selectTargetPokemon(diff, pokedex, excludeIds, biome, dailyEvent)
+      setGame(createGame(puzzle, DIFFICULTY_MAX_GEN[diff], diff, target, biome.id, isEventEncounter))
       setSelectedDeckIndex(null)
       setDrag(null)
       setDropTarget(null)
       setDifficulty(diff)
+      setSelectedBiomeId(biome.id)
       setHasSave(true)
       setSettingsOpen(false)
       setCaptureOpen(false)
@@ -196,13 +275,11 @@ export default function App() {
   function handleSelectCell(row: number, col: number) {
     if (!game) return
     const key = `${row},${col}`
-    // Tocar una letra provisoria la devuelve al mazo.
     if ((game.pending ?? {})[key]) {
       setGame(removePending(game, row, col))
       setSelectedDeckIndex(null)
       return
     }
-    // Si hay una carta seleccionada por toque, se coloca provisoria.
     if (selectedDeckIndex !== null) {
       placePendingAt(row, col, selectedDeckIndex)
       setSelectedDeckIndex(null)
@@ -215,7 +292,6 @@ export default function App() {
     setGame({ ...game, selectedCell: { row, col }, selectedWordId: next.id })
   }
 
-  /** Coloca provisoria la carta `deckIndex` en (row, col). */
   function placePendingAt(row: number, col: number, deckIndex: number) {
     if (!game) return
     const result = placePending(game, row, col, deckIndex)
@@ -231,8 +307,6 @@ export default function App() {
     setDrag({ letter, index, x: event.clientX, y: event.clientY })
   }
 
-  /** Tocar una carta la selecciona (después se toca una casilla).
-      Si fue un arrastre, el click que sigue se ignora. */
   function handlePickLetter(letter: string, index: number) {
     if (dragMovedRef.current) {
       dragMovedRef.current = false
@@ -241,10 +315,10 @@ export default function App() {
     if (!game) return
     if (selectedDeckIndex === index) {
       setSelectedDeckIndex(null)
-      setGame({ ...game, message: 'Arrastrá una carta a una casilla, o tocá una carta y después una casilla. Después apretá Validar.' })
+      setGame({ ...game, message: 'Arrastrá una carta a una casilla, tocá para colocarla o escribí con el teclado.' })
     } else {
       setSelectedDeckIndex(index)
-      setGame({ ...game, message: `Carta ${letter} seleccionada. Tocá una casilla blanca del tablero para colocarla.` })
+      setGame({ ...game, message: `Carta ${letter} seleccionada. Tocá una casilla blanca del tablero.` })
     }
   }
 
@@ -253,12 +327,7 @@ export default function App() {
     const result = validatePending(game)
     setGame(result.state)
     if (result.state.finished && !game.finished) {
-      setHistory(recordHistory(result.state))
-      clearSave()
-      setHasSave(false)
-      if (result.state.targetPokemon && !result.state.captureDone) {
-        setCaptureOpen(true)
-      }
+      onGameCompleted(result.state)
     }
     setSelectedDeckIndex(null)
   }
@@ -268,12 +337,7 @@ export default function App() {
     const next = useHint(game)
     setGame(next)
     if (next.finished && !game.finished) {
-      setHistory(recordHistory(next))
-      clearSave()
-      setHasSave(false)
-      if (next.targetPokemon && !next.captureDone) {
-        setCaptureOpen(true)
-      }
+      onGameCompleted(next)
     }
   }
 
@@ -288,166 +352,423 @@ export default function App() {
       vis === 'unseen'
         ? '¿Quién es ese Pokémon? Completá el crucigrama para recibir 3 Poké Balls e intentar atraparlo.'
         : vis === 'caught'
-          ? `Objetivo salvaje: ${game.targetPokemon.displayName} (ya atrapado en tu Pokédex). Completá el crucigrama para intentar atraparlo de nuevo.`
-          : `Objetivo salvaje: ${game.targetPokemon.displayName} (todavía no lo atrapaste). Completá el crucigrama para intentar atraparlo.`
+          ? `Objetivo salvaje: ${game.targetPokemon.displayName} (ya en tu Pokédex). Completá el crucigrama para atraparlo de nuevo.`
+          : `Objetivo salvaje: ${game.targetPokemon.displayName} (aún sin atrapar). Completá el crucigrama para intentar atraparlo.`
     setGame({ ...game, message: msg })
   }
 
-  const caughtTotal = Object.values(pokedex).filter((r) => r.caught).length
-
   function handleExit() {
-    // Volver al inicio sin borrar el guardado: se puede continuar.
     setGame(null)
     setHasSave(loadGame() !== null)
     setSettingsOpen(false)
   }
 
   return (
-    <div className="relative min-h-screen bg-white text-slate-800">
-      <div className="mx-auto w-full max-w-3xl px-2 pb-10 pt-2 sm:px-4">
-        {/* Barra superior: atrás, Pokédex y ajustes. Sin monedas. */}
-        <header className="flex items-center justify-between py-2">
-          <button
-            type="button"
-            onClick={handleExit}
-            className="text-[#2a75bb] hover:text-blue-700"
-            aria-label="Volver al inicio"
-          >
-            <BackIcon />
-          </button>
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setPokedexOpen(true)}
-              className="flex items-center gap-1.5 rounded-full border border-slate-300 bg-white px-3 py-1 text-xs font-black text-slate-800 shadow-xs hover:bg-slate-50"
-              aria-label="Abrir Pokédex"
-            >
-              <span
-                aria-hidden
-                className="relative block h-3.5 w-3.5 overflow-hidden rounded-full border border-slate-900 bg-white"
+    <div className="relative min-h-screen overflow-x-hidden bg-[#111827] text-[#111827]">
+      {/* Fondo ilustrado dinámico según la ubicación seleccionada */}
+      <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden="true">
+        <img
+          src={activeBiome.bgImage}
+          alt=""
+          className="h-full w-full object-cover opacity-90 transition-opacity duration-300"
+        />
+        <div className="absolute inset-0 bg-[#111827]/25" />
+      </div>
+
+      {/* VISTA 1: INICIO Y RUTA DE UBICACIONES ("/") */}
+      {!game && (
+        <div className="relative z-10 mx-auto flex min-h-screen w-full max-w-5xl flex-col gap-4 px-3 py-4 sm:px-6 sm:py-6">
+          {/* Barra superior editorial */}
+          <header className="flex items-center justify-between gap-2 rounded-2xl border-2 border-[#111827] bg-white px-4 py-2.5 shadow-md">
+            <div className="flex items-center gap-2.5">
+              <PokeballMini />
+              <div>
+                <h1 className="font-display text-lg font-extrabold leading-tight text-[#111827] sm:text-xl">
+                  Poké-Crucigrama
+                </h1>
+                <p className="text-[11px] font-medium text-[#4B5563]">Crucigramas de Pokémon</p>
+              </div>
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setPokedexOpen(true)}
+                className="inline-flex items-center gap-1.5 rounded-xl border-2 border-[#111827] bg-white px-3 py-1.5 font-display text-xs font-bold text-[#111827] transition hover:bg-[#F3F4F6] sm:text-sm"
               >
-                <span className="absolute inset-x-0 top-0 h-1/2 bg-[#e30613]" />
-                <span className="absolute inset-x-0 top-1/2 h-[1.5px] -translate-y-1/2 bg-slate-900" />
-              </span>
-              Pokédex · {caughtTotal}
-            </button>
-            <button
-              type="button"
-              onClick={() => setSettingsOpen((v) => !v)}
-              className="text-[#2a75bb] hover:text-blue-700"
-              aria-label="Ajustes"
-            >
-              <GearIcon />
-            </button>
+                <PokeballMini size="sm" />
+                <span className="font-mono">
+                  Pokédex · {caughtForDiff}/{dexTotalForDiff}
+                </span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setSettingsOpen((v) => !v)}
+                className="inline-flex h-9 w-9 items-center justify-center rounded-xl border-2 border-[#111827] bg-white text-[#111827] transition hover:bg-[#F3F4F6]"
+                aria-label="Ajustes"
+              >
+                <GearIcon />
+              </button>
+            </div>
+          </header>
+
+          {settingsOpen && (
+            <section className="rounded-2xl border-2 border-[#111827] bg-white p-4 shadow-lg">
+              <div className="flex items-center justify-between">
+                <h2 className="font-display text-base font-extrabold">Ajustes</h2>
+                <button
+                  type="button"
+                  onClick={() => setSettingsOpen(false)}
+                  className="rounded-lg border border-[#111827] px-2.5 py-1 font-display text-xs font-bold hover:bg-[#F3F4F6]"
+                >
+                  Cerrar
+                </button>
+              </div>
+              <div className="mt-3">
+                <DifficultySelector difficulty={difficulty} onSelect={setDifficulty} disabled={loading} />
+              </div>
+            </section>
+          )}
+
+          {/* Fila Hero: Progreso del entrenador + Evento Activo */}
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            {/* Tarjeta izquierda: Tu aventura de palabras */}
+            <section className="flex flex-col justify-between rounded-2xl border-2 border-[#111827] bg-white p-5 shadow-md">
+              <div>
+                <div className="flex items-center justify-between gap-2">
+                  <h2 className="font-display text-xl font-extrabold text-[#111827]">
+                    Tu aventura de palabras
+                  </h2>
+                  <span className="rounded-full bg-[#FFEEDE] px-3 py-1 font-display text-xs font-extrabold text-[#2A1700]">
+                    Racha: {streak} 🔥
+                  </span>
+                </div>
+
+                <div className="mt-4">
+                  <div className="flex items-center justify-between text-xs font-medium text-[#4B5563]">
+                    <span>Progreso de Pokédex ({DIFFICULTY_LABEL[difficulty]})</span>
+                    <span className="font-mono font-bold text-[#111827]">
+                      {caughtForDiff} / {dexTotalForDiff} ({dexPct}%)
+                    </span>
+                  </div>
+                  <div className="mt-1.5 h-3 w-full overflow-hidden rounded-full border-2 border-[#111827] bg-[#F3F4F6]">
+                    <div
+                      className="h-full bg-[#2563EB] transition-all duration-300"
+                      style={{ width: `${dexPct}%` }}
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div className="mt-5">
+                <p className="text-xs font-bold text-[#4B5563]">Últimos Pokémon descubiertos:</p>
+                <div className="mt-2 grid grid-cols-6 gap-1.5">
+                  {Array.from({ length: 6 }).map((_, idx) => {
+                    const item = recentDiscovered[idx]
+                    if (!item?.entry) {
+                      return (
+                        <div
+                          key={idx}
+                          className="flex aspect-[4/5] flex-col items-center justify-center rounded-xl border-2 border-dashed border-[#D1D5DB] bg-[#F3F4F6] text-xs font-bold text-[#9CA3AF]"
+                        >
+                          ?
+                        </div>
+                      )
+                    }
+                    return (
+                      <button
+                        key={item.entry.id}
+                        type="button"
+                        onClick={() => setPokedexOpen(true)}
+                        className="flex aspect-[4/5] flex-col items-center justify-center rounded-xl border-2 border-[#111827] bg-white p-1 transition hover:bg-[#F3F4F6]"
+                        title={item.entry.displayName}
+                      >
+                        <img
+                          src={item.entry.spriteUrl}
+                          alt={item.entry.displayName}
+                          className={`h-9 w-9 object-contain ${item.rec.caught ? '' : 'opacity-65'}`}
+                        />
+                        <span className="w-full truncate text-center text-[9px] font-bold text-[#111827]">
+                          {item.entry.displayName}
+                        </span>
+                      </button>
+                    )
+                  })}
+                </div>
+              </div>
+            </section>
+
+            {/* Tarjeta derecha: Evento Activo (negro editorial + ámbar) */}
+            <section className="relative flex flex-col justify-between overflow-hidden rounded-2xl border-2 border-[#111827] bg-[#111827] p-5 text-white shadow-md">
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <span className="inline-flex items-center gap-1 rounded-full bg-[#F59E0B] px-3 py-0.5 font-display text-xs font-extrabold text-[#111827]">
+                    ⚡ Evento Activo
+                  </span>
+                  <h2 className="mt-2 font-display text-2xl font-extrabold leading-tight sm:text-3xl">
+                    {dailyEvent.title}{' '}
+                    <span className="text-[#F59E0B]">{dailyEvent.highlight}</span>
+                  </h2>
+                  <p className="mt-1 text-xs text-[#D1D5DB] sm:text-sm">{dailyEvent.subtitle}</p>
+                </div>
+              </div>
+
+              <div className="my-2 flex items-center justify-center">
+                <img
+                  src={dailyEvent.featuredArtworkUrl}
+                  alt={`Pokémon destacado del evento ${dailyEvent.title} ${dailyEvent.highlight}`}
+                  className="h-24 w-24 object-contain drop-shadow-[0_0_20px_rgba(245,158,11,0.45)] sm:h-28 sm:w-28"
+                />
+              </div>
+
+              <div className="flex items-center justify-center">
+                <span className="rounded-full border border-white/20 bg-white/10 px-3 py-1 font-mono text-xs font-semibold text-[#E5E7EB]">
+                  {dailyEvent.daysLeft === 1 ? '1 día restante' : `${dailyEvent.daysLeft} días restantes`}
+                </span>
+              </div>
+            </section>
           </div>
-        </header>
 
-        {settingsOpen && (
-          <section className="mb-3 rounded-xl border border-slate-200 bg-white p-4 shadow">
-            <h2 className="text-sm font-bold">Ajustes</h2>
-            <div className="mt-2">
-              <DifficultySelector difficulty={difficulty} onSelect={setDifficulty} disabled={loading} />
+          {/* Ruta progresiva de 5 ubicaciones */}
+          <section className="space-y-2.5">
+            <div className="flex items-center justify-between rounded-2xl border-2 border-[#111827] bg-white px-4 py-2.5 shadow-sm">
+              <h2 className="font-display text-base font-extrabold text-[#111827]">Ruta de ubicaciones</h2>
+              <span className="rounded-full border border-[#111827] bg-[#F3F4F6] px-3 py-0.5 font-mono text-xs font-bold text-[#111827]">
+                {unlockedCount} / {biomeStatuses.length} desbloqueadas
+              </span>
             </div>
-            <div className="mt-3 flex gap-2">
-              <button
-                type="button"
-                onClick={() => void newGame(difficulty)}
-                disabled={loading}
-                className="rounded-lg bg-poke-blue px-4 py-2 font-bold text-white disabled:opacity-50"
-              >
-                Nueva partida
-              </button>
-              <button
-                type="button"
-                onClick={() => setSettingsOpen(false)}
-                className="rounded-lg bg-slate-100 px-4 py-2 font-bold"
-              >
-                Cerrar
-              </button>
+
+            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5">
+              {biomeStatuses.map(({ biome, unlocked, catchesInPrev, prevName }) => {
+                const isSelected = selectedBiomeId === biome.id
+                return (
+                  <button
+                    key={biome.id}
+                    type="button"
+                    disabled={!unlocked}
+                    onClick={() => setSelectedBiomeId(biome.id)}
+                    className={`group relative flex flex-col justify-between overflow-hidden rounded-2xl border-2 p-3 text-left transition ${
+                      isSelected
+                        ? 'border-[#2563EB] bg-white ring-2 ring-[#2563EB] shadow-md'
+                        : unlocked
+                          ? 'border-[#111827] bg-white hover:bg-[#F3F4F6] shadow-sm'
+                          : 'border-[#111827]/60 bg-[#E5E7EB]/90 opacity-85 cursor-not-allowed'
+                    }`}
+                  >
+                    {isSelected && (
+                      <img
+                        src={biome.bgImage}
+                        alt=""
+                        aria-hidden
+                        className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-20"
+                      />
+                    )}
+                    <div className="relative z-10 flex items-start justify-between">
+                      <span
+                        className={`font-display text-xl font-extrabold ${
+                          isSelected ? 'text-[#2563EB]' : unlocked ? 'text-[#111827]' : 'text-[#6B7280]'
+                        }`}
+                      >
+                        {biome.code}
+                      </span>
+                      {!unlocked && (
+                        <span className="text-[#4B5563]">
+                          <LockIcon />
+                        </span>
+                      )}
+                    </div>
+                    <div className="relative z-10 mt-2">
+                      <p className="font-display text-sm font-extrabold leading-tight text-[#111827]">
+                        {biome.name}
+                      </p>
+                      <p className="mt-0.5 text-[10px] font-medium text-[#4B5563]">
+                        {unlocked
+                          ? biome.shortTypes
+                          : `Atrapa ${catchesInPrev}/${biome.requiresCatches} en ${prevName}`}
+                      </p>
+                    </div>
+                    <div className="relative z-10 mt-3">
+                      <span
+                        className={`inline-block rounded-full border px-2.5 py-0.5 font-display text-[10px] font-bold ${
+                          isSelected
+                            ? 'border-[#2563EB] bg-[#2563EB] text-white'
+                            : unlocked
+                              ? 'border-[#111827] bg-white text-[#111827]'
+                              : 'border-[#9CA3AF] bg-white/70 text-[#4B5563]'
+                        }`}
+                      >
+                        {isSelected ? 'Seleccionado' : unlocked ? 'Disponible' : 'Bloqueado'}
+                      </span>
+                    </div>
+                  </button>
+                )
+              })}
             </div>
-            <p className="mt-2 text-xs text-slate-500">
-              Fangame no oficial, sin fines de lucro y sin publicidad.
-            </p>
           </section>
-        )}
 
-        {!game && (
-          <main className="mx-auto max-w-md space-y-4 py-6 text-center">
-            <p className="text-xs font-extrabold uppercase tracking-widest text-[#2a75bb]">
-              Poké Cruci
-            </p>
-            <h1 className="text-3xl font-black">Poke-Crucigrama</h1>
-            <p className="mx-auto max-w-xs text-sm text-slate-600">
-              Autodefinido 100% Pokémon con palabras completas y encuentro de
-              captura al terminar cada tablero. Elegí la dificultad según las
-              generaciones (Gen 1 en Fácil, Gen 1–3 en Medio, Gen 1–9 en
-              Difícil) y atrapá al Pokémon salvaje de la 4ª esquina para
-              completar tu Pokédex.
-            </p>
-            <div className="mx-auto max-w-xs space-y-3 text-left">
-              <DifficultySelector difficulty={difficulty} onSelect={setDifficulty} disabled={loading} />
+          {/* Barra inferior de control: Dificultad + Jugar / Continuar */}
+          <section className="flex flex-col items-stretch justify-between gap-4 rounded-2xl border-2 border-[#111827] bg-white p-4 shadow-md lg:flex-row lg:items-center">
+            <div>
+              <p className="font-display text-xs font-extrabold uppercase tracking-wider text-[#4B5563]">
+                Dificultad por generaciones
+              </p>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {(['facil', 'medio', 'dificil'] as const).map((d) => (
+                  <button
+                    key={d}
+                    type="button"
+                    onClick={() => setDifficulty(d)}
+                    disabled={loading}
+                    className={`rounded-full border-2 border-[#111827] px-3.5 py-1.5 font-display text-xs font-extrabold transition sm:text-sm ${
+                      difficulty === d
+                        ? 'bg-[#111827] text-white'
+                        : 'bg-white text-[#111827] hover:bg-[#F3F4F6]'
+                    }`}
+                  >
+                    {DIFFICULTY_LABEL[d]}
+                  </button>
+                ))}
+              </div>
             </div>
-            {hasSave && (
+
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
               <button
                 type="button"
-                onClick={() => {
-                  const saved = loadGame()
-                  if (saved) setDifficulty(saved.difficulty)
-                  setGame(saved)
-                }}
-                className="w-full max-w-xs rounded-xl border-2 border-[#2a75bb] px-6 py-3 font-bold text-[#2a75bb]"
+                onClick={() => void newGame(difficulty, selectedBiomeId)}
+                disabled={loading}
+                className="inline-flex items-center justify-center gap-2 rounded-xl border-2 border-b-4 border-[#111827] bg-[#E30613] px-7 py-3 font-display text-base font-extrabold text-white transition hover:brightness-110 active:translate-y-0.5 active:border-b-2 disabled:opacity-50"
               >
-                Continuar partida guardada
+                {loading ? 'Generando…' : 'Jugar →'}
+                <PokeballMini size="sm" />
               </button>
-            )}
-            <button
-              type="button"
-              onClick={() => void newGame(difficulty)}
-              disabled={loading}
-              className="w-full max-w-xs rounded-xl bg-[#2a75bb] px-6 py-3 font-bold text-white shadow disabled:opacity-50"
-            >
-              {loading ? 'Generando crucigrama…' : 'Empezar partida'}
-            </button>
-            <div className="text-left">
+              {hasSave && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    const saved = loadGame()
+                    if (saved) {
+                      setDifficulty(saved.difficulty)
+                      if (saved.biomeId) setSelectedBiomeId(saved.biomeId)
+                      setGame(saved)
+                    }
+                  }}
+                  className="inline-flex items-center justify-center rounded-xl border-2 border-b-4 border-[#111827] bg-white px-5 py-3 font-display text-sm font-extrabold text-[#111827] transition hover:bg-[#F3F4F6] active:translate-y-0.5 active:border-b-2"
+                >
+                  Continuar partida guardada
+                </button>
+              )}
+            </div>
+          </section>
+
+          {/* Historial colapsable */}
+          <details className="rounded-2xl border-2 border-[#111827] bg-white/95 p-3 shadow-sm">
+            <summary className="cursor-pointer font-display text-xs font-extrabold uppercase tracking-wider text-[#111827]">
+              Historial de partidas ({history.length})
+            </summary>
+            <div className="mt-2">
               <HistoryPanel history={history} />
             </div>
-            <p className="text-xs text-slate-500">
-              Fangame no oficial, hecho por fans y sin fines de lucro. No
-              está afiliado a Nintendo, Game Freak ni The Pokémon Company.
-            </p>
-          </main>
-        )}
+          </details>
 
-        {game && (
-          <main className="space-y-3">
-            {/* Marcador Tú vs Oponente. */}
-            <div className="flex items-center justify-center gap-3 text-base sm:text-lg">
-              <span className="font-medium text-slate-700">Tú</span>
-              <span className="min-w-14 rounded-xl border-2 border-[#2a75bb] bg-blue-50 px-3 py-0.5 text-center text-xl font-black text-[#2a75bb] sm:text-2xl">
-                {game.score}
-              </span>
-              <span className="font-bold text-slate-400">vs</span>
-              <span className="min-w-14 rounded-xl border-2 border-slate-300 bg-slate-100 px-3 py-0.5 text-center text-xl font-black text-slate-500 sm:text-2xl">
-                {game.opponentScore ?? 0}
-              </span>
-              <span className="font-medium text-slate-500">Oponente</span>
+          <footer className="mt-auto pb-4 pt-2 text-center text-xs font-medium text-white/90 drop-shadow">
+            Poké-Crucigrama es un fangame no oficial, sin lucro y sin publicidad. Pokémon y sus personajes son marcas registradas de Nintendo, Game Freak y The Pokémon Company.
+          </footer>
+        </div>
+      )}
+
+      {/* VISTA 2: TABLERO DE JUEGO (SOLO) */}
+      {game && (
+        <div className="relative z-10 flex min-h-screen flex-col">
+          {/* Barra superior sticky minimalista */}
+          <header className="sticky top-0 z-30 border-b-2 border-[#111827] bg-white">
+            <div className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-2 px-3 sm:px-6">
+              <button
+                type="button"
+                onClick={handleExit}
+                className="inline-flex items-center gap-1.5 rounded-lg border-2 border-[#111827] bg-white px-3 py-1.5 font-display text-xs font-extrabold text-[#111827] hover:bg-[#F3F4F6] sm:text-sm"
+              >
+                ← Volver
+              </button>
+
+              <div className="inline-flex items-center gap-2 rounded-full bg-[#111827] px-3.5 py-1 text-white">
+                <span className="font-display text-[11px] font-bold uppercase tracking-wider text-[#E5E7EB]">
+                  {activeBiome.name}
+                </span>
+                <span className="text-[#6B7280]" aria-hidden>·</span>
+                <span className="font-mono text-xs font-bold tabular-nums sm:text-sm">
+                  Puntos: {game.score}
+                </span>
+              </div>
+
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setPokedexOpen(true)}
+                  className="inline-flex items-center gap-1.5 rounded-lg border-2 border-[#111827] bg-white px-2.5 py-1.5 font-display text-xs font-extrabold text-[#111827] hover:bg-[#F3F4F6] sm:px-3"
+                  aria-label="Abrir Pokédex"
+                >
+                  <PokeballMini size="sm" />
+                  <span className="hidden sm:inline">Pokédex</span>
+                  <span className="font-mono text-[11px]">{caughtTotal}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSettingsOpen((v) => !v)}
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-lg border-2 border-[#111827] bg-white text-[#111827] hover:bg-[#F3F4F6]"
+                  aria-label="Ajustes"
+                >
+                  <GearIcon />
+                </button>
+              </div>
+            </div>
+          </header>
+
+          <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col items-center gap-3 px-2 py-4 sm:px-6 sm:py-5">
+            {settingsOpen && (
+              <section className="w-full max-w-[680px] rounded-2xl border-2 border-[#111827] bg-white p-4 shadow-lg">
+                <div className="flex items-center justify-between">
+                  <h2 className="font-display text-base font-extrabold">Ajustes de partida</h2>
+                  <button
+                    type="button"
+                    onClick={() => setSettingsOpen(false)}
+                    className="rounded-lg border border-[#111827] px-2.5 py-1 font-display text-xs font-bold hover:bg-[#F3F4F6]"
+                  >
+                    Cerrar
+                  </button>
+                </div>
+                <div className="mt-3">
+                  <DifficultySelector difficulty={difficulty} onSelect={setDifficulty} disabled={loading} />
+                </div>
+                <div className="mt-3 flex gap-2">
+                  <button
+                    type="button"
+                    onClick={() => void newGame(difficulty, selectedBiomeId)}
+                    disabled={loading}
+                    className="rounded-xl border-2 border-b-4 border-[#111827] bg-[#E30613] px-4 py-2 font-display text-sm font-extrabold text-white hover:brightness-110 disabled:opacity-50"
+                  >
+                    Nueva partida
+                  </button>
+                </div>
+              </section>
+            )}
+
+            {/* Tablero protagonista */}
+            <div className="w-full max-w-[680px]">
+              <CrosswordBoard
+                game={game}
+                puzzle={game.puzzle}
+                onSelectCell={handleSelectCell}
+                onSelectWord={(id) => setGame({ ...game, selectedWordId: id })}
+                dropTarget={dropTarget}
+                targetPokemon={game.targetPokemon}
+                targetVisibility={
+                  game.targetPokemon ? getTargetVisibility(pokedex, game.targetPokemon.id) : undefined
+                }
+                onClickTarget={handleClickTarget}
+              />
             </div>
 
-            <CrosswordBoard
-              game={game}
-              puzzle={game.puzzle}
-              onSelectCell={handleSelectCell}
-              onSelectWord={(id) => setGame({ ...game, selectedWordId: id })}
-              dropTarget={dropTarget}
-              targetPokemon={game.targetPokemon}
-              targetVisibility={
-                game.targetPokemon ? getTargetVisibility(pokedex, game.targetPokemon.id) : undefined
-              }
-              onClickTarget={handleClickTarget}
-            />
-
-            <div className="mx-auto max-w-xl space-y-3">
-              {/* Mazo de 5 cartas + botón +. */}
+            {/* Panel inferior de mazo y 4 acciones (sin Oponente ni Pasar) */}
+            <div className="w-full max-w-[680px] space-y-3 rounded-2xl border-2 border-[#111827] bg-white/95 p-3.5 shadow-lg backdrop-blur-xs sm:p-4">
               <LetterDeck
                 deck={game.deck}
                 onPick={(letter, index) => handlePickLetter(letter, index)}
@@ -459,37 +780,33 @@ export default function App() {
                 onAddLetter={() => setGame((prev) => (prev ? addLetterToDeck(prev) : prev))}
               />
 
-              <p role="status" className="rounded-lg bg-slate-50 px-3 py-2 text-center text-sm text-slate-700">
+              <p role="status" className="rounded-xl bg-[#F3F4F6] px-3 py-2 text-center text-xs font-medium text-[#111827] sm:text-sm">
                 {game.message}
               </p>
 
-              {/* Barra de acciones: Cambiar / Validar / Pasar / Palabra / Pista. */}
-              <div className="flex items-end justify-between gap-1 pt-1">
+              {/* 4 acciones limpias: Cambiar · Validar · Palabra · Pista */}
+              <div className="flex items-center gap-2">
                 <button
                   type="button"
                   onClick={() => setGame((prev) => (prev ? swapDeck(prev) : prev))}
                   disabled={game.finished || (game.swapUses ?? 1) <= 0}
-                  className="relative flex flex-col items-center gap-1 disabled:opacity-40"
-                  aria-label="Cambiar letras del mazo"
+                  className="relative flex flex-col items-center justify-center rounded-xl border-2 border-b-4 border-[#111827] bg-white px-3 py-2 font-display text-xs font-extrabold text-[#111827] hover:bg-[#F3F4F6] active:translate-y-0.5 active:border-b-2 disabled:opacity-40 sm:px-4"
                 >
-                  <span className="relative">
-                    <SwapIcon />
-                    <span className="absolute -right-2 -top-2 flex h-5 w-5 items-center justify-center rounded-full bg-[#2a75bb] text-[11px] font-bold text-white">
-                      {game.swapUses ?? 1}
-                    </span>
+                  Cambiar
+                  <span className="absolute -right-1.5 -top-2 flex h-5 w-5 items-center justify-center rounded-full border border-white bg-[#111827] font-mono text-[10px] font-bold text-white">
+                    {game.swapUses ?? 1}
                   </span>
-                  <span className="text-xs font-medium text-slate-600">Cambiar</span>
                 </button>
 
                 <button
                   type="button"
                   onClick={handleValidate}
                   disabled={game.finished || Object.keys(game.pending ?? {}).length === 0}
-                  className="relative flex-1 rounded-full bg-[#16a34a] px-4 py-3 text-xl font-bold text-white shadow-[0_4px_0_#166534] hover:bg-green-600 active:translate-y-0.5 active:shadow-none disabled:opacity-50"
+                  className="relative flex-1 rounded-xl border-2 border-b-4 border-[#111827] bg-[#E30613] px-4 py-2.5 font-display text-base font-extrabold text-white transition hover:brightness-110 active:translate-y-0.5 active:border-b-2 disabled:opacity-45 sm:text-lg"
                 >
                   Validar
                   {Object.keys(game.pending ?? {}).length > 0 && (
-                    <span className="absolute -right-1 -top-2 flex h-6 w-6 items-center justify-center rounded-full bg-[#ffcb05] text-sm font-black text-slate-900">
+                    <span className="absolute -right-1.5 -top-2 flex h-6 w-6 items-center justify-center rounded-full border-2 border-[#111827] bg-[#F59E0B] font-mono text-xs font-extrabold text-[#111827]">
                       {Object.keys(game.pending ?? {}).length}
                     </span>
                   )}
@@ -497,114 +814,79 @@ export default function App() {
 
                 <button
                   type="button"
-                  onClick={() => setGame((prev) => (prev ? passTurn(prev) : prev))}
-                  disabled={game.finished}
-                  className="flex-1 rounded-full bg-[#2a75bb] px-6 py-3 text-xl font-bold text-white shadow-[0_4px_0_#1d4ed8] hover:bg-blue-600 active:translate-y-0.5 active:shadow-none disabled:opacity-50"
-                >
-                  Pasar
-                </button>
-
-                <button
-                  type="button"
                   onClick={() => setGame((prev) => (prev ? useWordHint(prev) : prev))}
                   disabled={game.finished || (game.wordHintUses ?? 1) <= 0}
-                  className="relative flex flex-col items-center gap-1 disabled:opacity-40"
-                  aria-label="Pista de palabra"
+                  className="relative flex flex-col items-center justify-center rounded-xl border-2 border-b-4 border-[#111827] bg-white px-3 py-2 font-display text-xs font-extrabold text-[#111827] hover:bg-[#F3F4F6] active:translate-y-0.5 active:border-b-2 disabled:opacity-40 sm:px-4"
                 >
-                  <span className="relative">
-                    <WordHintIcon />
-                    <span className="absolute -right-2 -top-2 flex h-5 w-5 items-center justify-center rounded-full bg-[#2a75bb] text-[11px] font-bold text-white">
-                      {game.wordHintUses ?? 1}
-                    </span>
+                  Palabra
+                  <span className="absolute -right-1.5 -top-2 flex h-5 w-5 items-center justify-center rounded-full border border-white bg-[#2563EB] font-mono text-[10px] font-bold text-white">
+                    {game.wordHintUses ?? 1}
                   </span>
-                  <span className="text-xs font-medium text-slate-600">Palabra</span>
                 </button>
 
                 <button
                   type="button"
                   onClick={handleUseHint}
                   disabled={game.finished || (game.hintUses ?? 1) <= 0}
-                  className="relative flex flex-col items-center gap-1 disabled:opacity-40"
-                  aria-label="Pista: revelar una letra"
+                  className="relative flex flex-col items-center justify-center rounded-xl border-2 border-b-4 border-[#111827] bg-white px-3 py-2 font-display text-xs font-extrabold text-[#111827] hover:bg-[#F3F4F6] active:translate-y-0.5 active:border-b-2 disabled:opacity-40 sm:px-4"
                 >
-                  <span className="relative">
-                    <BulbIcon />
-                    <span className="absolute -right-2 -top-2 flex h-5 w-5 items-center justify-center rounded-full bg-[#2a75bb] text-[11px] font-bold text-white">
-                      {game.hintUses ?? 1}
-                    </span>
+                  Pista
+                  <span className="absolute -right-1.5 -top-2 flex h-5 w-5 items-center justify-center rounded-full border border-white bg-[#2563EB] font-mono text-[10px] font-bold text-white">
+                    {game.hintUses ?? 1}
                   </span>
-                  <span className="text-xs font-medium text-slate-600">Pista</span>
                 </button>
               </div>
 
               {game.finished && (
-                <div className="space-y-2 rounded-xl bg-green-100 px-3 py-2.5 text-center">
-                  <p className="font-bold text-green-800">
-                    ¡Partida completa! {game.score} vs {game.opponentScore ?? 0}
+                <div className="flex flex-col items-center gap-2 rounded-xl border-2 border-[#111827] bg-[#EEF0FF] p-3 text-center">
+                  <p className="font-display text-base font-extrabold text-[#111827]">
+                    ¡Crucigrama completo! Puntaje final: <span className="font-mono text-[#2563EB]">{game.score}</span>
                   </p>
-                  {game.targetPokemon && !game.captureDone && (
+                  <div className="flex flex-wrap justify-center gap-2">
+                    {game.targetPokemon && !game.captureDone && (
+                      <button
+                        type="button"
+                        onClick={() => setCaptureOpen(true)}
+                        className="rounded-xl border-2 border-b-4 border-[#111827] bg-[#E30613] px-4 py-2 font-display text-sm font-extrabold text-white hover:brightness-110"
+                      >
+                        ¡Atrapar Pokémon salvaje!
+                      </button>
+                    )}
                     <button
                       type="button"
-                      onClick={() => setCaptureOpen(true)}
-                      className="rounded-lg bg-[#e30613] px-4 py-2 text-sm font-black text-white shadow hover:bg-red-600"
+                      onClick={() => void newGame(difficulty, selectedBiomeId)}
+                      className="rounded-xl border-2 border-[#111827] bg-white px-4 py-2 font-display text-sm font-extrabold text-[#111827] hover:bg-[#F3F4F6]"
                     >
-                      ¡Atrapar Pokémon salvaje!
+                      Nueva partida
                     </button>
-                  )}
+                  </div>
                 </div>
               )}
-
-              <div className="flex justify-center pt-1">
-                <button
-                  type="button"
-                  onClick={() => void newGame(difficulty)}
-                  disabled={loading}
-                  className="rounded-full border border-slate-300 bg-white px-4 py-1.5 text-xs font-bold text-slate-700 shadow-xs hover:bg-slate-50 disabled:opacity-50"
-                >
-                  Nueva partida
-                </button>
-              </div>
             </div>
           </main>
-        )}
-      </div>
-
-      {/* Salir (X roja), como en la referencia. */}
-      {game && (
-        <button
-          type="button"
-          onClick={handleExit}
-          className="absolute bottom-0 left-0 rounded-tr-xl bg-red-500 px-3 py-2 text-lg font-black text-white"
-          aria-label="Salir de la partida"
-        >
-          ✕
-        </button>
+        </div>
       )}
 
-      {/* Fantasma de la carta que se está arrastrando: sigue al puntero. */}
+      {/* Fantasma de carta al arrastrar */}
       {drag && (
         <div
           aria-hidden
-          className="pointer-events-none fixed z-50 flex h-12 w-12 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-lg border-2 border-[#d9b380] bg-[#f7e8c3] text-2xl font-black text-black opacity-90 shadow-lg sm:h-14 sm:w-14 sm:text-3xl"
+          className="pointer-events-none fixed z-50 flex h-12 w-12 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-xl border-2 border-[#111827] bg-white font-display text-2xl font-extrabold text-[#111827] shadow-xl sm:h-14 sm:w-14 sm:text-3xl"
           style={{ left: drag.x, top: drag.y }}
         >
           {drag.letter}
         </div>
       )}
 
-      {/* Modal de captura al terminar el crucigrama */}
+      {/* Modal de captura rediseñado */}
       {captureOpen && game?.targetPokemon && (
         <CaptureModal
           target={game.targetPokemon}
-          ball={chooseBallForGame(
-            game.score,
-            game.opponentScore ?? 0,
-            game.hintsUsed,
-            game.puzzle.words.length,
-          )}
+          ball={chooseBallForGame(game.score, game.hintsUsed, game.puzzle.words.length)}
           score={game.score}
-          opponentScore={game.opponentScore ?? 0}
           totalWords={game.puzzle.words.length}
+          biomeId={game.biomeId ?? selectedBiomeId}
+          isEventEncounter={game.isEventEncounter}
           alreadyCaught={!!pokedex[game.targetPokemon.id]?.caught}
           onSeen={() => {
             if (!game.targetPokemon) return
@@ -612,7 +894,7 @@ export default function App() {
           }}
           onCaught={(usedBall: BallType) => {
             if (!game.targetPokemon) return
-            setPokedex((prev) => markPokemonCaught(prev, game.targetPokemon!, usedBall))
+            setPokedex((prev) => markPokemonCaught(prev, game.targetPokemon!, usedBall, game.biomeId ?? selectedBiomeId))
             setGame((prev) => (prev ? { ...prev, captureDone: true } : prev))
           }}
           onClose={() => {
@@ -621,7 +903,7 @@ export default function App() {
           }}
           onNewGame={() => {
             setCaptureOpen(false)
-            void newGame(difficulty)
+            void newGame(difficulty, selectedBiomeId)
           }}
           onOpenPokedex={() => {
             setCaptureOpen(false)
@@ -631,15 +913,8 @@ export default function App() {
         />
       )}
 
-      {/* Modal de Pokédex personal */}
+      {/* Modal de Pokédex */}
       {pokedexOpen && <PokedexModal pokedex={pokedex} onClose={() => setPokedexOpen(false)} />}
-
-      <footer className="mx-auto max-w-md px-4 pb-8 pt-2 text-center text-xs text-slate-500">
-        Poke-Crucigrama es un fangame no oficial, sin lucro y sin publicidad.
-        Pokémon y sus personajes son marcas de Nintendo, Game Freak y The
-        Pokémon Company. Interfaz propia inspirada en la de Crossword
-        Master, sin copiar su código ni sus assets.
-      </footer>
     </div>
   )
 }

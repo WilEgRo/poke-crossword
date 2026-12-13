@@ -11,7 +11,7 @@ type FilterMode = 'all' | 'caught' | 'seen'
 
 export default function PokedexModal({ pokedex, onClose }: Props) {
   const [filter, setFilter] = useState<FilterMode>('all')
-  const [genFilter, setGenFilter] = useState<number>(0) // 0 = todas
+  const [genFilter, setGenFilter] = useState<number>(0)
 
   const allPokemon = useMemo(
     () =>
@@ -28,6 +28,7 @@ export default function PokedexModal({ pokedex, onClose }: Props) {
 
   const caughtCount = useMemo(() => byGen.filter((p) => pokedex[p.id]?.caught).length, [byGen, pokedex])
   const seenCount = useMemo(() => byGen.filter((p) => pokedex[p.id]?.seen).length, [byGen, pokedex])
+  const pct = byGen.length > 0 ? Math.round((caughtCount / byGen.length) * 100) : 0
 
   const visible = useMemo(() => {
     if (filter === 'caught') return byGen.filter((p) => pokedex[p.id]?.caught)
@@ -37,32 +38,35 @@ export default function PokedexModal({ pokedex, onClose }: Props) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 p-3"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#111827]/75 p-3 backdrop-blur-xs"
       role="dialog"
       aria-modal="true"
       aria-label="Pokédex personal"
     >
-      <div className="flex max-h-[88vh] w-full max-w-md flex-col rounded-2xl border border-slate-200 bg-white shadow-2xl">
-        {/* Encabezado */}
-        <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3">
+      <div className="flex max-h-[88vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border-2 border-[#111827] bg-white shadow-2xl">
+        {/* Encabezado negro editorial */}
+        <div className="flex items-center justify-between bg-[#111827] px-5 py-3.5 text-white">
           <div>
-            <h2 className="text-lg font-black text-slate-900">Pokédex</h2>
-            <p className="text-xs text-slate-500">
-              Atrapados: <b>{caughtCount}</b> · Vistos: <b>{seenCount}</b> / {byGen.length}
+            <h2 className="font-display text-xl font-extrabold">Pokédex</h2>
+            <p className="font-mono text-xs text-[#E5E7EB]">
+              Atrapados: <b>{caughtCount}</b> · Vistos: <b>{seenCount}</b> / {byGen.length} ({pct}%)
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg bg-slate-100 px-3 py-1.5 text-sm font-bold text-slate-700 hover:bg-slate-200"
+            className="rounded-lg border-2 border-white/20 bg-white/10 px-3 py-1.5 font-display text-xs font-bold text-white hover:bg-white/20"
           >
             Cerrar
           </button>
         </div>
 
-        {/* Filtros */}
-        <div className="space-y-2 border-b border-slate-100 px-4 py-2.5">
-          <div className="flex gap-1.5">
+        {/* Barra de progreso + filtros */}
+        <div className="space-y-2.5 border-b-2 border-[#111827] bg-[#F3F4F6] px-4 py-3">
+          <div className="h-2.5 w-full overflow-hidden rounded-full border border-[#111827] bg-white">
+            <div className="h-full bg-[#2563EB] transition-all" style={{ width: `${pct}%` }} />
+          </div>
+          <div className="flex gap-2">
             {(
               [
                 ['all', 'Todos'],
@@ -74,8 +78,8 @@ export default function PokedexModal({ pokedex, onClose }: Props) {
                 key={key}
                 type="button"
                 onClick={() => setFilter(key)}
-                className={`flex-1 rounded-lg px-2 py-1.5 text-xs font-bold ${
-                  filter === key ? 'bg-[#2a75bb] text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                className={`flex-1 rounded-full border-2 border-[#111827] px-2.5 py-1 font-display text-xs font-bold transition ${
+                  filter === key ? 'bg-[#111827] text-white' : 'bg-white text-[#111827] hover:bg-[#E5E7EB]'
                 }`}
               >
                 {label}
@@ -86,8 +90,8 @@ export default function PokedexModal({ pokedex, onClose }: Props) {
             <button
               type="button"
               onClick={() => setGenFilter(0)}
-              className={`rounded-md px-2 py-0.5 text-[11px] font-bold ${
-                genFilter === 0 ? 'bg-slate-800 text-white' : 'bg-slate-100 text-slate-600'
+              className={`rounded-full border border-[#111827] px-2.5 py-0.5 font-mono text-[11px] font-bold ${
+                genFilter === 0 ? 'bg-[#2563EB] text-white border-[#2563EB]' : 'bg-white text-[#111827]'
               }`}
             >
               Todas
@@ -97,8 +101,8 @@ export default function PokedexModal({ pokedex, onClose }: Props) {
                 key={g}
                 type="button"
                 onClick={() => setGenFilter(g)}
-                className={`rounded-md px-2 py-0.5 text-[11px] font-bold ${
-                  genFilter === g ? 'bg-slate-800 text-white' : 'bg-slate-100 text-slate-600'
+                className={`rounded-full border border-[#111827] px-2.5 py-0.5 font-mono text-[11px] font-bold ${
+                  genFilter === g ? 'bg-[#2563EB] text-white border-[#2563EB]' : 'bg-white text-[#111827]'
                 }`}
               >
                 G{g}
@@ -107,14 +111,14 @@ export default function PokedexModal({ pokedex, onClose }: Props) {
           </div>
         </div>
 
-        {/* Lista en grilla */}
-        <div className="flex-1 overflow-y-auto p-3">
+        {/* Grilla de tarjetas */}
+        <div className="flex-1 overflow-y-auto p-3.5">
           {visible.length === 0 ? (
-            <p className="py-10 text-center text-sm text-slate-500">
+            <p className="py-12 text-center text-sm text-[#4B5563]">
               Todavía no tenés Pokémon en esta categoría. Completá un crucigrama para intentar atrapar uno.
             </p>
           ) : (
-            <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
+            <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-5">
               {visible.map((p) => {
                 const rec = pokedex[p.id]
                 const isCaught = !!rec?.caught
@@ -123,25 +127,25 @@ export default function PokedexModal({ pokedex, onClose }: Props) {
                 return (
                   <div
                     key={p.id}
-                    className={`relative flex flex-col items-center rounded-xl border p-2 text-center ${
+                    className={`relative flex flex-col items-center rounded-xl border-2 p-2 text-center ${
                       isCaught
-                        ? 'border-emerald-200 bg-emerald-50/60'
+                        ? 'border-[#111827] bg-white shadow-xs'
                         : isSeen
-                          ? 'border-slate-200 bg-white'
-                          : 'border-slate-100 bg-slate-50'
+                          ? 'border-[#D1D5DB] bg-[#F3F4F6]'
+                          : 'border-[#E5E7EB] bg-[#F9FAFB]'
                     }`}
                   >
-                    <span className="self-start text-[9px] font-bold text-slate-400">
+                    <span className="self-start font-mono text-[9px] font-semibold text-[#6B7280]">
                       #{String(num).padStart(3, '0')}
                     </span>
                     {isCaught && (
                       <span
                         title="Atrapado"
-                        className="absolute right-1.5 top-1.5 block h-3.5 w-3.5 overflow-hidden rounded-full border border-slate-900 bg-white"
+                        className="absolute right-1.5 top-1.5 block h-3.5 w-3.5 overflow-hidden rounded-full border border-[#111827] bg-white"
                       >
-                        <span className="absolute inset-x-0 top-0 h-1/2 bg-[#e30613]" />
-                        <span className="absolute inset-x-0 top-1/2 h-[1.5px] -translate-y-1/2 bg-slate-900" />
-                        <span className="absolute left-1/2 top-1/2 h-1 w-1 -translate-x-1/2 -translate-y-1/2 rounded-full border border-slate-900 bg-white" />
+                        <span className="absolute inset-x-0 top-0 h-1/2 bg-[#E30613]" />
+                        <span className="absolute inset-x-0 top-1/2 h-[1.5px] -translate-y-1/2 bg-[#111827]" />
+                        <span className="absolute left-1/2 top-1/2 h-1 w-1 -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#111827] bg-white" />
                       </span>
                     )}
                     <img
@@ -151,10 +155,10 @@ export default function PokedexModal({ pokedex, onClose }: Props) {
                       height={56}
                       loading="lazy"
                       className={`h-14 w-14 object-contain ${
-                        isCaught ? '' : isSeen ? 'opacity-75' : 'brightness-0 opacity-25'
+                        isCaught ? '' : isSeen ? 'opacity-70' : 'brightness-0 opacity-20'
                       }`}
                     />
-                    <span className="mt-0.5 max-w-full truncate text-[11px] font-bold text-slate-800">
+                    <span className="mt-0.5 max-w-full truncate font-display text-[11px] font-bold text-[#111827]">
                       {isSeen ? p.displayName : '???'}
                     </span>
                   </div>

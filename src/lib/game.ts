@@ -30,6 +30,7 @@ import {
   type Puzzle,
 } from './crossword'
 import type { TargetPokemon } from './pokedex'
+import type { BiomeId } from './world'
 
 export interface HistoryEntry {
   id: string
@@ -74,9 +75,13 @@ export interface GameState {
   targetPokemon?: TargetPokemon
   /** true cuando ya se jugó (o cerró) la escena de captura de esta partida. */
   captureDone?: boolean
+  /** Ubicación (bioma) donde se juega esta partida. */
+  biomeId?: BiomeId
+  /** true si el objetivo salvaje corresponde al evento diario activo. */
+  isEventEncounter?: boolean
 }
 
-export const SAVE_KEY = 'poke-crossword:save:v13'
+export const SAVE_KEY = 'poke-crossword:save:v14'
 export const HISTORY_KEY = 'poke-crossword:history:v1'
 export const DECK_SIZE = 5
 
@@ -111,6 +116,8 @@ export function createGame(
   generation: number,
   difficulty: Difficulty = 'medio',
   targetPokemon?: TargetPokemon,
+  biomeId: BiomeId = 'bosque',
+  isEventEncounter = false,
 ): GameState {
   const filled: Record<string, string> = {}
   return {
@@ -129,11 +136,13 @@ export function createGame(
     plusUses: 1,
     selectedWordId: puzzle.words[0]?.id ?? null,
     selectedCell: null,
-    message: 'Arrastrá una carta a una casilla, o tocá una carta y después una casilla. Después apretá Validar.',
+    message: 'Arrastrá una carta a una casilla, tocá para colocarla o escribí con el teclado. Después apretá Validar.',
     finished: false,
     startedAt: new Date().toISOString(),
     generation,
     difficulty,
+    biomeId,
+    isEventEncounter,
     ...(targetPokemon ? { targetPokemon, captureDone: false } : {}),
   }
 }

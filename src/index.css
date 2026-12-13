@@ -4,6 +4,19 @@
 
 body {
   margin: 0;
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  background-color: #f1f5f9;
+  font-family: 'Ubuntu', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  background-color: #111827;
+  color: #111827;
+}
+
+@keyframes pokeball-shake {
+  0%, 100% { transform: rotate(0deg); }
+  20% { transform: rotate(-18deg); }
+  45% { transform: rotate(16deg); }
+  70% { transform: rotate(-10deg); }
+  85% { transform: rotate(6deg); }
+}
+
+.animate-pokeball-shake {
+  animation: pokeball-shake 0.45s ease-in-out infinite;
 }
