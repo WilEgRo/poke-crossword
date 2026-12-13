@@ -6,13 +6,17 @@ import {
   type BallType,
   type TargetPokemon,
 } from '../lib/pokedex'
+import { formatTime } from '../lib/battle'
+import type { Difficulty } from '../lib/crossword'
 import { getBiomeById, type BiomeId } from '../lib/world'
 
 interface Props {
   target: TargetPokemon
   ball: BallType
-  score: number
-  totalWords: number
+  wrongCount: number
+  hintsUsed: number
+  elapsedSeconds: number
+  difficulty: Difficulty
   biomeId: BiomeId
   isEventEncounter?: boolean
   alreadyCaught: boolean
@@ -50,8 +54,10 @@ type Phase = 'ready' | 'shaking' | 'caught' | 'fled'
 export default function CaptureModal({
   target,
   ball,
-  score,
-  totalWords,
+  wrongCount,
+  hintsUsed,
+  elapsedSeconds,
+  difficulty,
   biomeId,
   isEventEncounter = false,
   alreadyCaught,
@@ -68,10 +74,13 @@ export default function CaptureModal({
     `¡Un ${target.displayName} salvaje apareció! Tenés ${CAPTURE_ATTEMPTS} intentos para atraparlo.`,
   )
 
-  const odds = computeCaptureOdds(target, ball, score, totalWords)
+  const odds = computeCaptureOdds(target, ball, wrongCount, elapsedSeconds, difficulty, hintsUsed)
   const ballInfo = BALL_INFO[ball]
   const biome = getBiomeById(biomeId)
   const totalPct = Math.round(odds.total * 100)
+  const timePct = Math.round(odds.timeDelta * 100)
+  const errPct = Math.round(odds.errorPenalty * 100)
+  const hintPct = Math.round(odds.hintPenalty * 100)
 
   useEffect(() => {
     onSeen()
@@ -229,18 +238,28 @@ export default function CaptureModal({
                 style={{ width: `${totalPct}%` }}
               />
             </div>
-            <div className="mt-2 grid grid-cols-3 gap-1.5 text-center font-mono text-[11px]">
-              <div className="rounded-lg bg-white px-1.5 py-1">
-                <span className="block text-[10px] font-sans text-[#4B5563]">Base</span>
+            <div className="mt-2 grid grid-cols-4 gap-1 text-center font-mono text-[11px]">
+              <div className="rounded-lg bg-white px-1 py-1">
+                <span className="block font-sans text-[10px] text-[#4B5563]">Base</span>
                 <span className="font-bold text-[#111827]">{Math.round(odds.basePokemon * 100)}%</span>
               </div>
-              <div className="rounded-lg bg-white px-1.5 py-1">
-                <span className="block text-[10px] font-sans text-[#4B5563]">{ballInfo.name}</span>
+              <div className="rounded-lg bg-white px-1 py-1">
+                <span className="block font-sans text-[10px] text-[#4B5563]">{ballInfo.name}</span>
                 <span className="font-bold text-[#2563EB]">+{Math.round(odds.bonusBall * 100)}%</span>
               </div>
-              <div className="rounded-lg bg-white px-1.5 py-1">
-                <span className="block text-[10px] font-sans text-[#4B5563]">Puntaje</span>
-                <span className="font-bold text-[#E30613]">+{Math.round(odds.bonusScore * 100)}%</span>
+              <div className="rounded-lg bg-white px-1 py-1">
+                <span className="block font-sans text-[10px] text-[#4B5563]">{formatTime(elapsedSeconds)}</span>
+                <span className={`font-bold ${timePct >= 0 ? 'text-emerald-700' : 'text-[#E30613]'}`}>
+                  {timePct >= 0 ? `+${timePct}%` : `${timePct}%`}
+                </span>
+              </div>
+              <div className="rounded-lg bg-white px-1 py-1">
+                <span className="block font-sans text-[10px] text-[#4B5563]">
+                  {wrongCount} err.{hintsUsed > 0 ? ` · ${hintsUsed}p` : ''}
+                </span>
+                <span className="font-bold text-[#E30613]">
+                  {errPct + hintPct > 0 ? `−${errPct + hintPct}%` : '0%'}
+                </span>
               </div>
             </div>
           </div>

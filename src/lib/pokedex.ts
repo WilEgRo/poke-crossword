@@ -9,6 +9,7 @@ import {
   type WordEntry,
 } from './words'
 import type { Biome, BiomeId, DailyEvent } from './world'
+import { targetSecondsForDifficulty } from './battle'
 
 export type BallType = 'pokeball' | 'superball' | 'ultraball'
 
@@ -41,12 +42,52 @@ export interface TargetPokemon {
 export interface CaptureOdds {
   basePokemon: number
   bonusBall: number
-  bonusScore: number
+  /** Bono positivo por terminar rápido o penalización negativa por tardar demasiado. */
+  timeDelta: number
+  /** Penalización negativa acumulada por errores cometidos durante la partida. */
+  errorPenalty: number
+  /** Penalización negativa por usar el botón Pista (−8% por uso). */
+  hintPenalty: number
   total: number
 }
 
 export const POKEDEX_KEY = 'poke-crossword:pokedex:v1'
+export const BUDDY_KEY = 'poke-crossword:buddy:v1'
 export const CAPTURE_ATTEMPTS = 3
+
+/** Pokémon épicos / evoluciones finales icónicas y pseudo-legendarios. */
+const EPIC_DEX_NUMBERS = new Set<number>([
+  3, 6, 9, 59, 65, 68, 94, 130, 131, 143, 149,
+  154, 157, 160, 196, 197, 212, 214, 248,
+  254, 257, 260, 282, 306, 330, 350, 373, 376,
+  389, 392, 395, 445, 448, 466, 467, 475,
+  609, 612, 635, 637, 658, 706, 778, 784, 887, 998,
+])
+
+export type PokemonRarity = 'normal' | 'epic' | 'legendary'
+
+export function getPokemonRarity(entry: { id: string; word: string }): PokemonRarity {
+  const num = pokemonDexNumber(entry.id)
+  if (LEGENDARY_DEX_NUMBERS.has(num)) return 'legendary'
+  if (EPIC_DEX_NUMBERS.has(num) || entry.word.length >= 10) return 'epic'
+  return 'normal'
+}
+
+export function loadBuddyId(): string {
+  try {
+    return localStorage.getItem(BUDDY_KEY) || 'pokemon-25' // Pikachu por defecto
+  } catch {
+    return 'pokemon-25'
+  }
+}
+
+export function saveBuddyId(id: string): void {
+  try {
+    localStorage.setItem(BUDDY_KEY, id)
+  } catch {
+    // Sin almacenamiento.
+  }
+}
 
 export const BALL_INFO: Record<
   BallType,
@@ -61,14 +102,14 @@ export const BALL_INFO: Record<
   },
   superball: {
     name: 'Super Ball',
-    bonus: 0.12,
+    bonus: 0.1,
     topColor: '#2563eb',
     accentColor: '#ef4444',
     badgeClass: 'bg-blue-100 text-blue-800 border-blue-300',
   },
   ultraball: {
     name: 'Ultra Ball',
-    bonus: 0.22,
+    bonus: 0.18,
     topColor: '#1f2937',
     accentColor: '#facc15',
     badgeClass: 'bg-amber-100 text-amber-900 border-amber-300',
@@ -198,8 +239,11 @@ export function getTargetVisibility(map: PokedexMap, pokemonId: string): TargetV
   return 'unseen'
 }
 
-/** Elige el Pokémon salvaje objetivo de la 4ª esquina según la dificultad,
- * la ubicación (bioma) y el evento diario activo. Prioriza especies no atrapadas. */
+/** Elige el Pokémon salvaje objetivo de la 4ª esquina según dificultad, bioma y evento.
+ * Control estricto de rareza por dificultad para incentivar subir de nivel:
+ * - Fácil: 0.5% Legendario, 4% Épico, 95.5% Normal
+ * - Medio: 4% Legendario, 22% Épico, 74% Normal
+ * - Difícil: 16% Legendario, 35% Épico, 49% Normal */
 export function selectTargetPokemon(
   difficulty: Difficulty,
   pokedex: PokedexMap,
@@ -211,14 +255,37 @@ export function selectTargetPokemon(
   const fresh = allPokes.filter((w) => !excludeIds.has(w.id))
   const basePool = fresh.length > 0 ? fresh : allPokes
 
-  // Chance de encuentro de evento (35% si jugás en el bioma del evento, 15% en otro)
+  const roll = Math.random()
+  const desiredRarity: PokemonRarity =
+    difficulty === 'facil'
+      ? roll < 0.005
+        ? 'legendary'
+        : roll < 0.045
+          ? 'epic'
+          : 'normal'
+      : difficulty === 'medio'
+        ? roll < 0.04
+          ? 'legendary'
+          : roll < 0.26
+            ? 'epic'
+            : 'normal'
+        : roll < 0.16
+          ? 'legendary'
+          : roll < 0.51
+            ? 'epic'
+            : 'normal'
+
+  // Evento diario: solo puede forzar al legendario del evento en Medio/Difícil
+  // (en Fácil solo potencia Pokémon normales del tipo del evento).
   const eventChance = activeEvent && biome && activeEvent.biomeId === biome.id ? 0.35 : 0.15
   if (activeEvent && Math.random() < eventChance) {
-    const featured = basePool.find((w) => pokemonDexNumber(w.id) === activeEvent.featuredDexNumber)
-    if (featured && Math.random() < 0.45) {
-      return { target: toTargetPokemon(featured), isEventEncounter: true }
+    if (difficulty !== 'facil' && desiredRarity === 'legendary') {
+      const featured = basePool.find((w) => pokemonDexNumber(w.id) === activeEvent.featuredDexNumber)
+      if (featured) return { target: toTargetPokemon(featured), isEventEncounter: true }
     }
-    const eventTypePool = basePool.filter((w) => w.types.includes(activeEvent.type))
+    const eventTypePool = basePool.filter(
+      (w) => w.types.includes(activeEvent.type) && getPokemonRarity(w) === desiredRarity,
+    )
     if (eventTypePool.length > 0) {
       const uncaughtEvent = eventTypePool.filter((w) => !pokedex[w.id]?.caught)
       const pickPool = uncaughtEvent.length > 0 ? uncaughtEvent : eventTypePool
@@ -227,11 +294,20 @@ export function selectTargetPokemon(
     }
   }
 
-  // Filtro por tipos del bioma elegido
+  // Filtrar por bioma + rareza deseada (con fallback limpio a rareza o bioma)
   const biomePool = biome
     ? basePool.filter((w) => w.types.some((t) => biome.types.includes(t)))
     : basePool
-  const candidates = biomePool.length > 0 ? biomePool : basePool
+  const biomeRarityPool = biomePool.filter((w) => getPokemonRarity(w) === desiredRarity)
+  const anyRarityPool = basePool.filter((w) => getPokemonRarity(w) === desiredRarity)
+  const candidates =
+    biomeRarityPool.length > 0
+      ? biomeRarityPool
+      : anyRarityPool.length > 0
+        ? anyRarityPool
+        : biomePool.length > 0
+          ? biomePool
+          : basePool
 
   const uncaught = candidates.filter((w) => !pokedex[w.id]?.caught)
   const pool = uncaught.length > 0 ? uncaught : candidates
@@ -239,41 +315,60 @@ export function selectTargetPokemon(
   return { target: toTargetPokemon(chosen), isEventEncounter: false }
 }
 
-/** Tipo de Poké Ball otorgado (3 intentos) según el desempeño solo del jugador. */
+/** Tipo de Poké Ball otorgado (3 intentos) según precisión, errores y tiempo:
+ * - Ultra Ball (+18%): <= 1 error, 0 pistas y dentro del tiempo objetivo.
+ * - Super Ball (+10%): <= 4 errores y puntaje positivo.
+ * - Poké Ball (+0%): resto de partidas. */
 export function chooseBallForGame(
   score: number,
+  wrongCount: number,
   hintsUsed: number,
-  totalWords: number,
+  elapsedSeconds: number,
+  difficulty: Difficulty,
 ): BallType {
-  if (hintsUsed === 0 && score >= Math.max(25, totalWords * 3.2)) {
+  const targetSec = targetSecondsForDifficulty(difficulty)
+  if (wrongCount <= 1 && hintsUsed === 0 && elapsedSeconds <= targetSec && score > 0) {
     return 'ultraball'
   }
-  if (score >= Math.max(12, totalWords * 1.8)) {
+  if (wrongCount <= 4 && score > 0) {
     return 'superball'
   }
   return 'pokeball'
 }
 
-/** Probabilidad base del Pokémon según rareza. */
+/** Probabilidad base del Pokémon según rareza (desafiante). */
 export function getPokemonBaseRate(target: TargetPokemon): number {
-  if (target.isLegendary) return 0.22
-  if (target.word.length >= 9) return 0.36
-  return 0.48
+  if (target.isLegendary) return 0.14
+  if (target.word.length >= 9) return 0.26
+  return 0.38
 }
 
 /** Probabilidad final de captura por intento:
- * probabilidad = basePokemon + bonusBall + bonusPuntaje (acotada entre 15% y 95%). */
+ * probabilidad = basePokemon + bonusBall + timeDelta - errorPenalty - hintPenalty (acotada entre 10% y 90%). */
 export function computeCaptureOdds(
   target: TargetPokemon,
   ball: BallType,
-  score: number,
-  totalWords: number,
+  wrongCount: number,
+  elapsedSeconds: number,
+  difficulty: Difficulty,
+  hintsUsed = 0,
 ): CaptureOdds {
   const basePokemon = getPokemonBaseRate(target)
   const bonusBall = BALL_INFO[ball].bonus
-  const refScore = Math.max(15, totalWords * 4)
-  const rawScoreRatio = Math.min(1, Math.max(0, score / refScore))
-  const bonusScore = Math.round(rawScoreRatio * 0.18 * 100) / 100
-  const total = Math.min(0.95, Math.max(0.15, Math.round((basePokemon + bonusBall + bonusScore) * 100) / 100))
-  return { basePokemon, bonusBall, bonusScore, total }
+  const targetSec = targetSecondsForDifficulty(difficulty)
+
+  let timeDelta = 0
+  if (elapsedSeconds <= targetSec) {
+    const speedRatio = 1 - elapsedSeconds / targetSec
+    timeDelta = Math.round(speedRatio * 0.1 * 100) / 100 // hasta +10%
+  } else {
+    const overtime = elapsedSeconds - targetSec
+    timeDelta = -Math.min(0.15, Math.floor(overtime / 30) * 0.01) // -1% cada 30s extra (máx -15%)
+  }
+
+  const errorPenalty = Math.min(0.32, Math.round(wrongCount * 0.04 * 100) / 100) // -4% por error
+  const hintPenalty = Math.min(0.24, Math.round(hintsUsed * 0.08 * 100) / 100) // -8% por pista usada
+  const raw = basePokemon + bonusBall + timeDelta - errorPenalty - hintPenalty
+  const total = Math.min(0.9, Math.max(0.1, Math.round(raw * 100) / 100))
+  return { basePokemon, bonusBall, timeDelta, errorPenalty, hintPenalty, total }
 }

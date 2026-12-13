@@ -79,9 +79,13 @@ export interface GameState {
   biomeId?: BiomeId
   /** true si el objetivo salvaje corresponde al evento diario activo. */
   isEventEncounter?: boolean
+  /** Cantidad total de errores acumulados en la partida (incluye mazo incompleto en Medio/Difícil). */
+  wrongCount: number
+  /** Segundos transcurridos de batalla en la partida. */
+  elapsedSeconds: number
 }
 
-export const SAVE_KEY = 'poke-crossword:save:v14'
+export const SAVE_KEY = 'poke-crossword:save:v15'
 export const HISTORY_KEY = 'poke-crossword:history:v1'
 export const DECK_SIZE = 5
 
@@ -143,8 +147,22 @@ export function createGame(
     difficulty,
     biomeId,
     isEventEncounter,
+    wrongCount: 0,
+    elapsedSeconds: 0,
     ...(targetPokemon ? { targetPokemon, captureDone: false } : {}),
   }
+}
+
+/** Cantidad de casillas de letra todavía sin validar en todo el tablero. */
+export function countEmptyLetterCells(puzzle: Puzzle, filled: Record<string, string>): number {
+  let count = 0
+  for (let r = 0; r < puzzle.size; r++) {
+    for (let c = 0; c < (puzzle.cols ?? puzzle.size); c++) {
+      const cell = puzzle.cells[r]?.[c]
+      if (cell?.type === 'letter' && !filled[cellKey(r, c)]) count++
+    }
+  }
+  return count
 }
 
 /** Palabras que contienen la celda (fila, columna). */
@@ -299,24 +317,39 @@ export interface ValidateResult {
   wrong: number
   bonus: number
   completedWords: PlacedWord[]
+  /** true si el jugador colocó las 5 cartas del mazo y todas fueron correctas. */
+  fullDeckCombo: boolean
+  /** true si dejó cartas sin usar en Medio/Difícil (cuenta como error). */
+  unusedCardsPenalty: boolean
+  /** true si dejó cartas sin usar en Fácil (aviso educativo sin castigo). */
+  unusedCardsTip: boolean
 }
 
-/** Validar: recién acá se revisan las letras provisorias.
-    - Correcta: +1 punto y queda fija en el tablero.
-    - Incorrecta: −1 punto (el puntaje no baja de 0) y vuelve al mazo.
-    - Si con las correctas se completa una palabra: bonus igual a su
-      longitud, como ya existía. Después el mazo se rellena a 5. */
 export function validatePending(state: GameState): ValidateResult {
-  const empty: ValidateResult = { state, correct: 0, wrong: 0, bonus: 0, completedWords: [] }
+  const empty: ValidateResult = {
+    state,
+    correct: 0,
+    wrong: 0,
+    bonus: 0,
+    completedWords: [],
+    fullDeckCombo: false,
+    unusedCardsPenalty: false,
+    unusedCardsTip: false,
+  }
   if (state.finished) return empty
   const pending = state.pending ?? {}
   const keys = Object.keys(pending)
   if (keys.length === 0) {
     return {
       ...empty,
-      state: { ...state, message: 'No hay letras provisorias para validar. Arrastrá una carta al tablero.' },
+      state: { ...state, message: 'No hay letras provisorias para validar. Colocá cartas en el tablero.' },
     }
   }
+
+  const emptyCellsBefore = countEmptyLetterCells(state.puzzle, state.filled)
+  const leftCardsInDeck = state.deck.length > 0 && emptyCellsBefore >= keys.length + state.deck.length
+  const unusedCardsPenalty = leftCardsInDeck && state.difficulty !== 'facil'
+  const unusedCardsTip = leftCardsInDeck && state.difficulty === 'facil'
 
   const filled = { ...state.filled }
   const returned: string[] = []
@@ -335,7 +368,12 @@ export function validatePending(state: GameState): ValidateResult {
     }
   }
 
-  let score = Math.max(0, state.score + correct - wrong)
+  if (unusedCardsPenalty) {
+    wrong++
+  }
+
+  const fullDeckCombo = state.deck.length === 0 && keys.length >= DECK_SIZE && wrong === 0
+  let score = Math.max(0, state.score + correct - wrong + (fullDeckCombo ? 3 : 0))
   const completedWordIds = [...state.completedWordIds]
   const completedNow: PlacedWord[] = []
   let bonus = 0
@@ -343,12 +381,6 @@ export function validatePending(state: GameState): ValidateResult {
     if (!completedWordIds.includes(word.id) && isWordComplete(word, filled)) {
       completedWordIds.push(word.id)
       completedNow.push(word)
-      // Las palabras de 1 letra (abreviatura de una inicial, p. ej. P
-      // de Pikachu) se marcan completas pero NO dan bonus: si dieran,
-      // cada letra correcta valdría +2 y una banda de 9 daría 27.
-      // El bonus es la cantidad de LETRAS FIJAS: la casilla comodín
-      // no da puntos por sí misma como letra del recorte, solo
-      // cuenta cuando se valida la palabra que la cruza.
       const fixed = wordFixedLength(word)
       if (fixed >= 2) bonus += fixed
     }
@@ -356,18 +388,24 @@ export function validatePending(state: GameState): ValidateResult {
   score += bonus
   const finished = completedWordIds.length === state.puzzle.words.length
   const deck = refillDeck(state.puzzle, filled, [...state.deck, ...returned])
+  const wrongCount = (state.wrongCount ?? 0) + wrong
 
   const parts: string[] = []
   if (correct > 0) parts.push(`${correct} correcta${correct > 1 ? 's' : ''} (+${correct})`)
-  if (wrong > 0) parts.push(`${wrong} incorrecta${wrong > 1 ? 's' : ''} (−${wrong})`)
+  if (wrong > 0) parts.push(`${wrong} error${wrong > 1 ? 'es' : ''} (−${wrong})`)
+  if (unusedCardsPenalty) parts.push('dejaste cartas sin usar (−1 error)')
+  if (fullDeckCombo) parts.push('¡COMBO 5 CARTAS! +3 · Cura estado y aturde al salvaje')
   if (completedNow.length > 0)
     parts.push(
       bonus > 0
-        ? `¡Palabra completa: ${completedNow.map((w) => w.entry.displayName).join(', ')}! +${bonus}`
+        ? `¡Ataque por palabra: ${completedNow.map((w) => w.entry.displayName).join(', ')}! +${bonus}`
         : `¡Palabra completa: ${completedNow.map((w) => w.entry.displayName).join(', ')}!`,
     )
+  if (unusedCardsTip && !finished) {
+    parts.push('Tip: en Medio/Difícil debés usar las 5 cartas o cuenta como error')
+  }
   const message = finished
-    ? `¡Partida completa! Puntaje final: ${score}.`
+    ? `¡Crucigrama completo! Puntaje final: ${score}.`
     : `Validado: ${parts.join(' · ')}.`
 
   const next: GameState = {
@@ -376,11 +414,21 @@ export function validatePending(state: GameState): ValidateResult {
     pending: {},
     deck,
     score,
+    wrongCount,
     completedWordIds,
     finished,
     message,
   }
-  return { state: next, correct, wrong, bonus, completedWords: completedNow }
+  return {
+    state: next,
+    correct,
+    wrong,
+    bonus,
+    completedWords: completedNow,
+    fullDeckCombo,
+    unusedCardsPenalty,
+    unusedCardsTip,
+  }
 }
 
 /** Pista: revela una letra vacía de la palabra seleccionada (sin punto por esa letra). 1 uso por partida. */
@@ -420,11 +468,12 @@ export function useHint(state: GameState): GameState {
     completedWordIds,
     hintsUsed: base.hintsUsed + 1,
     hintUses: (base.hintUses ?? 1) - 1,
+    elapsedSeconds: (base.elapsedSeconds ?? 0) + 30,
     finished,
     deck: drawDeck(base.puzzle, filled),
     message: finished
-      ? `¡Partida completa! Puntaje final: ${score}.`
-      : `Pista: se reveló una letra de la palabra ${word.number}.`,
+      ? `¡Crucigrama completo! Puntaje final: ${score}.`
+      : `Pista usada (−8% captura y +30 s): se reveló una letra.`,
   }
 }
 
@@ -583,6 +632,8 @@ export function loadGame(): GameState | null {
       wordHintUses: parsed.wordHintUses ?? 1,
       swapUses: parsed.swapUses ?? 1,
       plusUses: parsed.plusUses ?? 1,
+      wrongCount: Number.isFinite(parsed.wrongCount) ? parsed.wrongCount : 0,
+      elapsedSeconds: Number.isFinite(parsed.elapsedSeconds) ? parsed.elapsedSeconds : 0,
       difficulty:
         parsed.difficulty === 'facil' || parsed.difficulty === 'medio' || parsed.difficulty === 'dificil'
           ? parsed.difficulty

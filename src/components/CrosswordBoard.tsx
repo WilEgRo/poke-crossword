@@ -12,6 +12,19 @@ interface Props {
   targetPokemon?: TargetPokemon
   targetVisibility?: TargetVisibility
   onClickTarget?: () => void
+  /** Porcentaje de vida (0–100) del Pokémon salvaje de la 4ª esquina. */
+  targetHpPct?: number
+  /** true brevemente cuando el compañero golpea al Pokémon salvaje. */
+  targetHit?: boolean
+  /** Celdas tapadas por Pantalla de Humo (se despejan frotando con mouse/dedo). */
+  smokeCells?: Set<string>
+  onWipeSmoke?: (key: string) => void
+  /** Celdas vacías tapadas por Avalancha (clic para romper la roca). */
+  rockCells?: Set<string>
+  onClearRock?: (key: string) => void
+  /** Sueño activo: cantidad de toques restantes en "¡Despertar!". */
+  sleepTapsLeft?: number
+  onWakeTap?: () => void
 }
 
 interface ZoomedClueCell {
@@ -88,6 +101,8 @@ function PhotoBlockCard({
   targetPokemon,
   targetVisibility,
   onClickTarget,
+  targetHpPct = 100,
+  targetHit = false,
 }: {
   block: PhotoBlock
   selected: boolean
@@ -97,6 +112,8 @@ function PhotoBlockCard({
   targetPokemon?: TargetPokemon
   targetVisibility?: TargetVisibility
   onClickTarget?: () => void
+  targetHpPct?: number
+  targetHit?: boolean
 }) {
   if (block.decorative) {
     const isSmall = block.colSpan <= 2
@@ -104,12 +121,16 @@ function PhotoBlockCard({
       const visibility = targetVisibility ?? 'unseen'
       const isSilhouette = visibility === 'unseen'
       const isCaught = visibility === 'caught'
+      const hpBarColor =
+        targetHpPct > 50 ? 'bg-emerald-500' : targetHpPct > 20 ? 'bg-[#F59E0B]' : 'bg-[#E30613]'
       return (
         <button
           type="button"
           onClick={onClickTarget}
           style={{ gridRow, gridColumn }}
           className={`group relative flex h-full w-full flex-col items-center justify-center overflow-hidden p-1.5 transition ${
+            targetHit ? 'ring-4 ring-inset ring-[#E30613] brightness-125' : ''
+          } ${
             isSilhouette
               ? 'bg-[#F3F4F6] hover:bg-[#E5E7EB]'
               : 'bg-[#111827] hover:brightness-110'
@@ -133,7 +154,7 @@ function PhotoBlockCard({
             }}
             alt={isSilhouette ? 'Silueta de Pokémon salvaje' : targetPokemon.displayName}
             loading="lazy"
-            className={`h-full w-full object-contain transition-transform duration-150 group-hover:scale-105 ${
+            className={`h-[82%] w-full object-contain transition-transform duration-150 group-hover:scale-105 ${
               isSilhouette
                 ? 'brightness-0 contrast-200'
                 : 'drop-shadow-[0_2px_6px_rgba(0,0,0,0.65)]'
@@ -152,15 +173,15 @@ function PhotoBlockCard({
               <PokeballBadge small={isSmall} />
             </span>
           )}
-          {!isSmall && (
-            <span
-              className={`pointer-events-none absolute bottom-1 rounded px-1.5 py-0.5 font-display text-[8px] font-bold uppercase tracking-wider sm:text-[10px] ${
-                isSilhouette ? 'bg-[#111827] text-white' : 'bg-white/90 text-[#111827]'
-              }`}
-            >
-              {isSilhouette ? 'Atrapar' : targetPokemon.displayName}
-            </span>
-          )}
+          {/* Barra de PS (vida) del Pokémon salvaje en la 4ª esquina */}
+          <div className="pointer-events-none absolute inset-x-1.5 bottom-1">
+            <div className="h-2 w-full overflow-hidden rounded-full border border-[#111827] bg-white/90">
+              <div
+                className={`h-full transition-all duration-300 ${hpBarColor}`}
+                style={{ width: `${targetHpPct}%` }}
+              />
+            </div>
+          </div>
         </button>
       )
     }
@@ -242,6 +263,14 @@ export default function CrosswordBoard({
   targetPokemon,
   targetVisibility,
   onClickTarget,
+  targetHpPct = 100,
+  targetHit = false,
+  smokeCells,
+  onWipeSmoke,
+  rockCells,
+  onClearRock,
+  sleepTapsLeft = 0,
+  onWakeTap,
 }: Props) {
   const [zoomedClue, setZoomedClue] = useState<ZoomedClueCell | null>(null)
 
@@ -293,6 +322,8 @@ export default function CrosswordBoard({
             targetPokemon={block.decorative ? targetPokemon : undefined}
             targetVisibility={block.decorative ? targetVisibility : undefined}
             onClickTarget={block.decorative ? onClickTarget : undefined}
+            targetHpPct={block.decorative ? targetHpPct : undefined}
+            targetHit={block.decorative ? targetHit : undefined}
           />
         ))}
 
@@ -382,6 +413,8 @@ export default function CrosswordBoard({
             }
 
             const key = cellKey(row, col)
+            const hasSmoke = smokeCells?.has(key) ?? false
+            const hasRock = rockCells?.has(key) ?? false
             const filled = game.filled[key]
             const pendingLetter = (game.pending ?? {})[key]
             const isSelected = game.selectedCell?.row === row && game.selectedCell?.col === col
@@ -406,7 +439,21 @@ export default function CrosswordBoard({
                 data-cell="letter"
                 data-row={row}
                 data-col={col}
+                onPointerEnter={() => {
+                  if (hasSmoke) onWipeSmoke?.(key)
+                }}
+                onPointerMove={() => {
+                  if (hasSmoke) onWipeSmoke?.(key)
+                }}
                 onClick={() => {
+                  if (hasSmoke) {
+                    onWipeSmoke?.(key)
+                    return
+                  }
+                  if (hasRock) {
+                    onClearRock?.(key)
+                    return
+                  }
                   setZoomedClue(null)
                   onSelectCell(row, col)
                 }}
@@ -426,11 +473,15 @@ export default function CrosswordBoard({
                       : 'text-[#111827]'
                 } hover:bg-[#EEF0FF]`}
                 aria-label={`Casilla fila ${row + 1}, columna ${col + 1}${
-                  pendingLetter
-                    ? `, letra provisoria ${pendingLetter} (tocá para devolverla)`
-                    : filled
-                      ? `, letra ${filled}`
-                      : ''
+                  hasSmoke
+                    ? ', cubierta por humo (frotá para despejar)'
+                    : hasRock
+                      ? ', tapada por roca (tocá para romper)'
+                      : pendingLetter
+                        ? `, letra provisoria ${pendingLetter} (tocá para devolverla)`
+                        : filled
+                          ? `, letra ${filled}`
+                          : ''
                 }`}
               >
                 {cell.number !== undefined ? (
@@ -442,11 +493,42 @@ export default function CrosswordBoard({
                   </span>
                 ) : null}
                 {pendingLetter ?? filled ?? ''}
+                {hasSmoke && (
+                  <span
+                    aria-hidden
+                    className="absolute inset-0 z-20 flex items-center justify-center bg-[#111827]/90 text-xs text-white/70 backdrop-blur-xs"
+                  >
+                    🌫️
+                  </span>
+                )}
+                {hasRock && !hasSmoke && (
+                  <span
+                    aria-hidden
+                    className="absolute inset-0 z-20 flex items-center justify-center bg-stone-700/90 text-sm text-white"
+                  >
+                    🪨
+                  </span>
+                )}
               </button>
             )
           }),
         )}
       </div>
+
+      {/* Capa de Sueño (párpados oscuros + botón ¡Despertar! 3 veces) */}
+      {sleepTapsLeft > 0 && (
+        <div className="absolute inset-0 z-30 flex flex-col items-center justify-center rounded-lg bg-[#111827]/90 p-4 text-center backdrop-blur-xs">
+          <p className="font-display text-lg font-extrabold text-white">💤 ¡Te estás durmiendo!</p>
+          <p className="mt-1 text-xs text-[#D1D5DB]">Tocá el botón rápido para despejar el tablero</p>
+          <button
+            type="button"
+            onClick={onWakeTap}
+            className="mt-3 rounded-xl border-2 border-b-4 border-white bg-[#F59E0B] px-6 py-3 font-display text-base font-extrabold text-[#111827] shadow-lg transition hover:brightness-110 active:translate-y-0.5"
+          >
+            ¡Despertar! ({sleepTapsLeft})
+          </button>
+        </div>
+      )}
 
       {/* Vista ampliada de la pista al hacer clic */}
       {zoomedClue && (

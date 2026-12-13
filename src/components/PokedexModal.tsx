@@ -4,12 +4,14 @@ import { pokemonDexNumber, type PokedexMap } from '../lib/pokedex'
 
 interface Props {
   pokedex: PokedexMap
+  buddyId: string
+  onSelectBuddy: (id: string) => void
   onClose: () => void
 }
 
 type FilterMode = 'all' | 'caught' | 'seen'
 
-export default function PokedexModal({ pokedex, onClose }: Props) {
+export default function PokedexModal({ pokedex, buddyId, onSelectBuddy, onClose }: Props) {
   const [filter, setFilter] = useState<FilterMode>('all')
   const [genFilter, setGenFilter] = useState<number>(0)
 
@@ -123,16 +125,19 @@ export default function PokedexModal({ pokedex, onClose }: Props) {
                 const rec = pokedex[p.id]
                 const isCaught = !!rec?.caught
                 const isSeen = !!rec?.seen
+                const isBuddy = buddyId === p.id
                 const num = pokemonDexNumber(p.id)
                 return (
                   <div
                     key={p.id}
                     className={`relative flex flex-col items-center rounded-xl border-2 p-2 text-center ${
-                      isCaught
-                        ? 'border-[#111827] bg-white shadow-xs'
-                        : isSeen
-                          ? 'border-[#D1D5DB] bg-[#F3F4F6]'
-                          : 'border-[#E5E7EB] bg-[#F9FAFB]'
+                      isBuddy
+                        ? 'border-[#2563EB] bg-[#EEF0FF] ring-2 ring-[#2563EB]'
+                        : isCaught
+                          ? 'border-[#111827] bg-white shadow-xs'
+                          : isSeen
+                            ? 'border-[#D1D5DB] bg-[#F3F4F6]'
+                            : 'border-[#E5E7EB] bg-[#F9FAFB]'
                     }`}
                   >
                     <span className="self-start font-mono text-[9px] font-semibold text-[#6B7280]">
@@ -161,6 +166,19 @@ export default function PokedexModal({ pokedex, onClose }: Props) {
                     <span className="mt-0.5 max-w-full truncate font-display text-[11px] font-bold text-[#111827]">
                       {isSeen ? p.displayName : '???'}
                     </span>
+                    {isCaught && (
+                      <button
+                        type="button"
+                        onClick={() => onSelectBuddy(p.id)}
+                        className={`mt-1 w-full rounded-md px-1 py-0.5 font-display text-[9px] font-extrabold transition ${
+                          isBuddy
+                            ? 'bg-[#2563EB] text-white'
+                            : 'border border-[#111827] bg-white text-[#111827] hover:bg-[#F3F4F6]'
+                        }`}
+                      >
+                        {isBuddy ? '★ Compañero' : 'Elegir'}
+                      </button>
+                    )}
                   </div>
                 )
               })}

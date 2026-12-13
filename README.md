@@ -17,10 +17,10 @@ Autodefinido 100% del universo Pokémon con ruta progresiva de ubicaciones, even
   5. **05 · Ruinas y Torre** *(Fantasma · Psíquico · Siniestro · Hada)* — se desbloquea al atrapar 2 Pokémon en Central y Volcán.
 - **Evento Activo:** cada 2 días rota automáticamente un evento temático (100% local, sin servidor) que aumenta la aparición de Pokémon raros y legendarios.
 
-### 2. Dificultad por generaciones
-- **Fácil · Gen 1:** solo Pokémon de 1ª generación (Kanto, 151 especies) en tableros de 11×11 y 12×12.
-- **Medio · Gen 1–3:** mezcla 3 generaciones (Kanto, Johto y Hoenn, 385 especies) en tableros de 11×11 y 12×12.
-- **Difícil · Gen 1–9:** mezcla las 9 generaciones (1.024 especies) siempre en el tablero más grande (**13×13 con esquinas 2×2**), donde caben incluso los Pokémon más largos de 11 y 12 letras.
+### 2. Dificultad por generaciones, rarezas y tiempos objetivo
+- **Fácil · Gen 1 (tiempo objetivo 15:00):** solo Pokémon de 1ª generación (Kanto, 151 especies) en tableros de 11×11 y 12×12. En este nivel casi siempre aparecen Pokémon normales/comunes (95,5% normales, 4% épicos, 0,5% legendarios).
+- **Medio · Gen 1–3 (tiempo objetivo 10:00):** mezcla 3 generaciones (Kanto, Johto y Hoenn, 385 especies) en tableros de 11×11 y 12×12, con mucha mayor aparición de épicos (22%) y legendarios (4%).
+- **Difícil · Gen 1–9 (tiempo objetivo 08:00):** mezcla las 9 generaciones (1.024 especies) siempre en el tablero más grande (**13×13 con esquinas 2×2**), con máxima aparición de épicos (35%) y legendarios (16%).
 
 ### 3. Completá el Autodefinido
 - Todas las palabras del tablero son **100% completas** y pertenecen exclusivamente al universo Pokémon: nombres de Pokémon, ataques, siglas oficiales (`MT`, `MO`, `PS`, `PP`, `PC`, `KO`, `EV`, `IV`...), personajes, bayas, objetos, regiones y ciudades.
@@ -28,16 +28,34 @@ Autodefinido 100% del universo Pokémon con ruta progresiva de ubicaciones, even
 - Las pistas interiores viven en casillas gris perla dentro del tablero (con sprite del Pokémon o texto corto). Al hacer clic o tocar una pista, se abre una **vista ampliada** para leerla con claridad. Cuando una casilla tiene **dos pistas**, la mitad superior apunta a la **derecha (`▶`)** y la mitad inferior apunta hacia **abajo (`▼`)**.
 - **Controles cómodos en celular y PC:** arrastrá una carta del mazo de 5 a una casilla blanca, tocá carta + casilla, o en PC hacé clic en una casilla y **escribí directamente con el teclado** (`Enter` para validar, `Backspace` para devolver una provisoria).
 - **Validar:** cada letra correcta suma **+1 punto** y queda fija en azul; cada incorrecta resta **−1 punto** (sin bajar de 0) y vuelve al mazo. Completar una palabra otorga puntos extra iguales a su longitud.
-- **Herramientas (1 uso por partida):** **Cambiar** renueva el mazo, **+** agrega una letra extra, **Palabra** muestra la pista de la palabra seleccionada y **Pista** revela una letra.
+- **Herramientas (1 uso por partida):** **Cambiar** renueva el mazo, **+** agrega una letra extra y **Pista** revela una letra vacía de la palabra seleccionada a cambio de **−8% de probabilidad de captura y +30 segundos** en el cronómetro.
 
-### 4. Encuentro salvaje, captura y Pokédex
+### 4. Combate durante el crucigrama (Compañero vs. Salvaje, PS y ataques)
+- **Tu Pokémon Compañero vs. Pokémon Salvaje:** en la barra de combate sobre el tablero ves a tu **Compañero** (Pikachu por defecto; podés elegir cualquier Pokémon que ya atrapaste desde la Pokédex) enfrentando al Pokémon salvaje de la 4ª esquina.
+  - Al **completar una palabra entera** (fila o columna), tu Compañero golpea al salvaje y baja su **barra de PS** (nunca baja por letras sueltas).
+  - Cuando el Pokémon salvaje contraataca, si tu Compañero está sano tiene probabilidad de **interceptar el golpe para salvarte**, pero queda **Aturdido, Dormido o Envenenado** (mientras esté alterado no puede protegerte y los siguientes ataques pegan directo al tablero hasta que se recupere).
+- **Regla de las 5 cartas y Combo:**
+  - Si colocás las **5 cartas del mazo** en un solo turno sin errores, activás el **Combo 5 Cartas**: recibís +3 puntos, **curás cualquier estado alterado activo** y **aturdís** al Pokémon salvaje para que no pueda contraatacar en el siguiente turno.
+  - En **Medio y Difícil**, validar dejando cartas sin usar en el mazo (cuando hay casillas disponibles) cuenta como **error** y dispara un contraataque del Pokémon salvaje. En **Fácil** no penaliza y solo muestra un aviso para practicar la mecánica.
+- **Ataques interactivos del Pokémon salvaje (según su tipo):** al equivocarte al validar (y periódicamente en Medio/Difícil), el Pokémon de la 4ª esquina ataca según su tipo:
+  - *Pantalla de Humo* (Siniestro/Fantasma): frotá con el mouse o dedo para despejar el humo.
+  - *Rayo Hielo* (Hielo) / *Telaraña* (Bicho): doble clic rápido en las cartas bloqueadas del mazo para liberarlas.
+  - *Confusión* (Psíquico/Hada): las cartas del mazo cambian de lugar solas hasta validar una letra correcta.
+  - *Tóxico / Quemadura* (Veneno/Fuego): el cronómetro arde y corre al **2×** hasta validar una letra correcta.
+  - *Onda Trueno* (Eléctrico): paraliza el mazo y Validar por 2 segundos.
+  - *Somnífero* (Planta/Normal): oscurece el tablero; tocá **¡Despertar!** 3 veces.
+  - *Avalancha* (Roca/Tierra/Acero): rocas tapan casillas vacías; clic para despejarlas.
+  - *Torbellino* (Agua/Volador): devuelve al mazo tus letras provisorias sin validar.
+  - *Rugido* (Lucha/Dragón): suma +15 segundos al cronómetro.
+
+### 5. Encuentro salvaje, captura desafiante y Pokédex
 - En la **4ª esquina** (abajo a la derecha) aparece el **Pokémon salvaje objetivo** de esa ubicación, con 3 estados según tu Pokédex:
   - **Nunca visto:** silueta oscura con `?`.
   - **Visto pero aún sin atrapar:** artwork a color **sin** insignia de Poké Ball.
   - **Ya atrapado:** artwork a color **con** insignia de Poké Ball.
-- Al completar el crucigrama se abre el **encuentro de captura** con **3 intentos** (sin minijuego de aro, cómodo con un clic o toque):
-  - Según tu desempeño recibís **Poké Ball** (+0%), **Super Ball** (+12%) o **Ultra Ball** (+22%).
-  - Probabilidad transparente por lanzamiento: `Base del Pokémon + Bono de Ball + Extra por puntaje` (entre 15% y 95%).
+- Al completar el crucigrama se abre el **encuentro de captura** con **3 intentos** (cómodo con un clic o toque):
+  - **Tipo de Ball según precisión y tiempo:** **Ultra Ball** (+18%, máx. 1 error, 0 pistas y dentro del tiempo objetivo), **Super Ball** (+10%, máx. 4 errores) o **Poké Ball** (+0%).
+  - **Probabilidad transparente:** `Base del Pokémon (38% común / 26% raro / 14% legendario) + Bono de Ball + Bono/Penalización de tiempo − Errores (−4% c/u) − Pistas (−8% c/u)` (entre 10% y 90%).
 - Los Pokémon vistos y atrapados se guardan en tu **Pokédex personal** (`localStorage`), junto con tu **racha de partidas** y tu progreso de desbloqueo de ubicaciones.
 
 ---
@@ -74,6 +92,7 @@ npm run preview
 - **Módulos principales:**
   - `src/lib/crossword.ts` — Generador y validador del Autodefinido Pokémon.
   - `src/lib/words.ts` — Vocabulario local, filtrado por dificultad/generación y términos del universo Pokémon.
+  - `src/lib/battle.ts` — Sistema de combate, ataques interactivos por tipo, barra de PS y tiempos objetivo.
   - `src/lib/world.ts` — Ruta progresiva de 5 ubicaciones, eventos diarios de Pokémon raros y racha.
   - `src/lib/pokedex.ts` — Pokédex personal (`localStorage`), selección por bioma/evento y cálculo de probabilidades de captura.
   - `src/lib/game.ts` — Estado de la partida, mazo, puntuación, historial y autoguardado local.

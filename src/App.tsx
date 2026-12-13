@@ -1,10 +1,20 @@
 import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
 import CrosswordBoard from './components/CrosswordBoard'
-import LetterDeck from './components/LetterDeck'
+import LetterDeck, { type DeckCardLock } from './components/LetterDeck'
 import HistoryPanel from './components/HistoryPanel'
 import DifficultySelector from './components/DifficultySelector'
 import CaptureModal from './components/CaptureModal'
 import PokedexModal from './components/PokedexModal'
+import {
+  ATTACK_SPECS,
+  BUDDY_STATUS_LABEL,
+  autoAttackIntervalSec,
+  formatTime,
+  pickAttackForTarget,
+  pickBuddyStatusInflicted,
+  wildHpPercent,
+  type BuddyStatus,
+} from './lib/battle'
 import { getFullWords, getWordPoolForDifficulty } from './lib/words'
 import {
   DIFFICULTY_LABEL,
@@ -17,10 +27,12 @@ import {
 import {
   chooseBallForGame,
   getTargetVisibility,
+  loadBuddyId,
   loadPokedex,
   markPokemonCaught,
   markPokemonSeen,
   pokemonDexNumber,
+  saveBuddyId,
   selectTargetPokemon,
   type BallType,
   type PokedexMap,
@@ -42,10 +54,10 @@ import {
   placePending,
   recordHistory,
   removePending,
+  returnPending,
   saveGame,
   swapDeck,
   useHint,
-  useWordHint,
   validatePending,
   wordsAt,
   type GameState,
@@ -97,6 +109,7 @@ export default function App() {
   const [game, setGame] = useState<GameState | null>(() => loadGame())
   const [history, setHistory] = useState<HistoryEntry[]>(() => loadHistory())
   const [pokedex, setPokedex] = useState<PokedexMap>(() => loadPokedex())
+  const [buddyId, setBuddyId] = useState<string>(() => loadBuddyId())
   const [streak, setStreak] = useState<number>(() => loadStreak())
   const [loading, setLoading] = useState(false)
   const [difficulty, setDifficulty] = useState<Difficulty>(() => loadGame()?.difficulty ?? 'facil')
@@ -113,6 +126,113 @@ export default function App() {
   const dragStartRef = useRef<{ x: number; y: number } | null>(null)
   const dropTargetRef = useRef<{ row: number; col: number } | null>(null)
 
+  // Estados de batalla del Pokémon salvaje (ataques, curación por combo y PS)
+  const [battleBanner, setBattleBanner] = useState<{ text: string; colorClass: string } | null>(null)
+  const [smokeCells, setSmokeCells] = useState<Set<string>>(() => new Set())
+  const [rockCells, setRockCells] = useState<Set<string>>(() => new Set())
+  const [lockedCards, setLockedCards] = useState<Record<number, DeckCardLock>>({})
+  const [confused, setConfused] = useState(false)
+  const [burned, setBurned] = useState(false)
+  const [paralyzed, setParalyzed] = useState(false)
+  const [sleepTapsLeft, setSleepTapsLeft] = useState(0)
+  const [wildStunned, setWildStunned] = useState(false)
+  const [targetHit, setTargetHit] = useState(false)
+  const [buddyStatus, setBuddyStatus] = useState<BuddyStatus>('ok')
+  const [buddyRecoveryTurns, setBuddyRecoveryTurns] = useState(0)
+  const [buddyAttacking, setBuddyAttacking] = useState(false)
+  const lastAutoAttackSecRef = useRef(0)
+
+  function clearAllStatuses() {
+    setSmokeCells(new Set())
+    setRockCells(new Set())
+    setLockedCards({})
+    setConfused(false)
+    setBurned(false)
+    setParalyzed(false)
+    setSleepTapsLeft(0)
+  }
+
+  function flashBanner(text: string, colorClass: string, durationMs = 3400) {
+    setBattleBanner({ text, colorClass })
+    window.setTimeout(() => {
+      setBattleBanner((prev) => (prev?.text === text ? null : prev))
+    }, durationMs)
+  }
+
+  function triggerWildAttack(currentGame: GameState) {
+    if (currentGame.finished) return
+    if (wildStunned) {
+      setWildStunned(false)
+      flashBanner('💫 ¡El Pokémon salvaje estaba aturdido y no pudo atacar!', 'bg-[#2563EB] text-white')
+      return
+    }
+    const wildName =
+      currentGame.targetPokemon && getTargetVisibility(pokedex, currentGame.targetPokemon.id) !== 'unseen'
+        ? currentGame.targetPokemon.displayName
+        : 'Pokémon salvaje'
+
+    // Si tu Compañero está sano, tiene 55% de interceptar el golpe para salvarte,
+    // pero queda Aturdido, Dormido o Envenenado (y ya no te protege hasta recuperarse).
+    if (buddyStatus === 'ok' && Math.random() < 0.55) {
+      const inflicted = pickBuddyStatusInflicted()
+      setBuddyStatus(inflicted)
+      setBuddyRecoveryTurns(2)
+      const label = BUDDY_STATUS_LABEL[inflicted].label
+      flashBanner(
+        `🛡️ ¡${buddyEntry?.displayName ?? 'Tu compañero'} interceptó el ataque de ${wildName}, pero quedó ${label}!`,
+        'bg-[#111827] text-white',
+        4200,
+      )
+      return
+    }
+
+    const kind = pickAttackForTarget(currentGame.targetPokemon)
+    const spec = ATTACK_SPECS[kind]
+    flashBanner(`⚡ ¡${wildName} usó ${spec.name}! ${spec.description}`, spec.colorClass, 4200)
+
+    if (kind === 'smoke') {
+      const candidates: string[] = []
+      for (let r = 0; r < currentGame.puzzle.size; r++) {
+        for (let c = 0; c < (currentGame.puzzle.cols ?? currentGame.puzzle.size); c++) {
+          if (currentGame.puzzle.cells[r]?.[c]?.type === 'letter') candidates.push(`${r},${c}`)
+        }
+      }
+      setSmokeCells(new Set(shuffle(candidates).slice(0, 12)))
+    } else if (kind === 'freeze' || kind === 'web') {
+      const indices = shuffle(currentGame.deck.map((_, i) => i)).slice(0, Math.min(2, currentGame.deck.length))
+      const next: Record<number, DeckCardLock> = {}
+      for (const idx of indices) next[idx] = { kind, hitsLeft: 2 }
+      setLockedCards(next)
+      setSelectedDeckIndex(null)
+    } else if (kind === 'confusion') {
+      setConfused(true)
+      window.setTimeout(() => setConfused(false), 10000)
+    } else if (kind === 'burn') {
+      setBurned(true)
+    } else if (kind === 'paralysis') {
+      setParalyzed(true)
+      setSelectedDeckIndex(null)
+      window.setTimeout(() => setParalyzed(false), 2000)
+    } else if (kind === 'sleep') {
+      setSleepTapsLeft(3)
+    } else if (kind === 'rockslide') {
+      const empties: string[] = []
+      for (let r = 0; r < currentGame.puzzle.size; r++) {
+        for (let c = 0; c < (currentGame.puzzle.cols ?? currentGame.puzzle.size); c++) {
+          const key = `${r},${c}`
+          if (currentGame.puzzle.cells[r]?.[c]?.type === 'letter' && !currentGame.filled[key]) {
+            empties.push(key)
+          }
+        }
+      }
+      setRockCells(new Set(shuffle(empties).slice(0, 3)))
+    } else if (kind === 'whirlpool') {
+      setGame((prev) => (prev ? returnPending(prev) : prev))
+    } else if (kind === 'roar') {
+      setGame((prev) => (prev ? { ...prev, elapsedSeconds: (prev.elapsedSeconds ?? 0) + 15 } : prev))
+    }
+  }
+
   const dailyEvent = useMemo(() => getActiveDailyEvent(), [])
   const biomeStatuses = useMemo(() => getBiomeStatuses(pokedex), [pokedex])
   const unlockedCount = useMemo(() => biomeStatuses.filter((b) => b.unlocked).length, [biomeStatuses])
@@ -124,6 +244,14 @@ export default function App() {
         .filter((w) => w.category === 'pokemon')
         .sort((a, b) => pokemonDexNumber(a.id) - pokemonDexNumber(b.id)),
     [],
+  )
+
+  const buddyEntry = useMemo(
+    () =>
+      allPokemonEntries.find((p) => p.id === buddyId) ??
+      allPokemonEntries.find((p) => p.id === 'pokemon-25') ??
+      allPokemonEntries[0],
+    [allPokemonEntries, buddyId],
   )
 
   const maxGenForDiff = DIFFICULTY_MAX_GEN[difficulty]
@@ -150,6 +278,42 @@ export default function App() {
   useEffect(() => {
     if (game) saveGame(game)
   }, [game])
+
+  // Cronómetro de batalla (corre 2x si está Quemado/Tóxico) + ataques automáticos en Medio/Difícil
+  useEffect(() => {
+    if (!game || game.finished || captureOpen || pokedexOpen || settingsOpen) return
+    const timer = window.setInterval(() => {
+      setGame((prev) => {
+        if (!prev || prev.finished) return prev
+        const nextSec = (prev.elapsedSeconds ?? 0) + (burned ? 2 : 1)
+        return { ...prev, elapsedSeconds: nextSec }
+      })
+    }, 1000)
+    return () => window.clearInterval(timer)
+  }, [game?.finished, Boolean(game), burned, captureOpen, pokedexOpen, settingsOpen])
+
+  // Ataque automático por tiempo en Medio (50s) y Difícil (35s)
+  useEffect(() => {
+    if (!game || game.finished || captureOpen || pokedexOpen || settingsOpen) return
+    const interval = autoAttackIntervalSec(game.difficulty)
+    if (!interval) return
+    const sec = game.elapsedSeconds ?? 0
+    if (sec > 0 && sec - lastAutoAttackSecRef.current >= interval) {
+      lastAutoAttackSecRef.current = sec
+      triggerWildAttack(game)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [game?.elapsedSeconds])
+
+  // Confusión: baraja el mazo cada 2.5 segundos mientras esté activa
+  useEffect(() => {
+    if (!confused || !game || game.finished) return
+    const t = window.setInterval(() => {
+      setGame((prev) => (prev ? { ...prev, deck: shuffle(prev.deck) } : prev))
+    }, 2500)
+    return () => window.clearInterval(t)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [confused, game?.finished])
 
   // Arrastre táctil / puntero de cartas del mazo
   useEffect(() => {
@@ -257,6 +421,12 @@ export default function App() {
       setSelectedDeckIndex(null)
       setDrag(null)
       setDropTarget(null)
+      clearAllStatuses()
+      setWildStunned(false)
+      setBuddyStatus('ok')
+      setBuddyRecoveryTurns(0)
+      setBattleBanner(null)
+      lastAutoAttackSecRef.current = 0
       setDifficulty(diff)
       setSelectedBiomeId(biome.id)
       setHasSave(true)
@@ -323,13 +493,64 @@ export default function App() {
   }
 
   function handleValidate() {
-    if (!game) return
+    if (!game || paralyzed) return
     const result = validatePending(game)
     setGame(result.state)
-    if (result.state.finished && !game.finished) {
-      onGameCompleted(result.state)
-    }
     setSelectedDeckIndex(null)
+
+    if (result.fullDeckCombo) {
+      clearAllStatuses()
+      setBuddyStatus('ok')
+      setBuddyRecoveryTurns(0)
+      setWildStunned(true)
+      setBuddyAttacking(true)
+      setTargetHit(true)
+      window.setTimeout(() => {
+        setBuddyAttacking(false)
+        setTargetHit(false)
+      }, 600)
+      flashBanner(
+        `🔥 ¡COMBO 5 CARTAS! ${buddyEntry?.displayName ?? 'Tu compañero'} curó los estados y aturdió al salvaje.`,
+        'bg-[#2563EB] text-white',
+        4200,
+      )
+    } else if (result.correct > 0) {
+      if (burned) setBurned(false)
+      if (confused) setConfused(false)
+      if (buddyStatus !== 'ok' && buddyRecoveryTurns > 0) {
+        const left = buddyRecoveryTurns - 1
+        setBuddyRecoveryTurns(left)
+        if (left <= 0) setBuddyStatus('ok')
+      }
+    }
+
+    if (result.completedWords.length > 0) {
+      setBuddyStatus('ok')
+      setBuddyRecoveryTurns(0)
+      setBuddyAttacking(true)
+      setTargetHit(true)
+      window.setTimeout(() => {
+        setBuddyAttacking(false)
+        setTargetHit(false)
+      }, 600)
+      if (!result.fullDeckCombo) {
+        flashBanner(
+          `💥 ¡${buddyEntry?.displayName ?? 'Tu compañero'} atacó! El Pokémon salvaje perdió PS.`,
+          'bg-[#111827] text-white',
+          3000,
+        )
+      }
+    }
+
+    if (result.state.finished && !game.finished) {
+      clearAllStatuses()
+      onGameCompleted(result.state)
+      return
+    }
+
+    if (result.wrong > 0) {
+      triggerWildAttack(result.state)
+    }
   }
 
   function handleUseHint() {
@@ -690,13 +911,30 @@ export default function App() {
               </button>
 
               <div className="inline-flex items-center gap-2 rounded-full bg-[#111827] px-3.5 py-1 text-white">
-                <span className="font-display text-[11px] font-bold uppercase tracking-wider text-[#E5E7EB]">
+                <span className="hidden font-display text-[11px] font-bold uppercase tracking-wider text-[#E5E7EB] sm:inline">
                   {activeBiome.name}
+                </span>
+                <span className="hidden text-[#6B7280] sm:inline" aria-hidden>·</span>
+                <span
+                  className={`font-mono text-xs font-bold tabular-nums sm:text-sm ${
+                    burned ? 'text-[#F59E0B] animate-pulse' : 'text-white'
+                  }`}
+                >
+                  {burned ? '🔥 ' : ''}
+                  {formatTime(game.elapsedSeconds ?? 0)}
                 </span>
                 <span className="text-[#6B7280]" aria-hidden>·</span>
                 <span className="font-mono text-xs font-bold tabular-nums sm:text-sm">
-                  Puntos: {game.score}
+                  {game.score} pts
                 </span>
+                {(game.wrongCount ?? 0) > 0 && (
+                  <>
+                    <span className="text-[#6B7280]" aria-hidden>·</span>
+                    <span className="font-mono text-xs font-bold text-red-400">
+                      {game.wrongCount} err
+                    </span>
+                  </>
+                )}
               </div>
 
               <div className="flex items-center gap-1.5">
@@ -751,6 +989,86 @@ export default function App() {
               </section>
             )}
 
+            {/* Barra de batalla: Tu Compañero VS Pokémon Salvaje + aviso de ataque/combo */}
+            {(() => {
+              const hpPct = wildHpPercent(game.completedWordIds.length, game.puzzle.words.length)
+              const hpColor = hpPct > 50 ? 'bg-emerald-500' : hpPct > 20 ? 'bg-[#F59E0B]' : 'bg-[#E30613]'
+              const isUnseen =
+                !game.targetPokemon || getTargetVisibility(pokedex, game.targetPokemon.id) === 'unseen'
+              const wildLabel = isUnseen ? 'Pokémon salvaje' : game.targetPokemon!.displayName
+              const buddyBadge = BUDDY_STATUS_LABEL[buddyStatus]
+              return (
+                <div className="w-full max-w-[680px] space-y-2">
+                  <div className="grid grid-cols-2 items-center gap-2 rounded-2xl border-2 border-[#111827] bg-white px-3 py-2 shadow-sm">
+                    {/* Izquierda: Tu Compañero */}
+                    <div className="flex items-center gap-2">
+                      {buddyEntry && (
+                        <img
+                          src={buddyEntry.spriteUrl}
+                          alt={buddyEntry.displayName}
+                          className={`h-11 w-11 shrink-0 object-contain transition-transform duration-150 ${
+                            buddyAttacking ? 'translate-x-2 scale-110' : ''
+                          } ${buddyStatus !== 'ok' ? 'opacity-70' : ''}`}
+                        />
+                      )}
+                      <div className="min-w-0">
+                        <p className="truncate font-display text-xs font-extrabold text-[#111827] sm:text-sm">
+                          {buddyEntry?.displayName ?? 'Compañero'}
+                        </p>
+                        <span
+                          className={`mt-0.5 inline-block rounded-full border px-2 py-0.5 font-display text-[10px] font-bold ${buddyBadge.badgeClass}`}
+                        >
+                          {buddyBadge.label}
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* Derecha: Pokémon Salvaje + Barra de PS */}
+                    <div className="flex items-center justify-end gap-2 text-right">
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center justify-end gap-1.5">
+                          {wildStunned && (
+                            <span className="rounded-full bg-[#2563EB] px-1.5 py-0.5 font-display text-[9px] font-extrabold text-white">
+                              💫 Aturdido
+                            </span>
+                          )}
+                          <p className="truncate font-display text-xs font-extrabold text-[#111827] sm:text-sm">
+                            {wildLabel}
+                          </p>
+                        </div>
+                        <div className="mt-1 flex items-center justify-end gap-1.5">
+                          <span className="font-mono text-[10px] font-bold text-[#4B5563]">PS {hpPct}%</span>
+                          <div className="h-2.5 w-20 overflow-hidden rounded-full border-2 border-[#111827] bg-[#F3F4F6] sm:w-28">
+                            <div
+                              className={`h-full transition-all duration-300 ${hpColor}`}
+                              style={{ width: `${hpPct}%` }}
+                            />
+                          </div>
+                        </div>
+                      </div>
+                      {game.targetPokemon && (
+                        <img
+                          src={game.targetPokemon.spriteUrl}
+                          alt={wildLabel}
+                          className={`h-11 w-11 shrink-0 object-contain transition-transform duration-150 ${
+                            targetHit ? '-translate-x-1 scale-110 brightness-125' : ''
+                          } ${isUnseen ? 'brightness-0 opacity-75' : ''}`}
+                        />
+                      )}
+                    </div>
+                  </div>
+                  {battleBanner && (
+                    <div
+                      role="alert"
+                      className={`rounded-xl border-2 border-[#111827] px-3.5 py-2 text-center font-display text-xs font-extrabold shadow-md sm:text-sm ${battleBanner.colorClass}`}
+                    >
+                      {battleBanner.text}
+                    </div>
+                  )}
+                </div>
+              )
+            })()}
+
             {/* Tablero protagonista */}
             <div className="w-full max-w-[680px]">
               <CrosswordBoard
@@ -764,6 +1082,28 @@ export default function App() {
                   game.targetPokemon ? getTargetVisibility(pokedex, game.targetPokemon.id) : undefined
                 }
                 onClickTarget={handleClickTarget}
+                targetHpPct={wildHpPercent(game.completedWordIds.length, game.puzzle.words.length)}
+                targetHit={targetHit}
+                smokeCells={smokeCells}
+                onWipeSmoke={(key) => {
+                  setSmokeCells((prev) => {
+                    if (!prev.has(key)) return prev
+                    const next = new Set(prev)
+                    next.delete(key)
+                    return next
+                  })
+                }}
+                rockCells={rockCells}
+                onClearRock={(key) => {
+                  setRockCells((prev) => {
+                    if (!prev.has(key)) return prev
+                    const next = new Set(prev)
+                    next.delete(key)
+                    return next
+                  })
+                }}
+                sleepTapsLeft={sleepTapsLeft}
+                onWakeTap={() => setSleepTapsLeft((n) => Math.max(0, n - 1))}
               />
             </div>
 
@@ -778,19 +1118,33 @@ export default function App() {
                 disabled={game.finished || loading}
                 plusUses={game.plusUses ?? 1}
                 onAddLetter={() => setGame((prev) => (prev ? addLetterToDeck(prev) : prev))}
+                lockedCards={lockedCards}
+                onTapLockedCard={(idx) => {
+                  setLockedCards((prev) => {
+                    const cur = prev[idx]
+                    if (!cur) return prev
+                    const nextHits = cur.hitsLeft - 1
+                    const copy = { ...prev }
+                    if (nextHits <= 0) delete copy[idx]
+                    else copy[idx] = { ...cur, hitsLeft: nextHits }
+                    return copy
+                  })
+                }}
+                confused={confused}
+                paralyzed={paralyzed}
               />
 
               <p role="status" className="rounded-xl bg-[#F3F4F6] px-3 py-2 text-center text-xs font-medium text-[#111827] sm:text-sm">
                 {game.message}
               </p>
 
-              {/* 4 acciones limpias: Cambiar · Validar · Palabra · Pista */}
+              {/* 3 acciones limpias: Cambiar · Validar · Pista (−8% captura) */}
               <div className="flex items-center gap-2">
                 <button
                   type="button"
                   onClick={() => setGame((prev) => (prev ? swapDeck(prev) : prev))}
                   disabled={game.finished || (game.swapUses ?? 1) <= 0}
-                  className="relative flex flex-col items-center justify-center rounded-xl border-2 border-b-4 border-[#111827] bg-white px-3 py-2 font-display text-xs font-extrabold text-[#111827] hover:bg-[#F3F4F6] active:translate-y-0.5 active:border-b-2 disabled:opacity-40 sm:px-4"
+                  className="relative flex flex-col items-center justify-center rounded-xl border-2 border-b-4 border-[#111827] bg-white px-4 py-2.5 font-display text-xs font-extrabold text-[#111827] hover:bg-[#F3F4F6] active:translate-y-0.5 active:border-b-2 disabled:opacity-40 sm:px-5"
                 >
                   Cambiar
                   <span className="absolute -right-1.5 -top-2 flex h-5 w-5 items-center justify-center rounded-full border border-white bg-[#111827] font-mono text-[10px] font-bold text-white">
@@ -801,7 +1155,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={handleValidate}
-                  disabled={game.finished || Object.keys(game.pending ?? {}).length === 0}
+                  disabled={game.finished || paralyzed || Object.keys(game.pending ?? {}).length === 0}
                   className="relative flex-1 rounded-xl border-2 border-b-4 border-[#111827] bg-[#E30613] px-4 py-2.5 font-display text-base font-extrabold text-white transition hover:brightness-110 active:translate-y-0.5 active:border-b-2 disabled:opacity-45 sm:text-lg"
                 >
                   Validar
@@ -814,21 +1168,10 @@ export default function App() {
 
                 <button
                   type="button"
-                  onClick={() => setGame((prev) => (prev ? useWordHint(prev) : prev))}
-                  disabled={game.finished || (game.wordHintUses ?? 1) <= 0}
-                  className="relative flex flex-col items-center justify-center rounded-xl border-2 border-b-4 border-[#111827] bg-white px-3 py-2 font-display text-xs font-extrabold text-[#111827] hover:bg-[#F3F4F6] active:translate-y-0.5 active:border-b-2 disabled:opacity-40 sm:px-4"
-                >
-                  Palabra
-                  <span className="absolute -right-1.5 -top-2 flex h-5 w-5 items-center justify-center rounded-full border border-white bg-[#2563EB] font-mono text-[10px] font-bold text-white">
-                    {game.wordHintUses ?? 1}
-                  </span>
-                </button>
-
-                <button
-                  type="button"
                   onClick={handleUseHint}
                   disabled={game.finished || (game.hintUses ?? 1) <= 0}
-                  className="relative flex flex-col items-center justify-center rounded-xl border-2 border-b-4 border-[#111827] bg-white px-3 py-2 font-display text-xs font-extrabold text-[#111827] hover:bg-[#F3F4F6] active:translate-y-0.5 active:border-b-2 disabled:opacity-40 sm:px-4"
+                  title="Revela 1 letra (cuesta −8% de captura y +30 s)"
+                  className="relative flex flex-col items-center justify-center rounded-xl border-2 border-b-4 border-[#111827] bg-white px-4 py-2.5 font-display text-xs font-extrabold text-[#111827] hover:bg-[#F3F4F6] active:translate-y-0.5 active:border-b-2 disabled:opacity-40 sm:px-5"
                 >
                   Pista
                   <span className="absolute -right-1.5 -top-2 flex h-5 w-5 items-center justify-center rounded-full border border-white bg-[#2563EB] font-mono text-[10px] font-bold text-white">
@@ -882,9 +1225,17 @@ export default function App() {
       {captureOpen && game?.targetPokemon && (
         <CaptureModal
           target={game.targetPokemon}
-          ball={chooseBallForGame(game.score, game.hintsUsed, game.puzzle.words.length)}
-          score={game.score}
-          totalWords={game.puzzle.words.length}
+          ball={chooseBallForGame(
+            game.score,
+            game.wrongCount ?? 0,
+            game.hintsUsed,
+            game.elapsedSeconds ?? 0,
+            game.difficulty,
+          )}
+          wrongCount={game.wrongCount ?? 0}
+          hintsUsed={game.hintsUsed}
+          elapsedSeconds={game.elapsedSeconds ?? 0}
+          difficulty={game.difficulty}
           biomeId={game.biomeId ?? selectedBiomeId}
           isEventEncounter={game.isEventEncounter}
           alreadyCaught={!!pokedex[game.targetPokemon.id]?.caught}
@@ -914,7 +1265,17 @@ export default function App() {
       )}
 
       {/* Modal de Pokédex */}
-      {pokedexOpen && <PokedexModal pokedex={pokedex} onClose={() => setPokedexOpen(false)} />}
+      {pokedexOpen && (
+        <PokedexModal
+          pokedex={pokedex}
+          buddyId={buddyId}
+          onSelectBuddy={(id) => {
+            setBuddyId(id)
+            saveBuddyId(id)
+          }}
+          onClose={() => setPokedexOpen(false)}
+        />
+      )}
     </div>
   )
 }
