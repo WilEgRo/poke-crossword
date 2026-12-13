@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { getFullWords } from '../lib/words'
+import { getFullWords, getShinySpriteUrl } from '../lib/words'
 import { pokemonDexNumber, type PokedexMap } from '../lib/pokedex'
 
 interface Props {
@@ -30,6 +30,7 @@ export default function PokedexModal({ pokedex, buddyId, onSelectBuddy, onClose 
 
   const caughtCount = useMemo(() => byGen.filter((p) => pokedex[p.id]?.caught).length, [byGen, pokedex])
   const seenCount = useMemo(() => byGen.filter((p) => pokedex[p.id]?.seen).length, [byGen, pokedex])
+  const shinyCount = useMemo(() => byGen.filter((p) => pokedex[p.id]?.shinyCaught).length, [byGen, pokedex])
   const pct = byGen.length > 0 ? Math.round((caughtCount / byGen.length) * 100) : 0
 
   const visible = useMemo(() => {
@@ -52,6 +53,7 @@ export default function PokedexModal({ pokedex, buddyId, onSelectBuddy, onClose 
             <h2 className="font-display text-xl font-extrabold">Pokédex</h2>
             <p className="font-mono text-xs text-[#E5E7EB]">
               Atrapados: <b>{caughtCount}</b> · Vistos: <b>{seenCount}</b> / {byGen.length} ({pct}%)
+              {shinyCount > 0 ? ` · ✨ ${shinyCount}` : ''}
             </p>
           </div>
           <button
@@ -153,8 +155,20 @@ export default function PokedexModal({ pokedex, buddyId, onSelectBuddy, onClose 
                         <span className="absolute left-1/2 top-1/2 h-1 w-1 -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#111827] bg-white" />
                       </span>
                     )}
+                    {rec?.shinyCaught && (
+                      <span
+                        title="Atrapado Shiny"
+                        className="absolute left-1.5 top-5 text-[10px] leading-none"
+                      >
+                        ✨
+                      </span>
+                    )}
                     <img
-                      src={p.spriteUrl}
+                      src={rec?.shinyCaught ? getShinySpriteUrl(p) : p.spriteUrl}
+                      onError={(e) => {
+                        const img = e.currentTarget
+                        if (img.src !== p.spriteUrl) img.src = p.spriteUrl
+                      }}
                       alt={isSeen ? p.displayName : 'Pokémon sin descubrir'}
                       width={56}
                       height={56}

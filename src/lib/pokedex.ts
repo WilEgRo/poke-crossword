@@ -3,12 +3,15 @@
  * lógica de captura al terminar cada crucigrama.
  */
 import {
+  getFullWords,
   getOfficialArtworkUrl,
+  getOfficialShinyArtworkUrl,
+  getShinySpriteUrl,
   getWordPoolForDifficulty,
   type Difficulty,
   type WordEntry,
 } from './words'
-import type { Biome, BiomeId, DailyEvent } from './world'
+import type { DailyEvent, RegionZone } from './world'
 import { targetSecondsForDifficulty } from './battle'
 
 export type BallType = 'pokeball' | 'superball' | 'ultraball'
@@ -17,12 +20,14 @@ export interface PokedexRecord {
   id: string
   seen: boolean
   caught: boolean
+  shinyCaught?: boolean
   seenCount: number
   caughtCount: number
   firstSeenAt: string
   caughtAt?: string
   ballUsed?: BallType
-  biomeId?: BiomeId
+  /** Clave `${regionId}:${zoneId}` donde fue atrapado (para desbloquear la siguiente zona). */
+  zoneKey?: string
 }
 
 export type PokedexMap = Record<string, PokedexRecord>
@@ -37,6 +42,7 @@ export interface TargetPokemon {
   artworkUrl: string
   spriteUrl: string
   isLegendary: boolean
+  isShiny?: boolean
 }
 
 export interface CaptureOdds {
@@ -147,7 +153,7 @@ export function isLegendaryId(id: string): boolean {
   return LEGENDARY_DEX_NUMBERS.has(pokemonDexNumber(id))
 }
 
-export function toTargetPokemon(entry: WordEntry): TargetPokemon {
+export function toTargetPokemon(entry: WordEntry, isShiny = false): TargetPokemon {
   return {
     id: entry.id,
     dexNumber: pokemonDexNumber(entry.id),
@@ -155,10 +161,27 @@ export function toTargetPokemon(entry: WordEntry): TargetPokemon {
     word: entry.word,
     generation: entry.generation ?? 1,
     types: entry.types,
-    artworkUrl: getOfficialArtworkUrl(entry),
-    spriteUrl: entry.spriteUrl,
+    artworkUrl: isShiny ? getOfficialShinyArtworkUrl(entry) : getOfficialArtworkUrl(entry),
+    spriteUrl: isShiny ? getShinySpriteUrl(entry) : entry.spriteUrl,
     isLegendary: isLegendaryId(entry.id),
+    isShiny,
   }
+}
+
+/** Probabilidad de encuentro ✨ Shiny (variocolor):
+ * - Base: ~3.3% (1 en 30)
+ * - Con Evento o Racha >= 3: ~8.3% (1 en 12)
+ * - Difícil: +2% extra */
+export function rollShiny(difficulty: Difficulty, isEvent: boolean, streak: number): boolean {
+  let chance = isEvent || streak >= 3 ? 1 / 12 : 1 / 30
+  if (difficulty === 'dificil') chance += 0.02
+  return Math.random() < chance
+}
+
+/** Construye el Pokémon insignia de un Líder de Gimnasio a partir de su Nº de Pokédex. */
+export function getTargetPokemonByDexNumber(dexNumber: number, isShiny = false): TargetPokemon | null {
+  const entry = getFullWords().find((w) => w.category === 'pokemon' && w.id === `pokemon-${dexNumber}`)
+  return entry ? toTargetPokemon(entry, isShiny) : null
 }
 
 export function loadPokedex(): PokedexMap {
@@ -204,7 +227,7 @@ export function markPokemonCaught(
   map: PokedexMap,
   target: TargetPokemon,
   ball: BallType,
-  biomeId?: BiomeId,
+  zoneKey?: string,
 ): PokedexMap {
   const prev = map[target.id]
   const now = new Date().toISOString()
@@ -214,12 +237,13 @@ export function markPokemonCaught(
       id: target.id,
       seen: true,
       caught: true,
+      shinyCaught: prev?.shinyCaught || !!target.isShiny,
       seenCount: Math.max(1, prev?.seenCount ?? 1),
       caughtCount: (prev?.caughtCount ?? 0) + 1,
       firstSeenAt: prev?.firstSeenAt ?? now,
       caughtAt: prev?.caughtAt ?? now,
       ballUsed: ball,
-      biomeId: biomeId ?? prev?.biomeId,
+      zoneKey: zoneKey ?? prev?.zoneKey,
     },
   }
   savePokedex(next)
@@ -244,75 +268,71 @@ export function getTargetVisibility(map: PokedexMap, pokemonId: string): TargetV
  * - Fácil: 0.5% Legendario, 4% Épico, 95.5% Normal
  * - Medio: 4% Legendario, 22% Épico, 74% Normal
  * - Difícil: 16% Legendario, 35% Épico, 49% Normal */
+/** Elige el Pokémon salvaje objetivo EXCLUSIVAMENTE del hábitat real de la zona
+ * elegida (ej. en Bosque Verde solo Caterpie, Metapod, Butterfree, Weedle,
+ * Kakuna, Beedrill, Pidgey y el raro Pikachu).
+ * Prioriza especies no vistas/no atrapadas de esa zona y aplica rareza según dificultad. */
 export function selectTargetPokemon(
   difficulty: Difficulty,
   pokedex: PokedexMap,
   excludeIds: Set<string>,
-  biome?: Biome,
+  zone?: RegionZone,
   activeEvent?: DailyEvent,
+  streak = 0,
 ): { target: TargetPokemon; isEventEncounter: boolean } {
-  const allPokes = getWordPoolForDifficulty(difficulty).filter((w) => w.category === 'pokemon')
-  const fresh = allPokes.filter((w) => !excludeIds.has(w.id))
-  const basePool = fresh.length > 0 ? fresh : allPokes
+  const allPokemon = getFullWords().filter((w) => w.category === 'pokemon')
+  const byDex = new Map<number, WordEntry>()
+  for (const p of allPokemon) byDex.set(pokemonDexNumber(p.id), p)
 
+  // Pool exacto del hábitat de la zona (nunca mezcla especies de otra región/zona).
+  let habitatPool: WordEntry[] = []
+  if (zone && zone.encounterDexNumbers.length > 0) {
+    habitatPool = zone.encounterDexNumbers
+      .map((num) => byDex.get(num))
+      .filter((e): e is WordEntry => Boolean(e))
+  }
+  if (habitatPool.length === 0) {
+    habitatPool = getWordPoolForDifficulty(difficulty).filter((w) => w.category === 'pokemon')
+  }
+
+  // En Fácil los legendarios/épicos de la zona tienen chance muy baja (casi solo normales).
   const roll = Math.random()
   const desiredRarity: PokemonRarity =
     difficulty === 'facil'
       ? roll < 0.005
         ? 'legendary'
-        : roll < 0.045
+        : roll < 0.05
           ? 'epic'
           : 'normal'
       : difficulty === 'medio'
-        ? roll < 0.04
+        ? roll < 0.06
           ? 'legendary'
-          : roll < 0.26
+          : roll < 0.28
             ? 'epic'
             : 'normal'
-        : roll < 0.16
+        : roll < 0.2
           ? 'legendary'
-          : roll < 0.51
+          : roll < 0.55
             ? 'epic'
             : 'normal'
 
-  // Evento diario: solo puede forzar al legendario del evento en Medio/Difícil
-  // (en Fácil solo potencia Pokémon normales del tipo del evento).
-  const eventChance = activeEvent && biome && activeEvent.biomeId === biome.id ? 0.35 : 0.15
-  if (activeEvent && Math.random() < eventChance) {
-    if (difficulty !== 'facil' && desiredRarity === 'legendary') {
-      const featured = basePool.find((w) => pokemonDexNumber(w.id) === activeEvent.featuredDexNumber)
-      if (featured) return { target: toTargetPokemon(featured), isEventEncounter: true }
-    }
-    const eventTypePool = basePool.filter(
-      (w) => w.types.includes(activeEvent.type) && getPokemonRarity(w) === desiredRarity,
-    )
-    if (eventTypePool.length > 0) {
-      const uncaughtEvent = eventTypePool.filter((w) => !pokedex[w.id]?.caught)
-      const pickPool = uncaughtEvent.length > 0 ? uncaughtEvent : eventTypePool
-      const chosen = pickPool[Math.floor(Math.random() * pickPool.length)]
-      return { target: toTargetPokemon(chosen), isEventEncounter: true }
-    }
-  }
+  const fresh = habitatPool.filter((w) => !excludeIds.has(w.id))
+  const base = fresh.length > 0 ? fresh : habitatPool
+  const rarityMatches = base.filter((w) => getPokemonRarity(w) === desiredRarity)
+  const candidates = rarityMatches.length > 0 ? rarityMatches : base
 
-  // Filtrar por bioma + rareza deseada (con fallback limpio a rareza o bioma)
-  const biomePool = biome
-    ? basePool.filter((w) => w.types.some((t) => biome.types.includes(t)))
-    : basePool
-  const biomeRarityPool = biomePool.filter((w) => getPokemonRarity(w) === desiredRarity)
-  const anyRarityPool = basePool.filter((w) => getPokemonRarity(w) === desiredRarity)
-  const candidates =
-    biomeRarityPool.length > 0
-      ? biomeRarityPool
-      : anyRarityPool.length > 0
-        ? anyRarityPool
-        : biomePool.length > 0
-          ? biomePool
-          : basePool
-
+  // Priorizar los que todavía NO viste (para ayudar a desbloquear la siguiente zona),
+  // luego los no atrapados, y finalmente cualquiera de la zona.
+  const unseen = candidates.filter((w) => !pokedex[w.id]?.seen)
   const uncaught = candidates.filter((w) => !pokedex[w.id]?.caught)
-  const pool = uncaught.length > 0 ? uncaught : candidates
+  const pool = unseen.length > 0 ? unseen : uncaught.length > 0 ? uncaught : candidates
   const chosen = pool[Math.floor(Math.random() * pool.length)]
-  return { target: toTargetPokemon(chosen), isEventEncounter: false }
+  const isEventEncounter = Boolean(activeEvent && chosen.types.includes(activeEvent.type))
+
+  return {
+    target: toTargetPokemon(chosen, rollShiny(difficulty, isEventEncounter, streak)),
+    isEventEncounter,
+  }
 }
 
 /** Tipo de Poké Ball otorgado (3 intentos) según precisión, errores y tiempo:

@@ -51,6 +51,24 @@ export function getOfficialArtworkUrl(entry: WordEntry): string {
   return entry.spriteUrl
 }
 
+/** URL del artwork oficial SHINY (variocolor) de PokéAPI. */
+export function getOfficialShinyArtworkUrl(entry: WordEntry): string {
+  const match = /^pokemon-(\d+)$/.exec(entry.id)
+  if (match) {
+    return `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/${match[1]}.png`
+  }
+  return entry.spriteUrl
+}
+
+/** URL del sprite SHINY de PokéAPI. */
+export function getShinySpriteUrl(entry: WordEntry): string {
+  const match = /^pokemon-(\d+)$/.exec(entry.id)
+  if (match) {
+    return `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/${match[1]}.png`
+  }
+  return entry.spriteUrl
+}
+
 export interface WordEntry {
   /** Id único, p. ej. "pokemon-25" o "pokemon-25-abbr". */
   id: string
@@ -297,11 +315,20 @@ export function getWordPool(): WordEntry[] {
  * (Gen 1 en Fácil, Gen 1–3 en Medio, Gen 1–9 en Difícil) y se incluyen
  * las demás categorías (ataques, ciudades, líderes, objetos, tipos)
  * para el ~15% de variedad. */
-export function getWordPoolForDifficulty(difficulty: Difficulty): WordEntry[] {
+export function getWordPoolForDifficulty(
+  difficulty: Difficulty,
+  allowedGenerations?: number[] | null,
+): WordEntry[] {
   const maxGen = DIFFICULTY_MAX_GEN[difficulty]
   return ALL.filter((w) => {
     if (w.isAbbrev) return false
-    if (w.category === 'pokemon') return (w.generation ?? 1) <= maxGen
+    if (w.category === 'pokemon') {
+      const gen = w.generation ?? 1
+      if (allowedGenerations && allowedGenerations.length > 0) {
+        return allowedGenerations.includes(gen)
+      }
+      return gen <= maxGen
+    }
     return true
   })
 }

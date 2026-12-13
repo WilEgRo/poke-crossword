@@ -1,0 +1,74 @@
+/**
+ * bag.ts — Mochila de Entrenador persistente en localStorage:
+ * - Baya Frambu (+15% probabilidad de captura en un lanzamiento)
+ * - Cura Total (limpia cualquier ataque de estado del tablero y cura a tu Compañero)
+ * - Master Ball (100% de captura garantizada)
+ */
+
+export type BagItemKey = 'razzBerry' | 'fullHeal' | 'masterBall'
+
+export interface BagItems {
+  razzBerry: number
+  fullHeal: number
+  masterBall: number
+}
+
+export const BAG_KEY = 'poke-crossword:bag:v1'
+
+const DEFAULT_BAG: BagItems = {
+  razzBerry: 2,
+  fullHeal: 1,
+  masterBall: 0,
+}
+
+export function loadBag(): BagItems {
+  try {
+    const raw = localStorage.getItem(BAG_KEY)
+    if (!raw) return { ...DEFAULT_BAG }
+    const parsed = JSON.parse(raw) as Partial<BagItems>
+    return {
+      razzBerry: Number.isFinite(parsed.razzBerry) ? Math.max(0, Number(parsed.razzBerry)) : DEFAULT_BAG.razzBerry,
+      fullHeal: Number.isFinite(parsed.fullHeal) ? Math.max(0, Number(parsed.fullHeal)) : DEFAULT_BAG.fullHeal,
+      masterBall: Number.isFinite(parsed.masterBall) ? Math.max(0, Number(parsed.masterBall)) : DEFAULT_BAG.masterBall,
+    }
+  } catch {
+    return { ...DEFAULT_BAG }
+  }
+}
+
+export function saveBag(bag: BagItems): void {
+  try {
+    localStorage.setItem(BAG_KEY, JSON.stringify(bag))
+  } catch {
+    // Sin almacenamiento.
+  }
+}
+
+export function consumeBagItem(bag: BagItems, key: BagItemKey): BagItems {
+  if (bag[key] <= 0) return bag
+  const next: BagItems = { ...bag, [key]: bag[key] - 1 }
+  saveBag(next)
+  return next
+}
+
+export function rewardBagForWin(
+  bag: BagItems,
+  opts: { isGym: boolean; isLeague: boolean; wrongCount: number; newStreak: number },
+): { bag: BagItems; summary: string } {
+  let addRazz = opts.isGym ? 2 : 1
+  let addHeal = opts.isGym || opts.wrongCount <= 2 ? 1 : 0
+  let addMaster = opts.isLeague || (opts.newStreak > 0 && opts.newStreak % 5 === 0) ? 1 : 0
+
+  const next: BagItems = {
+    razzBerry: bag.razzBerry + addRazz,
+    fullHeal: bag.fullHeal + addHeal,
+    masterBall: bag.masterBall + addMaster,
+  }
+  saveBag(next)
+
+  const parts: string[] = []
+  if (addRazz > 0) parts.push(`+${addRazz} Baya Frambu`)
+  if (addHeal > 0) parts.push(`+${addHeal} Cura Total`)
+  if (addMaster > 0) parts.push(`+${addMaster} Master Ball`)
+  return { bag: next, summary: parts.join(' · ') }
+}

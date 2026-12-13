@@ -173,6 +173,14 @@ function PhotoBlockCard({
               <PokeballBadge small={isSmall} />
             </span>
           )}
+          {targetPokemon.isShiny && !isSilhouette && (
+            <span
+              title="¡Pokémon Shiny!"
+              className="pointer-events-none absolute left-1 top-1 rounded-full bg-[#F59E0B] px-1 text-[9px] font-black text-[#111827] shadow"
+            >
+              ✨
+            </span>
+          )}
           {/* Barra de PS (vida) del Pokémon salvaje en la 4ª esquina */}
           <div className="pointer-events-none absolute inset-x-1.5 bottom-1">
             <div className="h-2 w-full overflow-hidden rounded-full border border-[#111827] bg-white/90">
@@ -189,7 +197,7 @@ function PhotoBlockCard({
       <div
         style={{ gridRow, gridColumn }}
         className="relative flex h-full w-full items-center justify-center overflow-hidden bg-[#111827] p-1.5"
-        aria-label="Poké-Crucigrama"
+        aria-label="PokéGrama"
       >
         <span
           aria-hidden
@@ -306,7 +314,7 @@ export default function CrosswordBoard({
           gridTemplateRows: `repeat(${rows.length}, minmax(0, 1fr))`,
         }}
         role="grid"
-        aria-label="Tablero de Poké-Crucigrama"
+        aria-label="Tablero de PokéGrama"
       >
         {photoBlocks.map((block) => (
           <PhotoBlockCard

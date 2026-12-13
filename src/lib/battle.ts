@@ -134,6 +134,29 @@ export function pickBuddyStatusInflicted(): Exclude<BuddyStatus, 'ok'> {
   return opts[Math.floor(Math.random() * opts.length)]
 }
 
+/** Cuenta regresiva inicial de una Batalla de Gimnasio (6 minutos). */
+export const GYM_TIME_LIMIT_SEC = 360
+
+/** Efecto que tu Compañero inflige al Pokémon del Líder de Gimnasio al
+ * completar una palabra o hacer Combo 5, otorgando segundos extra al reloj. */
+export function pickBuddyRivalEffect(buddyTypes: string[]): { verb: string; emoji: string } {
+  if (buddyTypes.includes('fire') || buddyTypes.includes('dragon')) return { verb: 'quemó', emoji: '🔥' }
+  if (buddyTypes.includes('electric')) return { verb: 'paralizó', emoji: '⚡' }
+  if (buddyTypes.includes('ice')) return { verb: 'congeló', emoji: '❄️' }
+  if (buddyTypes.includes('poison')) return { verb: 'envenenó', emoji: '☠️' }
+  if (buddyTypes.includes('grass') || buddyTypes.includes('psychic') || buddyTypes.includes('fairy')) {
+    return { verb: 'durmió', emoji: '💤' }
+  }
+  const fallback = [
+    { verb: 'quemó', emoji: '🔥' },
+    { verb: 'paralizó', emoji: '⚡' },
+    { verb: 'durmió', emoji: '💤' },
+    { verb: 'envenenó', emoji: '☠️' },
+    { verb: 'congeló', emoji: '❄️' },
+  ]
+  return fallback[Math.floor(Math.random() * fallback.length)]
+}
+
 /** Tiempo objetivo en segundos según la dificultad:
  * - Fácil: 15:00 (cómodo para principiantes)
  * - Medio: 10:00

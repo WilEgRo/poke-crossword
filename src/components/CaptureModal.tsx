@@ -8,7 +8,8 @@ import {
 } from '../lib/pokedex'
 import { formatTime } from '../lib/battle'
 import type { Difficulty } from '../lib/crossword'
-import { getBiomeById, type BiomeId } from '../lib/world'
+import { getZoneById, type RegionId, type ZoneId } from '../lib/world'
+import type { BagItems } from '../lib/bag'
 
 interface Props {
   target: TargetPokemon
@@ -17,13 +18,19 @@ interface Props {
   hintsUsed: number
   elapsedSeconds: number
   difficulty: Difficulty
-  biomeId: BiomeId
+  regionId: RegionId
+  biomeId: ZoneId
   isEventEncounter?: boolean
   alreadyCaught: boolean
+  bag: BagItems
+  rewardSummary?: string
+  onUseRazzBerry: () => void
+  onUseMasterBall: () => void
   onSeen: () => void
   onCaught: (ball: BallType) => void
   onClose: () => void
   onNewGame: () => void
+  onGoHome: () => void
   onOpenPokedex: () => void
 }
 
@@ -58,26 +65,34 @@ export default function CaptureModal({
   hintsUsed,
   elapsedSeconds,
   difficulty,
+  regionId,
   biomeId,
   isEventEncounter = false,
   alreadyCaught,
+  bag,
+  rewardSummary,
+  onUseRazzBerry,
+  onUseMasterBall,
   onSeen,
   onCaught,
   onClose,
   onNewGame,
+  onGoHome,
   onOpenPokedex,
 }: Props) {
   const [ballsLeft, setBallsLeft] = useState(CAPTURE_ATTEMPTS)
   const [phase, setPhase] = useState<Phase>('ready')
   const [shakeStep, setShakeStep] = useState(0)
+  const [berryActive, setBerryActive] = useState(false)
   const [statusText, setStatusText] = useState(
     `¡Un ${target.displayName} salvaje apareció! Tenés ${CAPTURE_ATTEMPTS} intentos para atraparlo.`,
   )
 
   const odds = computeCaptureOdds(target, ball, wrongCount, elapsedSeconds, difficulty, hintsUsed)
   const ballInfo = BALL_INFO[ball]
-  const biome = getBiomeById(biomeId)
-  const totalPct = Math.round(odds.total * 100)
+  const biome = getZoneById(regionId, biomeId)
+  const effectiveTotal = Math.min(0.95, odds.total + (berryActive ? 0.15 : 0))
+  const totalPct = Math.round(effectiveTotal * 100)
   const timePct = Math.round(odds.timeDelta * 100)
   const errPct = Math.round(odds.errorPenalty * 100)
   const hintPct = Math.round(odds.hintPenalty * 100)
@@ -87,15 +102,24 @@ export default function CaptureModal({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [target.id])
 
-  function handleThrow() {
-    if (phase !== 'ready' || ballsLeft <= 0) return
-    const nextLeft = ballsLeft - 1
-    setBallsLeft(nextLeft)
+  function runThrow(guaranteedMaster = false) {
+    if (phase !== 'ready') return
+    if (!guaranteedMaster && ballsLeft <= 0) return
+
+    const nextLeft = guaranteedMaster ? ballsLeft : ballsLeft - 1
+    if (guaranteedMaster) {
+      onUseMasterBall()
+    } else {
+      setBallsLeft(nextLeft)
+    }
+    const usedBerryThisThrow = berryActive
+    setBerryActive(false)
     setPhase('shaking')
     setShakeStep(1)
-    setStatusText(`Lanzaste una ${ballInfo.name}…`)
+    setStatusText(guaranteedMaster ? '¡Lanzaste una Master Ball…!' : `Lanzaste una ${ballInfo.name}…`)
 
-    const caughtRoll = Math.random() < odds.total
+    const chance = guaranteedMaster ? 1 : Math.min(0.95, odds.total + (usedBerryThisThrow ? 0.15 : 0))
+    const caughtRoll = guaranteedMaster || Math.random() < chance
     const maxShakes = caughtRoll ? 3 : Math.max(1, Math.floor(Math.random() * 3))
 
     const timers: number[] = []
@@ -147,6 +171,11 @@ export default function CaptureModal({
             <span className="text-xs text-[#9CA3AF]">· {biome.name}</span>
           </div>
           <div className="flex items-center gap-1.5">
+            {target.isShiny && (
+              <span className="rounded-full bg-[#F59E0B] px-2 py-0.5 font-display text-[10px] font-extrabold text-[#111827]">
+                ✨ Shiny
+              </span>
+            )}
             {isEventEncounter && (
               <span className="rounded-full bg-[#F59E0B] px-2 py-0.5 font-display text-[10px] font-extrabold text-[#111827]">
                 ⚡ Evento
@@ -161,6 +190,11 @@ export default function CaptureModal({
         </div>
 
         <div className="p-5 text-center">
+          {rewardSummary && (
+            <div className="mb-2 rounded-xl border border-[#111827] bg-[#EEF0FF] px-3 py-1 font-display text-[11px] font-extrabold text-[#2563EB]">
+              🎒 Recompensa: {rewardSummary}
+            </div>
+          )}
           <div className="flex items-center justify-center gap-2">
             <h2 className="font-display text-2xl font-extrabold text-[#111827]">
               {target.displayName}
@@ -268,13 +302,42 @@ export default function CaptureModal({
 
           <div className="mt-2 flex flex-col gap-2">
             {phase === 'ready' && (
-              <button
-                type="button"
-                onClick={handleThrow}
-                className="w-full rounded-xl border-2 border-b-4 border-[#111827] bg-[#E30613] px-5 py-3 font-display text-base font-extrabold text-white transition hover:brightness-110 active:translate-y-0.5 active:border-b-2"
-              >
-                Lanzar {ballInfo.name} ({ballsLeft}/{CAPTURE_ATTEMPTS})
-              </button>
+              <>
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    disabled={berryActive || bag.razzBerry <= 0}
+                    onClick={() => {
+                      onUseRazzBerry()
+                      setBerryActive(true)
+                      setStatusText(`¡Usaste una Baya Frambu! +15% de probabilidad en este lanzamiento.`)
+                    }}
+                    className={`flex-1 rounded-xl border-2 border-[#111827] px-2.5 py-2 font-display text-xs font-extrabold transition disabled:opacity-40 ${
+                      berryActive
+                        ? 'bg-[#FFEDEA] text-[#E30613]'
+                        : 'bg-white text-[#111827] hover:bg-[#F3F4F6]'
+                    }`}
+                  >
+                    🍓 {berryActive ? 'Baya activa (+15%)' : `Baya Frambu (×${bag.razzBerry})`}
+                  </button>
+                  {bag.masterBall > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => runThrow(true)}
+                      className="flex-1 rounded-xl border-2 border-[#111827] bg-purple-700 px-2.5 py-2 font-display text-xs font-extrabold text-white hover:bg-purple-800"
+                    >
+                      🟣 Master Ball (×{bag.masterBall})
+                    </button>
+                  )}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => runThrow(false)}
+                  className="w-full rounded-xl border-2 border-b-4 border-[#111827] bg-[#E30613] px-5 py-3 font-display text-base font-extrabold text-white transition hover:brightness-110 active:translate-y-0.5 active:border-b-2"
+                >
+                  Lanzar {ballInfo.name} ({ballsLeft}/{CAPTURE_ATTEMPTS})
+                </button>
+              </>
             )}
             {phase === 'shaking' && (
               <button
@@ -287,25 +350,34 @@ export default function CaptureModal({
             )}
             {(phase === 'caught' || phase === 'fled') && (
               <>
-                <button
-                  type="button"
-                  onClick={onNewGame}
-                  className="w-full rounded-xl border-2 border-b-4 border-[#111827] bg-[#E30613] px-5 py-3 font-display text-base font-extrabold text-white hover:brightness-110 active:translate-y-0.5 active:border-b-2"
-                >
-                  Nueva partida
-                </button>
-                <div className="flex gap-2">
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={onNewGame}
+                    className="rounded-xl border-2 border-b-4 border-[#111827] bg-[#E30613] px-4 py-3 font-display text-sm font-extrabold text-white hover:brightness-110 active:translate-y-0.5 active:border-b-2"
+                  >
+                    Nueva partida
+                  </button>
+                  <button
+                    type="button"
+                    onClick={onGoHome}
+                    className="rounded-xl border-2 border-b-4 border-[#111827] bg-[#111827] px-4 py-3 font-display text-sm font-extrabold text-white hover:bg-[#1F2937] active:translate-y-0.5 active:border-b-2"
+                  >
+                    Ir al menú
+                  </button>
+                </div>
+                <div className="grid grid-cols-2 gap-2">
                   <button
                     type="button"
                     onClick={onOpenPokedex}
-                    className="flex-1 rounded-xl border-2 border-[#111827] bg-white px-4 py-2 font-display text-sm font-bold text-[#111827] hover:bg-[#F3F4F6]"
+                    className="rounded-xl border-2 border-[#111827] bg-white px-4 py-2 font-display text-sm font-bold text-[#111827] hover:bg-[#F3F4F6]"
                   >
                     Ver Pokédex
                   </button>
                   <button
                     type="button"
                     onClick={onClose}
-                    className="flex-1 rounded-xl border-2 border-[#111827] bg-[#F3F4F6] px-4 py-2 font-display text-sm font-bold text-[#111827] hover:bg-[#E5E7EB]"
+                    className="rounded-xl border-2 border-[#111827] bg-[#F3F4F6] px-4 py-2 font-display text-sm font-bold text-[#111827] hover:bg-[#E5E7EB]"
                   >
                     Ver tablero
                   </button>

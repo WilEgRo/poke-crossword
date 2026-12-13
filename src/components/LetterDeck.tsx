@@ -12,14 +12,9 @@ interface Props {
   selectedIndex: number | null
   draggingIndex: number | null
   disabled: boolean
-  plusUses: number
-  onAddLetter: () => void
-  /** Cartas bloqueadas por Rayo Hielo o Telaraña (requieren 2 clics para liberar). */
   lockedCards?: Record<number, DeckCardLock>
   onTapLockedCard?: (index: number) => void
-  /** Confusión: las cartas vibran. */
   confused?: boolean
-  /** Parálisis: mazo bloqueado temporalmente por chispas eléctricas. */
   paralyzed?: boolean
 }
 
@@ -30,8 +25,6 @@ export default function LetterDeck({
   selectedIndex,
   draggingIndex,
   disabled,
-  plusUses,
-  onAddLetter,
   lockedCards = {},
   onTapLockedCard,
   confused = false,
@@ -44,7 +37,7 @@ export default function LetterDeck({
           <span>⚡</span> ¡Paralizado! Esperá un momento…
         </div>
       )}
-      <div className="flex items-center justify-center gap-2 sm:gap-2.5">
+      <div className="flex items-center justify-center gap-2 sm:gap-3">
         {deck.map((letter, index) => {
           const isSelected = selectedIndex === index
           const isDragging = draggingIndex === index
@@ -90,18 +83,6 @@ export default function LetterDeck({
             </button>
           )
         })}
-        <button
-          type="button"
-          disabled={disabled || paralyzed || plusUses <= 0}
-          onClick={onAddLetter}
-          className="relative flex h-12 w-12 items-center justify-center rounded-xl border-2 border-b-4 border-[#111827] bg-[#F3F4F6] font-display text-2xl font-extrabold text-[#111827] transition duration-100 hover:bg-[#E5E7EB] active:translate-y-0.5 active:border-b-2 disabled:opacity-40 sm:h-14 sm:w-14"
-          aria-label="Agregar una letra al mazo"
-        >
-          +
-          <span className="absolute -right-2 -top-2 flex h-5 w-5 items-center justify-center rounded-full border border-white bg-[#2563EB] font-mono text-[10px] font-bold text-white">
-            {plusUses}
-          </span>
-        </button>
       </div>
     </div>
   )

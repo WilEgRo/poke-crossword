@@ -109,15 +109,15 @@ export const GRID_ROWS = 11
 export const GRID_COLS = 11
 
 export const DIFFICULTY_LABEL: Record<Difficulty, string> = {
-  facil: 'Fácil · Gen 1',
-  medio: 'Medio · Gen 1–3',
-  dificil: 'Difícil · Gen 1–9',
+  facil: 'Fácil',
+  medio: 'Medio',
+  dificil: 'Difícil',
 }
 
 export const DIFFICULTY_DESC: Record<Difficulty, string> = {
-  facil: 'Solo 1ª generación (Kanto) y pistas más claras.',
-  medio: 'Mezcla 3 generaciones (Kanto, Johto y Hoenn).',
-  dificil: 'Mezcla las 9 generaciones y casi solo la imagen.',
+  facil: 'Tableros accesibles (15 min) y combates tranquilos.',
+  medio: 'Tableros más exigentes (10 min), uso obligatorio del mazo y ataques por tiempo.',
+  dificil: 'Tablero 13×13 (8 min), ataques frecuentes y máxima aparición de épicos y legendarios.',
 }
 
 /** Patrón para palabras completas: nunca revela el nombre entero y siempre

@@ -1,26 +1,28 @@
-# Poké-Crucigrama
+# PokéGrama
 
-Autodefinido 100% del universo Pokémon con ruta progresiva de ubicaciones, eventos diarios de Pokémon raros, captura y Pokédex personal. Fangame no oficial, hecho por fans, sin fines de lucro, sin publicidad, sin login obligatorio y sin tracking.
+Autodefinido 100% del universo Pokémon con 3 regiones clásicas, 9 zonas por región con hábitats reales, Gimnasios contrarreloj con medallas oficiales, Mochila de Entrenador, Pokémon Shiny y Pokédex regional. Fangame no oficial, hecho por fans, sin fines de lucro, sin publicidad, sin login obligatorio y sin tracking.
 
-> **Disclaimer:** Poké-Crucigrama es un fangame no oficial. No está afiliado a Nintendo, Game Freak ni The Pokémon Company, y no tiene ninguna relación comercial con ellos. Pokémon y sus personajes son marcas registradas de sus respectivos dueños. Este proyecto es solo para aprender y jugar, sin lucro y sin publicidad.
+> **Disclaimer:** PokéGrama es un fangame no oficial. No está afiliado a Nintendo, Game Freak ni The Pokémon Company, y no tiene ninguna relación comercial con ellos. Pokémon y sus personajes son marcas registradas de sus respectivos dueños. Este proyecto es solo para aprender y jugar, sin lucro y sin publicidad.
 
 ---
 
 ## Cómo se juega
 
-### 1. Ruta progresiva de ubicaciones y eventos
-- Al iniciar podés explorar **5 ubicaciones con fondo ilustrado propio**, cada una habitada por tipos específicos de Pokémon:
-  1. **01 · Bosque Verde** *(Planta · Bicho · Normal)* — disponible desde el inicio.
-  2. **02 · Monte y Cueva** *(Roca · Tierra · Lucha · Acero · Veneno)* — se desbloquea al atrapar 2 Pokémon en Bosque Verde.
-  3. **03 · Costa Marina** *(Agua · Hielo · Volador)* — se desbloquea al atrapar 2 Pokémon en Monte y Cueva.
-  4. **04 · Central y Volcán** *(Eléctrico · Fuego · Dragón)* — se desbloquea al atrapar 2 Pokémon en Costa Marina.
-  5. **05 · Ruinas y Torre** *(Fantasma · Psíquico · Siniestro · Hada)* — se desbloquea al atrapar 2 Pokémon en Central y Volcán.
-- **Evento Activo:** cada 2 días rota automáticamente un evento temático (100% local, sin servidor) que aumenta la aparición de Pokémon raros y legendarios.
+### 1. Regiones, 9 Zonas con hábitats reales, Gimnasios contrarreloj y Medallas oficiales
+- Podés recorrer **3 regiones clásicas** (**Kanto**, **Johto** y **Hoenn**), cada una dividida en **9 zonas progresivas** (**8 Gimnasios con sus Medallas oficiales de PokéAPI + Liga Pokémon**).
+- **Hábitats fieles por zona:** en cada zona solo aparecen los Pokémon propios de ese lugar (por ejemplo, en *Bosque Verde* solo encontrás Caterpie, Metapod, Butterfree, Weedle, Kakuna, Beedrill, Pidgey y el raro Pikachu; lo mismo para cada zona de Kanto, Johto y Hoenn).
+- **Desbloqueo por descubrimiento (>50% vistos):** cada tarjeta de zona muestra cuántos Pokémon viste y atrapaste ahí (`Vistos X/N · Atrap. Y/N`). La zona `01` está disponible desde el inicio; para desbloquear la siguiente zona necesitás **ver más del 50%** de los Pokémon de la zona anterior (con solo encontrarlos ya quedan registrados como vistos en tu Pokédex).
+- **Progreso de Pokédex por región:** el panel principal y el encabezado muestran tu avance según la región activa (**Kanto `/151`**, **Johto `/100`** o **Hoenn `/135`**).
+- **Batallas de Gimnasio contrarreloj:** en cada zona desbloqueada podés desafiar al Líder (ej. Brock, Misty, Lt. Surge, Erika, Koga, Sabrina, Blaine, Giovanni y Lance en Kanto).
+  - Los Gimnasios se juegan **siempre en tablero Difícil (13×13)**, sin pistas y con **cuenta regresiva de 06:00**. Si el reloj llega a `00:00`, perdés el Gimnasio.
+  - Al completar palabras enteras (o hacer **Combo 5 Cartas**), tu Pokémon Compañero quema, paraliza, duerme, envenena o congela al Pokémon del Líder y **te suma segundos extra al reloj** (`+20 s` por palabra, `+35 s` por Combo 5).
+  - El Pokémon del Líder **no se captura**: al vencerlo recibís directamente su **Medalla oficial** en el **Estuche de Medallas** (con las imágenes oficiales de PokéAPI por región).
+- **Evento Activo:** cada 2 días rota automáticamente un evento temático (100% local, sin servidor) que aumenta la aparición de Pokémon raros, legendarios y **✨ Shiny**.
 
-### 2. Dificultad por generaciones, rarezas y tiempos objetivo
-- **Fácil · Gen 1 (tiempo objetivo 15:00):** solo Pokémon de 1ª generación (Kanto, 151 especies) en tableros de 11×11 y 12×12. En este nivel casi siempre aparecen Pokémon normales/comunes (95,5% normales, 4% épicos, 0,5% legendarios).
-- **Medio · Gen 1–3 (tiempo objetivo 10:00):** mezcla 3 generaciones (Kanto, Johto y Hoenn, 385 especies) en tableros de 11×11 y 12×12, con mucha mayor aparición de épicos (22%) y legendarios (4%).
-- **Difícil · Gen 1–9 (tiempo objetivo 08:00):** mezcla las 9 generaciones (1.024 especies) siempre en el tablero más grande (**13×13 con esquinas 2×2**), con máxima aparición de épicos (35%) y legendarios (16%).
+### 2. Dificultades, rarezas y tiempos objetivo
+- **Fácil (tiempo objetivo 15:00):** vocabulario de 1ª generación (151 especies) en tableros de 11×11 y 12×12. En este nivel casi siempre aparecen Pokémon normales/comunes (95,5% normales, 4% épicos, 0,5% legendarios).
+- **Medio (tiempo objetivo 10:00):** vocabulario de 3 generaciones (Kanto, Johto y Hoenn, 385 especies) en tableros de 11×11 y 12×12, con mayor aparición de épicos (22%) y legendarios (4%).
+- **Difícil (tiempo objetivo 08:00):** vocabulario de las 9 generaciones (1.024 especies) siempre en el tablero más grande (**13×13 con esquinas 2×2**), con máxima aparición de épicos (35%) y legendarios (16%).
 
 ### 3. Completá el Autodefinido
 - Todas las palabras del tablero son **100% completas** y pertenecen exclusivamente al universo Pokémon: nombres de Pokémon, ataques, siglas oficiales (`MT`, `MO`, `PS`, `PP`, `PC`, `KO`, `EV`, `IV`...), personajes, bayas, objetos, regiones y ciudades.
@@ -28,7 +30,7 @@ Autodefinido 100% del universo Pokémon con ruta progresiva de ubicaciones, even
 - Las pistas interiores viven en casillas gris perla dentro del tablero (con sprite del Pokémon o texto corto). Al hacer clic o tocar una pista, se abre una **vista ampliada** para leerla con claridad. Cuando una casilla tiene **dos pistas**, la mitad superior apunta a la **derecha (`▶`)** y la mitad inferior apunta hacia **abajo (`▼`)**.
 - **Controles cómodos en celular y PC:** arrastrá una carta del mazo de 5 a una casilla blanca, tocá carta + casilla, o en PC hacé clic en una casilla y **escribí directamente con el teclado** (`Enter` para validar, `Backspace` para devolver una provisoria).
 - **Validar:** cada letra correcta suma **+1 punto** y queda fija en azul; cada incorrecta resta **−1 punto** (sin bajar de 0) y vuelve al mazo. Completar una palabra otorga puntos extra iguales a su longitud.
-- **Herramientas (1 uso por partida):** **Cambiar** renueva el mazo, **+** agrega una letra extra y **Pista** revela una letra vacía de la palabra seleccionada a cambio de **−8% de probabilidad de captura y +30 segundos** en el cronómetro.
+- **Herramientas (1 uso por partida):** **Cambiar** renueva el mazo y **Pista** revela una letra vacía de la palabra seleccionada a cambio de **−8% de probabilidad de captura y +30 segundos** en el cronómetro.
 
 ### 4. Combate durante el crucigrama (Compañero vs. Salvaje, PS y ataques)
 - **Tu Pokémon Compañero vs. Pokémon Salvaje:** en la barra de combate sobre el tablero ves a tu **Compañero** (Pikachu por defecto; podés elegir cualquier Pokémon que ya atrapaste desde la Pokédex) enfrentando al Pokémon salvaje de la 4ª esquina.
@@ -48,15 +50,22 @@ Autodefinido 100% del universo Pokémon con ruta progresiva de ubicaciones, even
   - *Torbellino* (Agua/Volador): devuelve al mazo tus letras provisorias sin validar.
   - *Rugido* (Lucha/Dragón): suma +15 segundos al cronómetro.
 
-### 5. Encuentro salvaje, captura desafiante y Pokédex
-- En la **4ª esquina** (abajo a la derecha) aparece el **Pokémon salvaje objetivo** de esa ubicación, con 3 estados según tu Pokédex:
+### 5. Mochila de Entrenador (objetos consumibles)
+Empezás tu aventura con un kit inicial (`2 Bayas Frambu` y `1 Cura Total`) y ganás más objetos completando crucigramas, venciendo Gimnasios y manteniendo rachas:
+- **🍓 Baya Frambu:** usala en la pantalla de captura para sumar **+15% de probabilidad** al lanzamiento actual. Se gana completando cualquier crucigrama (`+1`) o Gimnasio (`+2`).
+- **💊 Cura Total:** usala durante la batalla (botón en la barra de combate) para limpiar de inmediato cualquier ataque/estado activo en el tablero y **curar a tu Pokémon Compañero**. Se gana ganando en Medio/Difícil (`+1`), en Gimnasios (`+1`) o cada 3 de racha.
+- **🟣 Master Ball:** garantiza **100% de captura** sin fallar (ideal para Legendarios o **✨ Shiny**). Se gana al conquistar la **Liga Pokémon** de una región o al llegar a rachas de 5 (`5, 10, 15...`).
+
+### 6. Encuentro salvaje, captura desafiante y Pokédex
+- En la **4ª esquina** (abajo a la derecha) aparece el **Pokémon salvaje objetivo** de esa zona, con 3 estados según tu Pokédex:
   - **Nunca visto:** silueta oscura con `?`.
   - **Visto pero aún sin atrapar:** artwork a color **sin** insignia de Poké Ball.
   - **Ya atrapado:** artwork a color **con** insignia de Poké Ball.
 - Al completar el crucigrama se abre el **encuentro de captura** con **3 intentos** (cómodo con un clic o toque):
   - **Tipo de Ball según precisión y tiempo:** **Ultra Ball** (+18%, máx. 1 error, 0 pistas y dentro del tiempo objetivo), **Super Ball** (+10%, máx. 4 errores) o **Poké Ball** (+0%).
-  - **Probabilidad transparente:** `Base del Pokémon (38% común / 26% raro / 14% legendario) + Bono de Ball + Bono/Penalización de tiempo − Errores (−4% c/u) − Pistas (−8% c/u)` (entre 10% y 90%).
-- Los Pokémon vistos y atrapados se guardan en tu **Pokédex personal** (`localStorage`), junto con tu **racha de partidas** y tu progreso de desbloqueo de ubicaciones.
+  - **Probabilidad transparente:** `Base del Pokémon (38% común / 26% raro / 14% legendario) + Bono de Ball + Baya Frambu (+15%) + Bono/Penalización de tiempo − Errores (−4% c/u) − Pistas (−8% c/u)` (entre 10% y 90%, o 100% con Master Ball).
+- **✨ Pokémon Shiny (Variocolor):** cada encuentro tiene una probabilidad especial de aparecer en su versión **Shiny** (1 en 30 base; 1 en 12 durante Eventos o con Racha ≥ 3; +2% en Difícil), mostrando su artwork variocolor oficial y quedando marcado con `✨` en tu Pokédex.
+- Los Pokémon vistos y atrapados se guardan en tu **Pokédex personal** (`localStorage`), junto con tu **Mochila**, tu **racha de partidas**, tus **Medallas de Gimnasio** y tu progreso por región.
 
 ---
 
@@ -88,20 +97,24 @@ npm run preview
 ## Tecnologías y estructura
 
 - **Frontend:** React 18, TypeScript, Vite y Tailwind CSS con tipografías `Outfit`, `Ubuntu` y `Spline Sans Mono`.
-- **Datos y fondos locales:** el vocabulario de Gen 1–9 vive en `src/data/words.json` y los 5 fondos ilustrados por bioma en `public/biomes/`. Los sprites y artworks de Pokémon se cargan desde la URL pública de PokéAPI.
+- **Datos y fondos locales:** el vocabulario de Gen 1–9 vive en `src/data/words.json` y los 5 fondos ilustrados por bioma en `public/biomes/`. Los sprites, artworks (normales y shiny) y medallas oficiales se cargan desde la URL pública de PokéAPI.
 - **Módulos principales:**
   - `src/lib/crossword.ts` — Generador y validador del Autodefinido Pokémon.
   - `src/lib/words.ts` — Vocabulario local, filtrado por dificultad/generación y términos del universo Pokémon.
   - `src/lib/battle.ts` — Sistema de combate, ataques interactivos por tipo, barra de PS y tiempos objetivo.
-  - `src/lib/world.ts` — Ruta progresiva de 5 ubicaciones, eventos diarios de Pokémon raros y racha.
-  - `src/lib/pokedex.ts` — Pokédex personal (`localStorage`), selección por bioma/evento y cálculo de probabilidades de captura.
-  - `src/lib/game.ts` — Estado de la partida, mazo, puntuación, historial y autoguardado local.
+  - `src/lib/world.ts` — Regiones (Kanto, Johto, Hoenn), 9 zonas con hábitats reales, desbloqueo >50% vistos, Gimnasios y Medallas oficiales.
+  - `src/lib/bag.ts` — Mochila de Entrenador (`Baya Frambu`, `Cura Total`, `Master Ball`) y recompensas por victoria.
+  - `src/lib/pokedex.ts` — Pokédex personal (`localStorage`), selección por hábitat de zona, Shiny y cálculo de probabilidades de captura.
+  - `src/lib/game.ts` — Estado de la partida, mazo de 5 cartas, puntuación, historial y autoguardado local.
   - `src/components/CrosswordBoard.tsx` — Tablero editorial monocromático con vista ampliada de pistas y 4ª esquina objetivo.
-  - `src/components/CaptureModal.tsx` — Escena de captura con 3 intentos y desglose visual de probabilidad.
-  - `src/components/PokedexModal.tsx` — Visor de Pokédex con filtros por generación y estado.
+  - `src/components/CaptureModal.tsx` — Escena de captura con 3 intentos, uso de Baya Frambu / Master Ball y desglose visual de probabilidad.
+  - `src/components/BagModal.tsx` — Visor de la Mochila de Entrenador con cantidades y cómo conseguir cada objeto.
+  - `src/components/MedalCaseModal.tsx` — Estuche de Medallas oficiales por región.
+  - `src/components/GymResultModal.tsx` — Resultado de batallas de Gimnasio contrarreloj.
+  - `src/components/PokedexModal.tsx` — Visor de Pokédex con filtros por generación/estado y selección de Pokémon Compañero.
 
 ---
 
 ## Licencia y notas legales
 
-Código propio del proyecto, para uso no comercial. Los datos de Pokémon provienen de PokéAPI (descargados previamente y guardados en local, sin llamadas en vivo al jugar); los sprites y artworks se cargan desde la URL pública de sprites de PokéAPI. No se incluyen assets, código ni gráficos de terceros con derechos reservados.
+Código propio del proyecto, para uso no comercial. Los datos de Pokémon provienen de PokéAPI (descargados previamente y guardados en local, sin llamadas en vivo al jugar); los sprites, artworks y medallas se cargan desde la URL pública de sprites de PokéAPI. No se incluyen assets, código ni gráficos de terceros con derechos reservados.

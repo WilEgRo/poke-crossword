@@ -30,7 +30,8 @@ import {
   type Puzzle,
 } from './crossword'
 import type { TargetPokemon } from './pokedex'
-import type { BiomeId } from './world'
+import { GYM_TIME_LIMIT_SEC } from './battle'
+import type { RegionId, ZoneId } from './world'
 
 export interface HistoryEntry {
   id: string
@@ -75,17 +76,28 @@ export interface GameState {
   targetPokemon?: TargetPokemon
   /** true cuando ya se jugó (o cerró) la escena de captura de esta partida. */
   captureDone?: boolean
-  /** Ubicación (bioma) donde se juega esta partida. */
-  biomeId?: BiomeId
+  /** Región en la que se juega esta partida. */
+  regionId?: RegionId
+  /** Zona (01..09) donde se juega esta partida. */
+  biomeId?: ZoneId
   /** true si el objetivo salvaje corresponde al evento diario activo. */
   isEventEncounter?: boolean
+  /** true si es una Batalla de Gimnasio (siempre Difícil 13×13, contrarreloj, sin captura). */
+  isGymBattle?: boolean
+  gymLeaderName?: string
+  gymBadgeName?: string
+  gymBadgeUrl?: string | null
+  /** Segundos restantes en Batalla de Gimnasio (si llega a 0, perdés el Gimnasio). */
+  gymTimeLeft?: number
+  /** true si se acabó el tiempo en una Batalla de Gimnasio. */
+  gymFailed?: boolean
   /** Cantidad total de errores acumulados en la partida (incluye mazo incompleto en Medio/Difícil). */
   wrongCount: number
   /** Segundos transcurridos de batalla en la partida. */
   elapsedSeconds: number
 }
 
-export const SAVE_KEY = 'poke-crossword:save:v15'
+export const SAVE_KEY = 'poke-crossword:save:v17'
 export const HISTORY_KEY = 'poke-crossword:history:v1'
 export const DECK_SIZE = 5
 
@@ -120,10 +132,13 @@ export function createGame(
   generation: number,
   difficulty: Difficulty = 'medio',
   targetPokemon?: TargetPokemon,
-  biomeId: BiomeId = 'bosque',
+  biomeId: ZoneId = 'z1',
   isEventEncounter = false,
+  regionId: RegionId = 'kanto',
+  gym?: { leaderName: string; badgeName: string; badgeUrl: string | null },
 ): GameState {
   const filled: Record<string, string> = {}
+  const isGymBattle = !!gym
   return {
     puzzle,
     filled,
@@ -134,19 +149,32 @@ export function createGame(
     opponentScore: 0,
     completedWordIds: [],
     hintsUsed: 0,
-    hintUses: 1,
-    wordHintUses: 1,
+    hintUses: isGymBattle ? 0 : 1,
+    wordHintUses: 0,
     swapUses: 1,
     plusUses: 1,
     selectedWordId: puzzle.words[0]?.id ?? null,
     selectedCell: null,
-    message: 'Arrastrá una carta a una casilla, tocá para colocarla o escribí con el teclado. Después apretá Validar.',
+    message: isGymBattle
+      ? `¡Batalla de Gimnasio contrarreloj contra ${gym.leaderName}! Completá palabras para quemar/paralizar al rival y ganar segundos.`
+      : 'Arrastrá una carta a una casilla, tocá para colocarla o escribí con el teclado. Después apretá Validar.',
     finished: false,
     startedAt: new Date().toISOString(),
     generation,
     difficulty,
+    regionId,
     biomeId,
     isEventEncounter,
+    isGymBattle,
+    ...(gym
+      ? {
+          gymLeaderName: gym.leaderName,
+          gymBadgeName: gym.badgeName,
+          gymBadgeUrl: gym.badgeUrl,
+          gymTimeLeft: GYM_TIME_LIMIT_SEC,
+          gymFailed: false,
+        }
+      : {}),
     wrongCount: 0,
     elapsedSeconds: 0,
     ...(targetPokemon ? { targetPokemon, captureDone: false } : {}),
