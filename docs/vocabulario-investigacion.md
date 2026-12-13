@@ -2,6 +2,61 @@
 
 Fecha: 2026-12-12. Pregunta de Wilson: ¿se puede usar no solo Pokémon, sino también ataques o nombres de personajes, para que entren todos en la cuadrícula?
 
+## Estado actual (2026-12-12): refactor de Wilson — Autodefinido
+
+**Las plantillas ya no existen.** Wilson reescribió el generador él
+mismo (commit 37b24693, +1099/-2103 líneas): se eliminaron
+`TEMPLATES`, `fillTemplate`, `slotsFromTemplate`,
+`countSeparators` y `cortadaPattern`, y con ellos los recortes,
+los comodines y las cortadas. **Todas las palabras del tablero son
+completas** (`kind: 'full'`, `word === entry.word`).
+
+El tablero lo construye el generador **Autodefinido**
+(`buildAutodefinidoAttempt` en `src/lib/crossword.ts`): presets
+11x11 (esquinas 2x2 o 3x3), 12x12 (3x3) y 13x13 (2x2, solo
+Difícil); 3 protagonistas largas en los bordes (2 horizontales y
+1 vertical), después Pokémon y extras de 3-5 letras que cruzan con
+ellas, y por último palabras **micro** (148 siglas y términos
+técnicos de 2-5 letras, PS, MT, ASH, OAK..., construidas en el
+código, no en `words.json`) para cerrar los huecos. Hasta 90
+intentos por preset, se queda el mejor válido por puntaje
+`fill * 200 + pokémon * 16 + cruces * 5`. En las esquinas van 4
+**PhotoBlocks** con el artwork oficial en HD: 3 protagonistas +
+1 decorativo con el emblema de Poké Cruci.
+
+**La dificultad ya no es el tamaño ni las pistas solas: es la
+generación** (`getWordPoolForDifficulty` + `DIFFICULTY_MAX_GEN`):
+Fácil solo Gen 1 (pool 1.100), Medio Gen 1-3 (pool 1.334),
+Difícil Gen 1-9 (pool 1.973) y tablero 13x13. El selector de
+generación se eliminó. Guardado v12 (con `photoBlocks` y `cols`).
+
+**Resultado medido (2026-12-12, `scripts/test-generator.ts`,
+30 partidas por dificultad): 90/90 válidas, 0 errores, 0 fugas
+de nombre, 100% palabras completas, 4 bloques de foto en
+todas.** Fácil: fill mediana 0,75, 16,5 palabras, 9 Pokémon,
+6,5 micro, 0 otras categorías, 18 cruces, 11x11 en 22 y 12x12
+en 8. Medio: fill 0,78, 16 palabras, 9,5 Pokémon, 6,5 micro,
+0 otras, 18 cruces, 11x11 en 16 y 12x12 en 14. Difícil: fill
+0,71, 24 palabras, 12 Pokémon, 13 micro, 0 otras, 26 cruces,
+13x13 en 30.
+
+**Nota honesta del refactor:** el tablero es solo Pokémon +
+micro — en 90 partidas (1.720 palabras) no entró ni un ataque,
+ni una ciudad, ni un líder, ni un objeto, ni un tipo (mediana 0
+en las tres dificultades), aunque el vocabulario los tiene. Y
+~40% del tablero son micro de 2 letras. Los nombres largos
+entran como protagonistas (3 por tablero), no como el grueso.
+El llenado es ~0,75, no 1,00 (quedan casillas oscuras vacías),
+a cambio del 100% de palabras completas. El comentario del
+código dice "~85% Pokémon" y no se cumple: medido son ~55%.
+
+Lo que sigue en este documento es **historia de la
+investigación** (REA, vocabulario, plantillas, recortes,
+comodines, cortadas y las decisiones de Wilson que llevaron al
+refactor). Las secciones de plantillas y tasas de llenado por
+plantilla quedaron obsoletas: no describen el código actual.
+Se conservan porque explican POR QUÉ se llegó al Autodefinido.
+
 ## Reglas de Wilson (2026-12-12, textuales, no reinterpretadas)
 
 1. Se acepta UNA sola letra como respuesta: un Pikachu en una sola casilla -> P. Una casilla sola y la pregunta es Mewtwo -> M.
@@ -12,6 +67,22 @@ Fecha: 2026-12-12. Pregunta de Wilson: ¿se puede usar no solo Pokémon, sino ta
    - **Corrección 2026-12-12 (captura Puzle 5)**: NO puede haber preguntas verticales en la columna 1: todas deben ser horizontales (▶). La fila 0 lleva solo verticales (▼). Las respuestas de 1 letra deben ser LIMITADAS y pocas (máximo 4 por tablero, máximo 3 de 2 letras): tienen que haber más respuestas LARGAS para darle dificultad. No se puede cerrar en el medio con un techo de solo preguntas (ninguna fila entera de pistas en el medio). Una palabra puede terminar en 9 letras y la 10 es una pregunta, sea vertical u horizontal según dónde termine.
 6. Vocabulario: TODO de la primera generación, en español: nombres de Pokémon, ataques en español, MT/MO, líderes de gimnasio, nombres de ciudades en español, y objetos del juego.
    - **Ampliación 2026-12-12 (aprobada por Wilson)**: vocabulario de las 9 generaciones (1.025 Pokémon, 938 ataques). Ciudades, líderes, objetos y tipos siguen siendo solo Gen 1.
+   - **Qué quedó de estas reglas tras el refactor de Wilson
+     (2026-12-12, commit 37b24693)**: las reglas 2, 3 y 4 siguen
+     vigentes en el Autodefinido (abreviaturas por iniciales en
+     los datos, casilla de pista dividida en 2, la pista corta
+     ambas direcciones). La regla 1 (respuestas de 1 letra) quedó
+     solo en los datos: el generador NO coloca abreviaturas ni
+     palabras de 1 letra en el tablero (las filtra y
+     `validatePuzzle` exige ≥3 letras para lo no-micro); los
+     cruces cortos los resuelven las palabras micro (2-5 letras).
+     La regla 5 (tablero lleno al 100%, fila 0 y columna 0 todas
+     pistas, (0,0) logo) ya NO describe el tablero: el
+     Autodefinido no tiene techo de fila 0/columna 0, las
+     esquinas son bloques de foto (3 protagonistas + 1
+     decorativo con el emblema) y el llenado mediano es ~0,75
+     (quedan casillas oscuras vacías). La regla 6 sigue: todo el
+     vocabulario de Gen 1-9, en español.
 
 ## Datos medidos (PokéAPI, Gen 1)
 
@@ -34,16 +105,16 @@ Fecha: 2026-12-12. Pregunta de Wilson: ¿se puede usar no solo Pokémon, sino ta
 - Fuente Gen 2-9: `scripts/fetch-gen2-9.mjs` descarga UNA sola vez los CSV oficiales de PokéAPI (7 archivos en `scripts/pokeapi-csv/`, cacheados) en vez de ~1.600 peticiones individuales; genera `scripts/gen2-9-pokemon.json` (874 Pokémon, ids 152-1025) y `scripts/all-moves-es.json` (920 movimientos). Idioma español verificado: id 7 en `languages.csv`.
 - Cada entrada tiene su propia pista, que nunca revela el nombre (verificado en el seed; la única excepción encontrada fue el ataque "Psíquico", cuyo nombre ES un tipo: su pista no lleva el tipo).
 - La descripción de Pokédex de los Pokémon NO se usa como pista (a veces contiene el nombre, p. ej. Weezing): la pista de un Pokémon es su sprite o su texto de tipo.
-- Tamaño final: `words.json` = 1,4 MB (Gen 1 era 236 KB). El build lo embebe en el bundle JS (1,17 MB, 157 KB gzip): carga razonable, no hizo falta partirlo por generación.
+- Tamaño final: `words.json` = 1,4 MB (Gen 1 era 236 KB). El build lo embebe en el bundle JS (1,17 MB, 159 KB gzip): carga razonable, no hizo falta partirlo por generación.
 
-## Por qué las plantillas anteriores fallaban y cómo se resolvió
+## Por qué las plantillas anteriores fallaban y cómo se resolvió — [HISTORIA: era de plantillas, eliminadas en el refactor de Wilson, 2026-12-12]
 
 - Las plantillas Rejilla A/B/C tenían TODOS los huecos de 9 letras, con muchos cruces: 0/20 en las tres, con cualquier vocabulario.
 - Las plantillas de BANDAS (2026-12-12) parten el tablero en bandas de 1 fila (palabras horizontales largas de 9, o 4+4), y cada letra de la banda es además una palabra vertical de 1 letra (una abreviatura). Esas palabras de 1 letra no restringen a las largas: su letra la fija la palabra que las cruza. Se llenaban 20/20, pero Wilson las hizo borrar el 2026-12-12: ponían preguntas verticales en la columna 1 (sus celdas (2,0), (4,0)... eran letras de palabras verticales de 1 letra) y saturaban el tablero con ~45 respuestas de 1 letra por partida, cuando deben ser pocas y tiene que haber más respuestas largas para darle dificultad. También cerraban el medio con filas enteras de solo preguntas (un techo en el medio).
 - Las plantillas nuevas (`Clásica`, `Rincón`, `Esquina`, 2026-12-12) siguen sus reglas corregidas: fila 0 solo verticales, columna 0 solo horizontales, 4-6 pistas interiores dispersas, huecos en su mayoría de 5-9 letras, máximo 4 huecos de 1 letra y máximo 3 de 2 por tablero, ningún hueco de 3 ni de 4. Pero con el vocabulario de Gen 1 NO se llenan: 0/20 las tres. La causa es estructural, no de intentos: cada palabra larga cruza 6-9 palabras largas y con ~50 palabras por longitud el tablero queda sobre-restringido (ninguna palabra de 9 letras empieza con U). Hasta la plantilla EXACTA de la captura del original (7x9) da 0/10 con este vocabulario: el original lo logra porque su diccionario tiene miles de palabras cortas (de 3-4 letras), y acá solo hay 2 de 3 y 10 de 4.
 - Las letras Q, U, X, Y no tienen ninguna entrada en Gen 1 que empiece por ellas: las palabras largas que las contienen se descartan al generar. Con Gen 1-9 las 26 letras tienen abreviaturas. Las palabras se eligen entre las más baratas en "escasez" (I, J, Z, W, O tienen pocas abreviaturas).
 
-## Resultado medido (`scripts/test-generator.ts`, Gen 1-9)
+## Resultado medido (`scripts/test-generator.ts`, Gen 1-9) — [OBSOLETO tras el refactor de Wilson, 2026-12-12: las plantillas se eliminaron; el resultado actual está en "Estado actual" arriba y en el README]
 
 - **Fácil A (7x7, 12 huecos): 0/20 (0%)**, 38 nodos por intento.
 - **Fácil B (7x7, 13 huecos): 0/20 (0%)**, 30 nodos por intento.
@@ -62,14 +133,14 @@ Fácil = 7x7 (2 plantillas), Medio = 10x10 (3 plantillas), Difícil = 12x12 (sin
 
 Para el 12x12 se buscaron plantillas por muestreo aleatorio (0/500 válidas), CSP (sin resultado en 100 s) y annealing (simulated annealing sobre costo de huecos inválidos): los únicos patrones "válidos" que salen son tableros degenerados con ~58 casillas separadoras azules sin pista (el 40% del tablero), así que NO se usaron. El difícil usa solo el generador por cruces a 12x12, que sí llena (fill mediano 0,53 en 50 partidas, 11 palabras de mediana).
 
-## Puntos a decidir (para Wilson)
+## Puntos a decidir (para Wilson) — [HISTORIA: era de plantillas, 2026-12-12. Las decisiones aquí se resolvieron después: Gen 2-9 hecho, y el refactor de Wilson eliminó las plantillas]
 
 - **Vocabulario o reglas**: Gen 2-9 ya está hecho (1.025 Pokémon y 938 ataques) y las plantillas SIGUEN sin llenarse: el cuello de botella es la densidad de cruces, no el tamaño del vocabulario. Los recortes y comodines (2026-12-12) tampoco las llenaron: 0/20 en las 5 plantillas, y el hueco que mata es siempre el primer vertical de la izquierda. Para que las plantillas se llenen hay que ampliar el vocabulario no-Pokémon (ciudades, líderes y objetos de Gen 2-9, hoy solo Gen 1) o aceptar más huecos de 1 letra, como tiene el original (4 en su tablero 7x9).
 - Las palabras de 1 letra se marcan completas pero NO dan bonus (decidido al corregir el puntaje: si dieran, cada letra correcta valdría +2).
 - La casilla (0,0) es una Poké Ball dibujada con CSS; Wilson sube después ahí una torre/imagen.
 - Rendimiento (2026-12-12): con el pool 5 veces más grande, `tryBuild` se volvió 10-50 veces más lento porque recorría y barajaba el pool completo en cada intento. Se acotó a un subconjunto aleatorio de 150 candidatas por intento (`src/lib/crossword.ts`): el test completo (100 intentos de plantilla + 150 partidas) tarda 2m41s y una partida nueva en la UI sigue siendo rápida. Con recortes (2026-12-12) el espacio de búsqueda de `fillTemplate` creció y cada intento de plantilla tarda 0,5-2,5 s: se pre-ordenan los candidatos una sola vez por intento y se acota el conteo del MRV, el test completo tarda ~10 min, y `generatePuzzle` prueba cada plantilla una sola vez (antes dos) para que "Nueva partida" no tarde ~10 s.
 
-## Prueba de huecos variados 3-8 (2026-12-12, a pedido de Wilson)
+## Prueba de huecos variados 3-8 (2026-12-12, a pedido de Wilson) — [HISTORIA: era de plantillas]
 
 Wilson aclaró que se puede jugar con todas las longitudes (3, 4, 5, 6, 7, 8 y 9) y que una palabra de 9 letras como CHARIZARD llena 9 casillas y la décima es la pista. Se probaron 7 plantillas nuevas con huecos variados (V1, V2, V3, P-A, P-B, P-C, D1) con el solver por backtracking: todas dieron 0% de llenado en 4-16 nodos.
 
@@ -77,7 +148,7 @@ La causa medida: los huecos de **3 letras son el veneno**. En todo Gen 1 solo ha
 
 Lo que Gen 2-9 SÍ multiplica son las palabras largas: de 5 letras 10 -> 50, de 6: 30 -> 160, de 7: 41 -> 258, de 8: 28 -> 232, de 9: 22 -> 177. Se esperaba que la combinación plantillas de 5-9 + vocabulario Gen 2-9 llenara. **No llenó (medido 2026-12-12): 0/20 en las 5 plantillas nuevas, y hasta el patrón sin pistas interiores falla por búsqueda exhaustiva.** El cuello de botella es la densidad de cruces, no el tamaño del vocabulario por longitud: ver la sección "Dificultad por tamaño de tablero" y el resultado medido arriba.
 
-## Palabra recortada y pista con patrón (2026-12-12, idea de Wilson)
+## Palabra recortada y pista con patrón (2026-12-12, idea de Wilson) — [OBSOLETO tras el refactor de Wilson, 2026-12-12: recortes, comodines y cortadas se eliminaron; todas las palabras son completas. Se conserva como historia de la investigación]
 
 Wilson propuso "hacer trampa" en vez de decir "no se puede": cuando un hueco no se llena con nombres completos, acortar el nombre. Ejemplos suyos: Eevee con el patrón `E___E`, Charizard recortado a `CHARIZAR_` con el dibujo de Charizard, así el jugador se confunde si la última letra es Y o X. Y no solo esas casillas: hay que jugar con todo (completas, abreviaturas, recortes, todo mezclado).
 
@@ -90,7 +161,7 @@ Mecánica implementada en `src/lib/crossword.ts` (`fillTemplate`):
 
 Resultado medido (2026-12-12, `scripts/test-generator.ts`, 20 intentos por plantilla, 50 partidas por dificultad, 150/150 válidas, 0 errores): **las plantillas SIGUEN sin llenarse ni con recortes y comodines: 0/20 en las 5**. El hueco que las mata es siempre el primer vertical de la izquierda (en los 20 intentos de cada plantilla): Fácil A y B, vertical de 6 en (1,2); Clásica, vertical de 9 en (1,1); Rincón, vertical de 9 en (1,4); Esquina, vertical de 9 en (1,2). Sus letras son las primeras letras de las palabras horizontales que lo cruzan, y ninguna palabra del vocabulario (ni completa, ni recortada, ni comodín) encaja con esa combinación. El tope de recortes NO es la causa: con el tope levantado (12 recortes en Fácil A) sigue 0/10 con los mismos nodos. El generador cae al respaldo por cruces en las 3 dificultades (recortes 0,00 por partida ahí, porque el respaldo no usa recortes): Fácil fill mediano 0,60 con 5 palabras, Medio 0,56 con 8, Difícil 0,53 con 11. Regresión Starmie OK: ninguna pista ni patrón revela el nombre.
 
-## Ataque al primer vertical de la izquierda (2026-12-12, aprobado por Wilson)
+## Ataque al primer vertical de la izquierda (2026-12-12, aprobado por Wilson) — [HISTORIA: era de plantillas]
 
 Wilson aprobó atacar el punto exacto que mata las plantillas: el primer vertical de la izquierda. Se probaron 14 diseños nuevos en Python con una réplica fiel del solver TS (MRV + completas + recortes + comodines + abreviaturas, tope 6+6 y tope de recortes real), validada contra el solver TS real: **los nodos y el hueco que mata coinciden exactamente** (D4 1.057, D6 860, D1 924, E1 1.283 nodos/intento, mismo hueco que mata). Los finalistas se verificaron además con `fillTemplate` real (0/5 en D4, D6, D1 y E1).
 
@@ -129,7 +200,7 @@ Wilson aprobó atacar el punto exacto que mata las plantillas: el primer vertica
 
 Ninguna de las 14 plantillas nuevas se llena. No se implementó ninguna en `src/lib/crossword.ts` (las 5 viejas se mantienen: no estorban, el generador las prueba y cae al respaldo). El tablero que juega hoy es el del generador por cruces (Fácil 0,60/5 palabras, Medio 0,56/8, Difícil 0,53/11, 150/150 válidas). Para que una plantilla densa se llene hace falta una decisión de Wilson: ampliar el vocabulario no-Pokémon (ciudades, líderes y objetos de Gen 2-9), aceptar más huecos de 1 letra como el original, o relajar alguna regla de las plantillas (por ejemplo, permitir la barra con pregunta vertical en la columna 1, que es el diseño que más se acercó: D3, 10/18 huecos).
 
-## Palabra cortada (2026-12-12, corrección de Wilson a la "trampa")
+## Palabra cortada (2026-12-12, corrección de Wilson a la "trampa") — [HISTORIA: las cortadas se eliminaron en el refactor de Wilson, 2026-12-12]
 
 La mecánica anterior (recorte por prefijo + comodín) no cambiaba nada en el tablero: la pista mostraba el patrón pero el hueco seguía pidiendo el nombre completo (ej. Nidorino con patrón N______O seguía necesitando 8 letras). Wilson lo corrigió: la cortada se usa SOLO si se necesita, cuando el crucigrama se atasca en un hueco. Ejemplo suyo: quedan 3 casillas y en el medio está la letra M de un cruce, y ningún Pokémon tiene la M en el medio en esa posición; ahí se busca un Pokémon que tenga esa letra en su vocabulario (CHARMELEON) y se pone en la pista CHA___LEON (con el dibujo), mientras en el tablero van solo las 3 letras del trozo: RME (con la M fijada por el cruce).
 
@@ -147,7 +218,7 @@ Mecánica implementada en `src/lib/crossword.ts` (`fillTemplate`, `cortadaPatter
 
 Resultado medido (2026-12-12, `scripts/test-generator.ts`, 20 intentos por plantilla, 50 partidas por dificultad, 150/150 válidas, 0 errores, regresión Starmie OK): **¡Fácil B se llena 20/20 (100%)!** Es la primera plantilla densa que se llena en la historia del proyecto: 13 palabras por partida, fill 1,00, 6,7 cortadas y 2,0 recortes por partida, 0 comodines, 0 pistas duplicadas, 1.328 nodos por intento. En partidas reales de Fácil (50/50): 50/50 con plantilla, fill mediano 1,00, 13 palabras, 6,52 cortadas y 2,14 recortes por partida. Las demás siguen sin llenarse: Fácil A 0/20 (hueco que mata: vertical de 6 en (1,2), 15.882 nodos), Clásica 0/20 (vertical de 9 en (1,1), 10.499 nodos), Rincón 0/20 (vertical de 9 en (1,4), 4.975 nodos), Esquina 0/20 (vertical de 9 en (1,2), 14.070 nodos). En Medio (50/50 válidas, 0/50 con plantilla) y Difícil (50/50 válidas, 0/50 con plantilla) el generador sigue cayendo al respaldo por cruces (Medio fill 0,56/8 palabras, Difícil 0,53/11, 0 cortadas ahí porque el respaldo no usa cortadas). La cortada movió la aguja de verdad en el tablero chico (7x7), pero el 10x10 sigue atascado en el primer vertical de 9: ahí el trozo tendría que ser un substring de 9 letras y la combinación de las 9 primeras letras de las horizontales no aparece en ningún nombre.
 
-## Correcciones tras probar el Fácil 7x7 (2026-12-12, pedido de Wilson)
+## Correcciones tras probar el Fácil 7x7 (2026-12-12, pedido de Wilson) — [HISTORIA: era de plantillas. Lo vigente está en "Estado actual" arriba y en el README]
 
 Wilson probó el Fácil 7x7 (el que se llenaba 20/20 con cortadas) y pidió cinco correcciones. Todas se implementaron en esta fecha, salvo la quinta, que quedó como pendiente documentada.
 
@@ -168,6 +239,14 @@ Pistas interiores en la columna 6 y la fila 6 (abajo/derecha), nunca una fila en
 **Búsqueda de plantillas 8x8 y 9x9 sin separadoras (2026-12-12, dos enumeradores)**: se enumeraron todos los diseños estructuralmente válidos con hasta 5 pistas interiores (fila 0/col 0 todas `#`, fila 1/col 1 todas letras, sin huecos de 3-4, máx 4 de 1 y 3 de 2, cada `#` con pista, sin fila/columna interior entera de pistas), ordenados por menos huecos largos, y se probaron con el solver real (`fillTemplate`, 20.000 nodos por intento): en **8x8 hay 210 diseños y los 24 con menos huecos largos dan 0/24**; en **9x9 hay 24 diseños y dan 0/24**. El hueco que mata es siempre el vertical de la columna 1 (de largo 7 en 8x8, 8 en 9x9): como la fila 1 y la columna 1 son todas letras, la columna 1 siempre es un hueco de largo size-1, y sus letras son las primeras letras de las horizontales que lo cruzan. No es una prueba de insatisfacibilidad (varios intentos llegan al presupuesto de 20.000 nodos sin agotar el árbol), pero no se llena en un tiempo jugable. El mínimo de huecos largos alcanzable en 8x8 es 7 huecos de 7. Conclusión: **no hay plantillas sin separadoras en 8x8+ bajo las reglas actuales**.
 
 ### 2. Revelar lo mínimo en la pista
+
+> Nota (refactor de Wilson, 2026-12-12): la tabla de
+> `DIFFICULTY_REVEAL` sigue vigente. Los puntos de cortada y
+> recorte/comodín quedaron obsoletos con el refactor (ya no
+> existen); lo vigente es: palabra completa corta primera+última
+> en Fácil, primera en Medio, nada en Difícil con sprite; palabra
+> larga, primera sola en Fácil, nada en Difícil con sprite;
+> Pokémon y micro tienen patrón vacío (solo la imagen o el texto).
 
 Wilson: la pista mostraba "letra, letra, guión, guión, guión, letra" (ej. GYA___) y eso regala la pregunta; lo ideal es solo la imagen (el dibujo del Pokémon) y si hace falta, 1 letra como mucho (la primera o la última). Regla nueva (`DIFFICULTY_REVEAL` en `src/lib/words.ts`, `cluePattern`/`cortadaPattern` con `maxReveal` en `src/lib/crossword.ts`):
 
@@ -192,6 +271,14 @@ Wilson: no regirse por 7x7 / 10x10 / 12x12; la plantilla debe adaptarse a lo que
 
 ### 4. Dificultad por pistas ambiguas, no por tamaño
 
+> Nota (refactor de Wilson, 2026-12-12): la dificultad ahora es
+> también la GENERACIÓN (Fácil Gen 1, Medio Gen 1-3, Difícil
+> Gen 1-9), y el Pokémon en Fácil es SIEMPRE sprite (la variante
+> "texto de tipo cuando `index % 3 === 2`" se eliminó). El ataque
+> en Fácil es tipo + potencia, en Medio tipo sin potencia, en
+> Difícil solo el tipo abreviado (`ATQ.`). Lo vigente está en
+> "Estado actual" arriba y en el README.
+
 Wilson: la dificultad ahora es que las pistas sean menos, más ambiguas, pero no imposibles. Ejemplo suyo: "¿cómo se llama el pueblo en el que iniciás?" (Pueblo Paleta, según se trabaje con el anime o con el juego). Implementado en `makeClueFor(entry, index, difficulty)` (`src/lib/words.ts`) y en el patrón (punto 2):
 
 - **Fácil (pistas claras)**: Pokémon: sprite, o texto de tipo cuando `index % 3 === 2` (como antes). Ataque: tipo + potencia (`ATAQUE / TIPO NORMAL / POT 40`). Patrón hasta 2 letras.
@@ -201,9 +288,9 @@ Wilson: la dificultad ahora es que las pistas sean menos, más ambiguas, pero no
 
 Consecuencia medida: las tres dificultades dan **el mismo tablero 7x7** (16 palabras, fill 1,00) y lo único que cambia es la pista y el patrón. Si Wilson quiere que Medio y Difícil se sientan distintos en el tablero (no solo en la pista), es una decisión pendiente: (a) aceptar el 7x7 en las tres (lo que pidió), (b) un catálogo pregenerado (ver punto 6), o (c) relajar una regla de plantilla.
 
-### 5. Imágenes grandes (2 casillas) — PENDIENTE
+### 5. Imágenes grandes (2 casillas) — HECHO en el refactor de Wilson (2026-12-12): los PhotoBlocks
 
-Wilson: en los crucigramas que investigó, para mostrar un Pokémon grande usan dos casillas grandes (la imagen ocupa 2 casillas, ej. Rayquaza en dos filas) para que entre todo lo demás. **No se implementó en esta corrección para no romper el tablero.** Investigación:
+Wilson: en los crucigramas que investigó, para mostrar un Pokémon grande usan dos casillas grandes (la imagen ocupa 2 casillas, ej. Rayquaza en dos filas) para que entre todo lo demás. **Se implementó en el refactor de Wilson (2026-12-12) como PhotoBlocks**: 4 bloques en las esquinas del tablero (3 protagonistas con el artwork oficial en HD + 1 decorativo con el emblema de Poké Cruci), de 2x2 o 3x3 casillas (`grid-row: span` / `grid-column: span` en `CrosswordBoard.tsx`). Lo que sigue en esta sección es la investigación previa (era de plantillas), que se conserva como historia.
 
 - El render (`src/components/CrosswordBoard.tsx`) es una grilla CSS construida mapeando filas x columnas; una casilla que abarque 2 celdas necesitaría `grid-row: span 2` (o `grid-column: span 2`) y saltar la casilla cubierta en el mapeo.
 - Conflicto con la regla de sin separadoras: la fila 1 debe ser toda letras, así que un span de 2 filas desde la fila 0 se come una casilla de letra; un span de 2 columnas en la fila 0 se come una pista. El lugar limpio sería una **pista interior que ocupe 2 casillas `#` contiguas** (una sola pista grande, p. ej. dos celdas verticales adyacentes en el interior), lo que requiere soporte en tres capas: la plantilla (dos `#` adyacentes que forman una sola pista), el solver (la pista grande cuenta como una, con su palabra) y el render (span + salto de la casilla cubierta). Diseño documentado, implementación pendiente de decisión.
@@ -214,7 +301,12 @@ Wilson pidió usar el repo de REA con el APK que mandó para ver cómo resolvier
 
 Nuestra respuesta hasta ahora es otra: plantillas adaptables + generación en vivo (con cortadas, recortes y comodines). El **catálogo pregenerado es el camino obvio si se quiere variedad de tamaños sin relajar reglas**: generar tableros llenos fuera de línea con el solver (sin límite de tiempo ni de nodos) y embarcarlos como datos, con distribución secuencial o por rotación como el original. No está decidido ni implementado.
 
-### Resultado medido final (2026-12-12, actualizado con huecos de 3-4)
+> Nota (refactor de Wilson, 2026-12-12): la respuesta actual ya
+> no son las plantillas: es el generador Autodefinido (ver
+> "Estado actual" arriba). El catálogo pregenerado sigue siendo
+> una opción de variedad, no una necesidad.
+
+### Resultado medido final (2026-12-12, actualizado con huecos de 3-4) — [OBSOLETO tras el refactor de Wilson, 2026-12-12: las plantillas se eliminaron; el resultado actual está en "Estado actual" arriba]
 
 `scripts/test-generator.ts` (20 intentos por plantilla + 50 partidas por dificultad, 150 partidas):
 
@@ -224,7 +316,7 @@ Nuestra respuesta hasta ahora es otra: plantillas adaptables + generación en vi
 - Regresión Starmie OK: ninguna pista ni patrón revela el nombre.
 - Clave de guardado: sigue `poke-crossword:save:v8` (no cambió el formato de guardado; las partidas viejas cargan igual).
 
-## Corrección de dirección: palabras largas, tablero más grande (2026-12-12, pedido de Wilson)
+## Corrección de dirección: palabras largas, tablero más grande (2026-12-12, pedido de Wilson) — [HISTORIA: era de plantillas. Lo vigente está en "Estado actual" arriba: el refactor de Wilson eliminó las plantillas y el tablero es Autodefinido 11x11/12x12/13x13 con palabras 100% completas]
 
 Wilson corrigió la dirección del trabajo: **NO copiemos lo del original en cuanto a palabras cortas.** El estudio REA mostró que el original usa palabras de **3,55 letras en promedio** y tableros de 7x9, y eso es pobre, paupérrimo: la mayoría son palabras de 4 letras. Nuestro juego es de Pokémon, con nombres largos (Charizard, Charmeleon, 7-10 letras), y si hay que hacer el crucigrama MÁS GRANDE para que entren palabras largas, se hace más grande. La idea del original (niveles pre-construidos offline) es buena, pero no su pobreza de letras. Ajuste pedido: el tablero adaptable debe crecer para que quepan palabras LARGAS (5-10 letras), no achicarse para palabras cortas; las plantillas que se embarquen deben tener palabras largas como protagonistas, con las cortadas solo como ayuda cuando hace falta; no reducir el tamaño principal a 7x9 por copiar al original. El resto de la tarea sigue igual (sin puntitos, revelar lo mínimo, dificultad por pistas ambiguas, imágenes grandes si entran).
 
@@ -262,7 +354,7 @@ Una regla tiene que ceder. Opciones concretas, en orden de recomendación:
 
 Wilson eligió la opción 1 el 2026-12-12 (permitir huecos de 3-4). Ver la sección final: el juego ya no está en 7x7, está en 10x10 con 31 palabras. Lo que queda pendiente para un 12x12 es la opción 2 (barra en la columna 1) o aceptar el 10x10 como techo. El código ya prefería tableros grandes en cuanto existiera uno que se llenara (orden descendente por área + solver rectangular) y ahora lo hace.
 
-## Huecos de 3-4 permitidos (opción (a), 2026-12-12, elegida por Wilson)
+## Huecos de 3-4 permitidos (opción (a), 2026-12-12, elegida por Wilson) — [OBSOLETO tras el refactor de Wilson, 2026-12-12: las plantillas y las cortadas se eliminaron; se conserva como historia de la investigación]
 
 ### La regla que cedió
 
@@ -282,13 +374,16 @@ Se probaron los diseños primero en Python con una réplica fiel del solver TS (
 - **Partidas (50 por dificultad): 150/150 válidas, 0 errores, 150/150 con plantilla, 140/150 en 10x10 y 10/150 en 9x9**, fill 1,00, 31 palabras por partida (mediana), ~3,9 de 1 letra (máx 4), ~1,0 de 2, 21,6-22,2 cortadas y ~2,0 recortes por partida, 0,1-0,2 comodines, 0 separadoras.
 - **Nota honesta:** los tableros grandes se llenan porque ~70% de las palabras son cortadas. Medido en 10 partidas de 10x10 A: los huecos de 9 son 22% palabras completas, 70% cortadas y 8% recortes; los de 4 son 89% cortadas y 0% completos (solo hay 25 palabras completas de 4 letras en Gen 1-9). Los nombres largos son protagonistas en las PISTAS (sprite + patrón del nombre entero), mientras el tablero guarda sobre todo trozos de 4 letras. Sigue siendo muy distinto de la pobreza del original (media 3,55 letras con diccionario de palabras cortas): los trozos vienen de nombres de 7-17 letras y hay 6 huecos de 9 por tablero.
 
-### Fuga de la pista en cortadas de 4 letras (pendiente de arreglo)
+### Fuga de la pista en cortadas de 4 letras — [RESUELTO por el refactor de Wilson, 2026-12-12: ya no hay cortadas]
 
-En 1 de cada 20 intentos, una plantilla grande genera un tablero inválido porque el TEXTO de una pista contiene el trozo de 4 letras que va en el tablero: `EBLO` (trozo de PUEBLO PALETA, pista "Pueblo donde vive Ash, en Kanto"), `MESE` (trozo de MESETA AÑIL, pista "Meseta de la Liga Pokémon") y `ACER` (trozo de ALA DE ACERO, pista "ATAQUE TIPO ACERO POT 70"). Es una interacción preexistente de la regla "la pista no revela la respuesta" con las cortadas de 4 letras: con huecos de 5-6 nunca se daba. El patrón NO filtra nada. El generador ya lo maneja (`generatePuzzle` valida y descarta el tablero inválido, probando la siguiente plantilla), así que el jugador nunca lo ve (150/150 partidas reales válidas). Arreglo pendiente: que el solver no coloque una cortada cuyo texto de pista contenga el trozo (filtrar el candidato al construir la lista, no por nodo).
+En 1 de cada 20 intentos, una plantilla grande generaba un tablero inválido porque el TEXTO de una pista contenía el trozo de 4 letras que iba en el tablero: `EBLO` (trozo de PUEBLO PALETA, pista "Pueblo donde vive Ash, en Kanto"), `MESE` (trozo de MESETA AÑIL, pista "Meseta de la Liga Pokémon") y `ACER` (trozo de ALA DE ACERO, pista "ATAQUE TIPO ACERO POT 70"). Era una interacción de la regla "la pista no revela la respuesta" con las cortadas de 4 letras: con huecos de 5-6 nunca se daba. El generador ya lo manejaba (`generatePuzzle` validaba y descartaba el tablero inválido), así que el jugador nunca lo veía (150/150 partidas reales válidas). Con el refactor el problema desaparece de raíz: **no hay cortadas**, todas las palabras son completas y `validatePuzzle` rechaza cualquier tablero cuya pista o patrón revele el nombre (`scripts/test-generator.ts` lo comprueba en 90 partidas, 0 fugas).
 
-### Lo que queda
+Lo que SÍ apareció con el refactor fue una fuga parecida en las palabras micro: 3 pistas contenían la sigla que era la respuesta — EX ("Carta\nPokémon EX"), GX ("Carta\nPokémon GX") y GO ("Pokémon\nGO") — y el test del generador la detectó (2026-12-12). Se corrigieron en `src/lib/words.ts`: "Carta\nPokémon de la era XY", "Carta\nPokémon de Alola" y "Pokémon\npara el móvil".
 
-- **12x12 sin plantillas.** Con la barra las columnas quedan de 11 y el primer vertical mata el tablero. Opciones: permitir la barra en la columna 1 (hoy prohibida, diseño D3: 10/18 huecos) o aceptar el 10x10 como techo.
-- **Imágenes grandes (2 casillas)**: sigue pendiente (ver sección 5).
-- **Variantes ambiguas a mano para ciudades/líderes/objetos/tipos**: sigue pendiente (ver sección 4 del doc de correcciones).
+### Lo que queda (actualizado tras el refactor de Wilson, 2026-12-12)
+
+- **Variedad de categorías en el tablero.** El Autodefinido solo coloca Pokémon y palabras micro: en 90 partidas (1.720 palabras) no entró ni un ataque, ni una ciudad, ni un líder, ni un objeto, ni un tipo, aunque el vocabulario los tiene (938 ataques, 11 ciudades, 8 líderes, 15 objetos, 15 tipos). Hay que tocar `buildAutodefinidoAttempt` (reservar huecos para extras o subir su peso en el puntaje) si el tablero tiene que mezclarlos.
+- **Imágenes grandes (2 casillas): HECHO en el refactor** — los PhotoBlocks (3 protagonistas con artwork oficial HD + 1 decorativo con el emblema) ocupan 2x2 o 3x3 casillas en las esquinas (ver sección "Estado actual" arriba).
+- **Variantes ambiguas a mano para ciudades/líderes/objetos/tipos**: sigue pendiente (su texto descriptivo es el mismo en las tres dificultades; la ambigüedad hoy la da solo el patrón).
 - **Oponente que juegue de verdad, login e historial en la nube**: siguen pendientes.
+- **12x12 sin plantillas**: ya no aplica — no hay plantillas; Difícil es 13x13 con el Autodefinido y llena 30/30.
