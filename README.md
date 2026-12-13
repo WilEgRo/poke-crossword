@@ -13,7 +13,7 @@ Autodefinido 100% del universo Pokémon con 3 regiones clásicas, 9 zonas por re
 - **Hábitats fieles por zona:** en cada zona solo aparecen los Pokémon propios de ese lugar (por ejemplo, en *Bosque Verde* solo encontrás Caterpie, Metapod, Butterfree, Weedle, Kakuna, Beedrill, Pidgey y el raro Pikachu; lo mismo para cada zona de Kanto, Johto y Hoenn).
 - **Desbloqueo por descubrimiento (>50% vistos):** cada tarjeta de zona muestra cuántos Pokémon viste y atrapaste ahí (`Vistos X/N · Atrap. Y/N`). La zona `01` está disponible desde el inicio; para desbloquear la siguiente zona necesitás **ver más del 50%** de los Pokémon de la zona anterior (con solo encontrarlos ya quedan registrados como vistos en tu Pokédex).
 - **Progreso de Pokédex por región:** el panel principal y el encabezado muestran tu avance según la región activa (**Kanto `/151`**, **Johto `/100`** o **Hoenn `/135`**).
-- **Batallas de Gimnasio contrarreloj:** en cada zona desbloqueada podés desafiar al Líder (ej. Brock, Misty, Lt. Surge, Erika, Koga, Sabrina, Blaine, Giovanni y Lance en Kanto).
+- **Batallas de Gimnasio contrarreloj:** el Gimnasio de cada zona se desbloquea recién cuando completás la exploración de ese bloque (**ver más del 50%** de sus Pokémon). Una vez desbloqueado podés desafiar al Líder (ej. Brock, Misty, Lt. Surge, Erika, Koga, Sabrina, Blaine, Giovanni y Lance en Kanto).
   - Los Gimnasios se juegan **siempre en tablero Difícil (13×13)**, sin pistas y con **cuenta regresiva de 06:00**. Si el reloj llega a `00:00`, perdés el Gimnasio.
   - Al completar palabras enteras (o hacer **Combo 5 Cartas**), tu Pokémon Compañero quema, paraliza, duerme, envenena o congela al Pokémon del Líder y **te suma segundos extra al reloj** (`+20 s` por palabra, `+35 s` por Combo 5).
   - El Pokémon del Líder **no se captura**: al vencerlo recibís directamente su **Medalla oficial** en el **Estuche de Medallas** (con las imágenes oficiales de PokéAPI por región).
@@ -97,7 +97,7 @@ npm run preview
 ## Tecnologías y estructura
 
 - **Frontend:** React 18, TypeScript, Vite y Tailwind CSS con tipografías `Outfit`, `Ubuntu` y `Spline Sans Mono`.
-- **Datos y fondos locales:** el vocabulario de Gen 1–9 vive en `src/data/words.json` y los 5 fondos ilustrados por bioma en `public/biomes/`. Los sprites, artworks (normales y shiny) y medallas oficiales se cargan desde la URL pública de PokéAPI.
+- **Datos y fondos locales:** el vocabulario de Gen 1–9 vive en `src/data/words.json` y los 5 fondos ilustrados por bioma en `public/biomes/`. Los sprites, artworks (normales y shiny), objetos de Mochila (`razz-berry`, `full-heal`, `master-ball`, `poke-ball`, `great-ball`, `ultra-ball`, `berry-pouch`) y medallas oficiales se cargan desde la URL pública de PokéAPI.
 - **Módulos principales:**
   - `src/lib/crossword.ts` — Generador y validador del Autodefinido Pokémon.
   - `src/lib/words.ts` — Vocabulario local, filtrado por dificultad/generación y términos del universo Pokémon.

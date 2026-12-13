@@ -7,6 +7,19 @@
 
 export type BagItemKey = 'razzBerry' | 'fullHeal' | 'masterBall'
 
+const POKEAPI_ITEMS_BASE = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items'
+
+/** Sprites oficiales de objetos de PokéAPI. */
+export const ITEM_SPRITES = {
+  razzBerry: `${POKEAPI_ITEMS_BASE}/razz-berry.png`,
+  fullHeal: `${POKEAPI_ITEMS_BASE}/full-heal.png`,
+  masterBall: `${POKEAPI_ITEMS_BASE}/master-ball.png`,
+  pokeBall: `${POKEAPI_ITEMS_BASE}/poke-ball.png`,
+  greatBall: `${POKEAPI_ITEMS_BASE}/great-ball.png`,
+  ultraBall: `${POKEAPI_ITEMS_BASE}/ultra-ball.png`,
+  bagPouch: `${POKEAPI_ITEMS_BASE}/berry-pouch.png`,
+} as const
+
 export interface BagItems {
   razzBerry: number
   fullHeal: number

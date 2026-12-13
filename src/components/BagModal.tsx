@@ -1,4 +1,4 @@
-import type { BagItems } from '../lib/bag'
+import { ITEM_SPRITES, type BagItems } from '../lib/bag'
 
 interface Props {
   bag: BagItems
@@ -9,7 +9,7 @@ export default function BagModal({ bag, onClose }: Props) {
   const items = [
     {
       key: 'razzBerry',
-      emoji: '🍓',
+      sprite: ITEM_SPRITES.razzBerry,
       name: 'Baya Frambu',
       qty: bag.razzBerry,
       effect: 'Usala antes de lanzar una Ball para sumar +15% de probabilidad de captura.',
@@ -18,7 +18,7 @@ export default function BagModal({ bag, onClose }: Props) {
     },
     {
       key: 'fullHeal',
-      emoji: '💊',
+      sprite: ITEM_SPRITES.fullHeal,
       name: 'Cura Total',
       qty: bag.fullHeal,
       effect: 'Usala durante la batalla para limpiar humo, hielo, quemadura, sueño y curar a tu Compañero al instante.',
@@ -27,7 +27,7 @@ export default function BagModal({ bag, onClose }: Props) {
     },
     {
       key: 'masterBall',
-      emoji: '🟣',
+      sprite: ITEM_SPRITES.masterBall,
       name: 'Master Ball',
       qty: bag.masterBall,
       effect: 'Captura garantizada al 100% sin fallar. Guardala para Legendarios o ✨ Shiny.',
@@ -45,9 +45,16 @@ export default function BagModal({ bag, onClose }: Props) {
     >
       <div className="w-full max-w-md overflow-hidden rounded-2xl border-2 border-[#111827] bg-white shadow-2xl">
         <div className="flex items-center justify-between bg-[#111827] px-5 py-3.5 text-white">
-          <div>
-            <h2 className="font-display text-xl font-extrabold">Mochila</h2>
-            <p className="text-xs text-[#E5E7EB]">Objetos de apoyo para batalla y captura</p>
+          <div className="flex items-center gap-2.5">
+            <img
+              src={ITEM_SPRITES.bagPouch}
+              alt="Mochila"
+              className="h-9 w-9 object-contain [image-rendering:pixelated]"
+            />
+            <div>
+              <h2 className="font-display text-xl font-extrabold">Mochila</h2>
+              <p className="text-xs text-[#E5E7EB]">Objetos de apoyo para batalla y captura</p>
+            </div>
           </div>
           <button
             type="button"
@@ -65,9 +72,13 @@ export default function BagModal({ bag, onClose }: Props) {
               className="flex items-start gap-3 rounded-2xl border-2 border-[#111827] bg-white p-3.5 shadow-xs"
             >
               <div
-                className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border-2 text-2xl ${item.accent}`}
+                className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border-2 ${item.accent}`}
               >
-                {item.emoji}
+                <img
+                  src={item.sprite}
+                  alt={item.name}
+                  className="h-9 w-9 object-contain [image-rendering:pixelated]"
+                />
               </div>
               <div className="min-w-0 flex-1">
                 <div className="flex items-center justify-between gap-2">

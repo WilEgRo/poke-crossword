@@ -215,9 +215,12 @@ export function requiredSeenToUnlock(prevZone: RegionZone): number {
 export interface ZoneStatus {
   zone: RegionZone
   unlocked: boolean
+  /** El Gimnasio de la zona solo se desbloquea tras completar la exploración de esa zona (>50% vistos). */
+  gymUnlocked: boolean
   seenInZone: number
   caughtInZone: number
   totalInZone: number
+  requiredSeenInZone: number
   prevSeen: number
   prevRequiredSeen: number
   prevName: string | null
@@ -229,13 +232,16 @@ export function getZoneStatuses(pokedex: PokedexMap, badges: BadgeMap, regionId:
   return region.zones.map((zone) => {
     const hasBadge = Boolean(badges[badgeKey(regionId, zone.id)])
     const counts = getZoneDiscoveryCounts(pokedex, zone)
+    const reqSelf = requiredSeenToUnlock(zone)
     if (!zone.requiresZone) {
       return {
         zone,
         unlocked: true,
+        gymUnlocked: counts.seen >= reqSelf,
         seenInZone: counts.seen,
         caughtInZone: counts.caught,
         totalInZone: counts.total,
+        requiredSeenInZone: reqSelf,
         prevSeen: 0,
         prevRequiredSeen: 0,
         prevName: null,
@@ -245,12 +251,15 @@ export function getZoneStatuses(pokedex: PokedexMap, badges: BadgeMap, regionId:
     const prev = getZoneById(regionId, zone.requiresZone)
     const prevCounts = getZoneDiscoveryCounts(pokedex, prev)
     const req = requiredSeenToUnlock(prev)
+    const unlocked = prevCounts.seen >= req
     return {
       zone,
-      unlocked: prevCounts.seen >= req,
+      unlocked,
+      gymUnlocked: unlocked && counts.seen >= reqSelf,
       seenInZone: counts.seen,
       caughtInZone: counts.caught,
       totalInZone: counts.total,
+      requiredSeenInZone: reqSelf,
       prevSeen: prevCounts.seen,
       prevRequiredSeen: req,
       prevName: prev.name,

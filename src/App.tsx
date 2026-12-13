@@ -8,7 +8,7 @@ import PokedexModal from './components/PokedexModal'
 import MedalCaseModal from './components/MedalCaseModal'
 import GymResultModal from './components/GymResultModal'
 import BagModal from './components/BagModal'
-import { consumeBagItem, loadBag, rewardBagForWin, type BagItems } from './lib/bag'
+import { ITEM_SPRITES, consumeBagItem, loadBag, rewardBagForWin, type BagItems } from './lib/bag'
 import {
   ATTACK_SPECS,
   BUDDY_STATUS_LABEL,
@@ -260,6 +260,10 @@ export default function App() {
   const unlockedCount = useMemo(() => zoneStatuses.filter((z) => z.unlocked).length, [zoneStatuses])
   const activeBiome = getZoneById(activeRegion.id, game?.biomeId ?? selectedBiomeId)
   const selectedGym = getZoneById(selectedRegionId, selectedBiomeId)
+  const selectedZoneStatus = useMemo(
+    () => zoneStatuses.find((z) => z.zone.id === selectedBiomeId) ?? zoneStatuses[0],
+    [zoneStatuses, selectedBiomeId],
+  )
   const regionBadgesEarned = useMemo(
     () => zoneStatuses.filter((z) => z.hasBadge).length,
     [zoneStatuses],
@@ -736,7 +740,11 @@ export default function App() {
                 onClick={() => setBagOpen(true)}
                 className="inline-flex items-center gap-1 rounded-xl border-2 border-[#111827] bg-white px-2.5 py-1.5 font-display text-xs font-extrabold text-[#111827] transition hover:bg-[#F3F4F6] sm:text-sm"
               >
-                <span>🎒</span>
+                <img
+                  src={ITEM_SPRITES.bagPouch}
+                  alt=""
+                  className="h-5 w-5 object-contain [image-rendering:pixelated]"
+                />
                 <span className="hidden sm:inline">Mochila</span>
               </button>
               <button
@@ -1054,12 +1062,25 @@ export default function App() {
               </button>
               <button
                 type="button"
-                onClick={() => void newGame(difficulty, selectedBiomeId, selectedRegionId, true)}
-                disabled={loading}
-                title={`Desafío sin pistas contra ${selectedGym.leaderName} por la ${selectedGym.badgeName}`}
-                className="inline-flex items-center justify-center gap-1.5 rounded-xl border-2 border-b-4 border-[#111827] bg-[#111827] px-4 py-3 font-display text-sm font-extrabold text-[#F59E0B] transition hover:brightness-125 active:translate-y-0.5 active:border-b-2 disabled:opacity-50"
+                onClick={() => {
+                  if (!selectedZoneStatus.gymUnlocked) return
+                  void newGame(difficulty, selectedBiomeId, selectedRegionId, true)
+                }}
+                disabled={loading || !selectedZoneStatus.gymUnlocked}
+                title={
+                  selectedZoneStatus.gymUnlocked
+                    ? `Desafío sin pistas contra ${selectedGym.leaderName} por la ${selectedGym.badgeName}`
+                    : `Bloqueado: ve al menos ${selectedZoneStatus.requiredSeenInZone} Pokémon de ${selectedGym.name} (llevás ${selectedZoneStatus.seenInZone}/${selectedZoneStatus.requiredSeenInZone}) para desafiar a ${selectedGym.leaderName}`
+                }
+                className={`inline-flex items-center justify-center gap-1.5 rounded-xl border-2 border-b-4 border-[#111827] px-4 py-3 font-display text-sm font-extrabold transition ${
+                  selectedZoneStatus.gymUnlocked
+                    ? 'bg-[#111827] text-[#F59E0B] hover:brightness-125 active:translate-y-0.5 active:border-b-2'
+                    : 'cursor-not-allowed bg-[#E5E7EB] text-[#4B5563] opacity-80'
+                }`}
               >
-                ⚔️ Gimnasio · {selectedGym.leaderName}
+                {selectedZoneStatus.gymUnlocked
+                  ? `⚔️ Gimnasio · ${selectedGym.leaderName}`
+                  : `🔒 Gimnasio · ${selectedGym.leaderName} (${selectedZoneStatus.seenInZone}/${selectedZoneStatus.requiredSeenInZone})`}
               </button>
               {hasSave && (
                 <button
@@ -1356,11 +1377,16 @@ export default function App() {
                         clearAllStatuses()
                         setBuddyStatus('ok')
                         setBuddyRecoveryTurns(0)
-                        flashBanner('💊 ¡Usaste Cura Total! Todos los estados fueron curados.', 'bg-[#2563EB] text-white', 3000)
+                        flashBanner('¡Usaste Cura Total! Todos los estados fueron curados.', 'bg-[#2563EB] text-white', 3000)
                       }}
-                      className="rounded-full border-2 border-[#111827] bg-[#EEF0FF] px-4 py-1 font-display text-xs font-extrabold text-[#2563EB] shadow-xs hover:bg-[#DBEAFE]"
+                      className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#111827] bg-[#EEF0FF] px-4 py-1 font-display text-xs font-extrabold text-[#2563EB] shadow-xs hover:bg-[#DBEAFE]"
                     >
-                      💊 Usar Cura Total (×{bag.fullHeal})
+                      <img
+                        src={ITEM_SPRITES.fullHeal}
+                        alt=""
+                        className="h-5 w-5 object-contain [image-rendering:pixelated]"
+                      />
+                      <span>Usar Cura Total (×{bag.fullHeal})</span>
                     </button>
                   </div>
                 )}

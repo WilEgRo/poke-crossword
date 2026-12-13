@@ -9,7 +9,7 @@ import {
 import { formatTime } from '../lib/battle'
 import type { Difficulty } from '../lib/crossword'
 import { getZoneById, type RegionId, type ZoneId } from '../lib/world'
-import type { BagItems } from '../lib/bag'
+import { ITEM_SPRITES, type BagItems } from '../lib/bag'
 
 interface Props {
   target: TargetPokemon
@@ -34,24 +34,36 @@ interface Props {
   onOpenPokedex: () => void
 }
 
-function BallIcon({ ball, used = false, shaking = false }: { ball: BallType; used?: boolean; shaking?: boolean }) {
-  const info = BALL_INFO[ball]
+function BallIcon({
+  ball,
+  used = false,
+  shaking = false,
+  master = false,
+}: {
+  ball: BallType
+  used?: boolean
+  shaking?: boolean
+  master?: boolean
+}) {
+  const spriteUrl = master
+    ? ITEM_SPRITES.masterBall
+    : ball === 'ultraball'
+      ? ITEM_SPRITES.ultraBall
+      : ball === 'superball'
+        ? ITEM_SPRITES.greatBall
+        : ITEM_SPRITES.pokeBall
   return (
     <span
-      className={`relative inline-block h-9 w-9 overflow-hidden rounded-full border-2 border-[#111827] bg-white shadow-sm transition ${
-        used ? 'scale-90 opacity-20 grayscale' : ''
+      className={`relative inline-flex h-10 w-10 items-center justify-center rounded-full border-2 border-[#111827] bg-white shadow-sm transition ${
+        used ? 'scale-90 opacity-25 grayscale' : ''
       } ${shaking ? 'animate-pokeball-shake' : ''}`}
       aria-hidden
     >
-      <span className="absolute inset-x-0 top-0 h-1/2" style={{ backgroundColor: info.topColor }} />
-      {ball !== 'pokeball' && (
-        <span
-          className="absolute inset-x-1.5 top-1 h-1.5 rounded-full opacity-95"
-          style={{ backgroundColor: info.accentColor }}
-        />
-      )}
-      <span className="absolute inset-x-0 top-1/2 h-[2px] -translate-y-1/2 bg-[#111827]" />
-      <span className="absolute left-1/2 top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[#111827] bg-white" />
+      <img
+        src={spriteUrl}
+        alt=""
+        className="h-8 w-8 object-contain [image-rendering:pixelated]"
+      />
     </span>
   )
 }
@@ -84,6 +96,7 @@ export default function CaptureModal({
   const [phase, setPhase] = useState<Phase>('ready')
   const [shakeStep, setShakeStep] = useState(0)
   const [berryActive, setBerryActive] = useState(false)
+  const [throwingMaster, setThrowingMaster] = useState(false)
   const [statusText, setStatusText] = useState(
     `¡Un ${target.displayName} salvaje apareció! Tenés ${CAPTURE_ATTEMPTS} intentos para atraparlo.`,
   )
@@ -114,6 +127,7 @@ export default function CaptureModal({
     }
     const usedBerryThisThrow = berryActive
     setBerryActive(false)
+    setThrowingMaster(guaranteedMaster)
     setPhase('shaking')
     setShakeStep(1)
     setStatusText(guaranteedMaster ? '¡Lanzaste una Master Ball…!' : `Lanzaste una ${ballInfo.name}…`)
@@ -191,8 +205,9 @@ export default function CaptureModal({
 
         <div className="p-5 text-center">
           {rewardSummary && (
-            <div className="mb-2 rounded-xl border border-[#111827] bg-[#EEF0FF] px-3 py-1 font-display text-[11px] font-extrabold text-[#2563EB]">
-              🎒 Recompensa: {rewardSummary}
+            <div className="mb-2 inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#111827] bg-[#EEF0FF] px-3 py-1 font-display text-[11px] font-extrabold text-[#2563EB]">
+              <img src={ITEM_SPRITES.bagPouch} alt="" className="h-4 w-4 object-contain [image-rendering:pixelated]" />
+              <span>Recompensa: {rewardSummary}</span>
             </div>
           )}
           <div className="flex items-center justify-center gap-2">
@@ -217,7 +232,7 @@ export default function CaptureModal({
             <div className="relative z-10 flex flex-col items-center justify-center">
               {phase === 'shaking' ? (
                 <div className="flex flex-col items-center gap-2 rounded-2xl border-2 border-[#111827] bg-white/95 px-6 py-4 shadow-lg">
-                  <BallIcon ball={ball} shaking />
+                  <BallIcon ball={ball} master={throwingMaster} shaking />
                   <span className="font-mono text-xs font-bold tracking-widest text-[#111827]">
                     {'● '.repeat(shakeStep).trim()}
                   </span>
@@ -312,21 +327,31 @@ export default function CaptureModal({
                       setBerryActive(true)
                       setStatusText(`¡Usaste una Baya Frambu! +15% de probabilidad en este lanzamiento.`)
                     }}
-                    className={`flex-1 rounded-xl border-2 border-[#111827] px-2.5 py-2 font-display text-xs font-extrabold transition disabled:opacity-40 ${
+                    className={`inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border-2 border-[#111827] px-2.5 py-2 font-display text-xs font-extrabold transition disabled:opacity-40 ${
                       berryActive
                         ? 'bg-[#FFEDEA] text-[#E30613]'
                         : 'bg-white text-[#111827] hover:bg-[#F3F4F6]'
                     }`}
                   >
-                    🍓 {berryActive ? 'Baya activa (+15%)' : `Baya Frambu (×${bag.razzBerry})`}
+                    <img
+                      src={ITEM_SPRITES.razzBerry}
+                      alt=""
+                      className="h-5 w-5 object-contain [image-rendering:pixelated]"
+                    />
+                    <span>{berryActive ? 'Baya activa (+15%)' : `Baya Frambu (×${bag.razzBerry})`}</span>
                   </button>
                   {bag.masterBall > 0 && (
                     <button
                       type="button"
                       onClick={() => runThrow(true)}
-                      className="flex-1 rounded-xl border-2 border-[#111827] bg-purple-700 px-2.5 py-2 font-display text-xs font-extrabold text-white hover:bg-purple-800"
+                      className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border-2 border-[#111827] bg-purple-700 px-2.5 py-2 font-display text-xs font-extrabold text-white hover:bg-purple-800"
                     >
-                      🟣 Master Ball (×{bag.masterBall})
+                      <img
+                        src={ITEM_SPRITES.masterBall}
+                        alt=""
+                        className="h-5 w-5 object-contain [image-rendering:pixelated]"
+                      />
+                      <span>Master Ball (×{bag.masterBall})</span>
                     </button>
                   )}
                 </div>
