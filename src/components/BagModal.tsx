@@ -31,7 +31,7 @@ export default function BagModal({ bag, onClose }: Props) {
       name: 'Master Ball',
       qty: bag.masterBall,
       effect: 'Captura garantizada al 100% sin fallar. Guardala para Legendarios o ✨ Shiny.',
-      howToGet: 'Se gana al conquistar una Liga Pokémon o cada 5 partidas de racha.',
+      howToGet: 'Solo se gana cada 5 victorias seguidas en Gimnasios (contrarreloj en modo Difícil).',
       accent: 'border-purple-700 bg-purple-50',
     },
   ]

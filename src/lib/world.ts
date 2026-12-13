@@ -335,6 +335,7 @@ export function getActiveDailyEvent(now = new Date()): DailyEvent {
 }
 
 const STREAK_KEY = 'poke-crossword:streak:v1'
+const GYM_STREAK_KEY = 'poke-crossword:gym-streak:v1'
 
 export function loadStreak(): number {
   try {
@@ -354,4 +355,34 @@ export function incrementStreak(): number {
     // Sin almacenamiento.
   }
   return next
+}
+
+/** Racha exclusiva de victorias seguidas en Gimnasios (modo contrarreloj Difícil). */
+export function loadGymStreak(): number {
+  try {
+    const raw = localStorage.getItem(GYM_STREAK_KEY)
+    const n = Number(raw)
+    return Number.isFinite(n) && n >= 0 ? n : 0
+  } catch {
+    return 0
+  }
+}
+
+export function incrementGymStreak(): number {
+  const next = loadGymStreak() + 1
+  try {
+    localStorage.setItem(GYM_STREAK_KEY, String(next))
+  } catch {
+    // Sin almacenamiento.
+  }
+  return next
+}
+
+export function resetGymStreak(): number {
+  try {
+    localStorage.setItem(GYM_STREAK_KEY, '0')
+  } catch {
+    // Sin almacenamiento.
+  }
+  return 0
 }

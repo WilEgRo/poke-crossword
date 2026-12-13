@@ -8,6 +8,7 @@ import PokedexModal from './components/PokedexModal'
 import MedalCaseModal from './components/MedalCaseModal'
 import GymResultModal from './components/GymResultModal'
 import BagModal from './components/BagModal'
+import ZoneDetailModal from './components/ZoneDetailModal'
 import { ITEM_SPRITES, consumeBagItem, loadBag, rewardBagForWin, type BagItems } from './lib/bag'
 import {
   ATTACK_SPECS,
@@ -50,9 +51,12 @@ import {
   getRegionById,
   getZoneById,
   getZoneStatuses,
+  incrementGymStreak,
   incrementStreak,
   loadBadges,
+  loadGymStreak,
   loadStreak,
+  resetGymStreak,
   type BadgeMap,
   type RegionId,
   type ZoneId,
@@ -125,10 +129,12 @@ export default function App() {
   const [lastRewardSummary, setLastRewardSummary] = useState<string>('')
   const [buddyId, setBuddyId] = useState<string>(() => loadBuddyId())
   const [streak, setStreak] = useState<number>(() => loadStreak())
+  const [gymStreak, setGymStreak] = useState<number>(() => loadGymStreak())
   const [loading, setLoading] = useState(false)
   const [difficulty, setDifficulty] = useState<Difficulty>(() => loadGame()?.difficulty ?? 'facil')
   const [selectedRegionId, setSelectedRegionId] = useState<RegionId>(() => loadGame()?.regionId ?? 'kanto')
   const [selectedBiomeId, setSelectedBiomeId] = useState<ZoneId>(() => loadGame()?.biomeId ?? 'z1')
+  const [zonePopupId, setZonePopupId] = useState<ZoneId | null>(null)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [pokedexOpen, setPokedexOpen] = useState(false)
   const [medalsOpen, setMedalsOpen] = useState(false)
@@ -324,6 +330,7 @@ export default function App() {
           if (left <= 0) {
             clearSave()
             setHasSave(false)
+            setGymStreak(resetGymStreak())
             setGymResultOpen(true)
             return { ...prev, elapsedSeconds: nextSec, gymTimeLeft: 0, gymFailed: true, finished: true }
           }
@@ -446,12 +453,15 @@ export default function App() {
     setHistory(recordHistory(completed))
     const nextStreak = incrementStreak()
     setStreak(nextStreak)
-    const zone = getZoneById(completed.regionId ?? selectedRegionId, completed.biomeId ?? selectedBiomeId)
+    let nextGymStreak = gymStreak
+    if (completed.isGymBattle) {
+      nextGymStreak = incrementGymStreak()
+      setGymStreak(nextGymStreak)
+    }
     const reward = rewardBagForWin(bag, {
       isGym: Boolean(completed.isGymBattle),
-      isLeague: Boolean(completed.isGymBattle && zone.isLeague),
       wrongCount: completed.wrongCount ?? 0,
-      newStreak: nextStreak,
+      newGymStreak: nextGymStreak,
     })
     setBag(reward.bag)
     setLastRewardSummary(reward.summary)
@@ -889,7 +899,7 @@ export default function App() {
 
               <div className="flex items-center justify-center">
                 <span className="rounded-full border border-white/20 bg-white/10 px-3 py-1 font-mono text-xs font-semibold text-[#E5E7EB]">
-                  {dailyEvent.daysLeft === 1 ? '1 día restante' : `${dailyEvent.daysLeft} días restantes`}
+                  Próximamente
                 </span>
               </div>
             </section>
@@ -943,7 +953,10 @@ export default function App() {
                       key={zone.id}
                       type="button"
                       disabled={!unlocked}
-                      onClick={() => setSelectedBiomeId(zone.id)}
+                      onClick={() => {
+                        setSelectedBiomeId(zone.id)
+                        setZonePopupId(zone.id)
+                      }}
                       className={`group relative flex flex-col justify-between overflow-hidden rounded-2xl border-2 p-3 text-left transition ${
                         isSelected
                           ? 'border-[#2563EB] bg-white ring-2 ring-[#2563EB] shadow-md'
@@ -1567,6 +1580,27 @@ export default function App() {
 
       {/* Modal de Mochila */}
       {bagOpen && <BagModal bag={bag} onClose={() => setBagOpen(false)} />}
+
+      {/* Popup de tarjeta de zona: Pokémon atrapables por dificultad (siluetas si no vistos) + Ingresar / Salir */}
+      {zonePopupId && !game && (() => {
+        const zStatus = zoneStatuses.find((z) => z.zone.id === zonePopupId)
+        if (!zStatus || !zStatus.unlocked) return null
+        return (
+          <ZoneDetailModal
+            status={zStatus}
+            difficulty={difficulty}
+            pokedex={pokedex}
+            loading={loading}
+            onChangeDifficulty={setDifficulty}
+            onEnter={() => {
+              const targetZone = zStatus.zone.id
+              setZonePopupId(null)
+              void newGame(difficulty, targetZone, selectedRegionId, false)
+            }}
+            onClose={() => setZonePopupId(null)}
+          />
+        )
+      })()}
 
       {/* Modal de Pokédex */}
       {pokedexOpen && (

@@ -20,13 +20,14 @@ export interface PokedexRecord {
   id: string
   seen: boolean
   caught: boolean
+  normalCaught?: boolean
   shinyCaught?: boolean
   seenCount: number
   caughtCount: number
   firstSeenAt: string
   caughtAt?: string
   ballUsed?: BallType
-  /** Clave `${regionId}:${zoneId}` donde fue atrapado (para desbloquear la siguiente zona). */
+  /** Clave `${regionId}:${zoneId}` donde fue atrapado. */
   zoneKey?: string
 }
 
@@ -209,14 +210,18 @@ export function markPokemonSeen(map: PokedexMap, target: TargetPokemon): Pokedex
   const next: PokedexMap = {
     ...map,
     [target.id]: {
+      ...(prev ?? {}),
       id: target.id,
       seen: true,
       caught: prev?.caught ?? false,
+      normalCaught: prev?.normalCaught,
+      shinyCaught: prev?.shinyCaught,
       seenCount: (prev?.seenCount ?? 0) + 1,
       caughtCount: prev?.caughtCount ?? 0,
       firstSeenAt: prev?.firstSeenAt ?? now,
       ...(prev?.caughtAt ? { caughtAt: prev.caughtAt } : {}),
       ...(prev?.ballUsed ? { ballUsed: prev.ballUsed } : {}),
+      ...(prev?.zoneKey ? { zoneKey: prev.zoneKey } : {}),
     },
   }
   savePokedex(next)
@@ -234,10 +239,12 @@ export function markPokemonCaught(
   const next: PokedexMap = {
     ...map,
     [target.id]: {
+      ...(prev ?? {}),
       id: target.id,
       seen: true,
       caught: true,
-      shinyCaught: prev?.shinyCaught || !!target.isShiny,
+      normalCaught: Boolean(prev?.normalCaught || !target.isShiny),
+      shinyCaught: Boolean(prev?.shinyCaught || target.isShiny),
       seenCount: Math.max(1, prev?.seenCount ?? 1),
       caughtCount: (prev?.caughtCount ?? 0) + 1,
       firstSeenAt: prev?.firstSeenAt ?? now,
@@ -263,15 +270,29 @@ export function getTargetVisibility(map: PokedexMap, pokemonId: string): TargetV
   return 'unseen'
 }
 
-/** Elige el Pokémon salvaje objetivo de la 4ª esquina según dificultad, bioma y evento.
- * Control estricto de rareza por dificultad para incentivar subir de nivel:
- * - Fácil: 0.5% Legendario, 4% Épico, 95.5% Normal
- * - Medio: 4% Legendario, 22% Épico, 74% Normal
- * - Difícil: 16% Legendario, 35% Épico, 49% Normal */
+/** Devuelve los Nº de Pokédex de una zona que pueden aparecer según la dificultad:
+ * - Fácil: especies más comunes de la zona (garantiza al menos >50% para poder avanzar).
+ * - Medio: suma evoluciones y especies raras de la zona (sin Legendarios ni el raro máximo).
+ * - Difícil: 100% de las especies de la zona (incluye raros máximos y Legendarios). */
+export function getZoneEncountersForDifficulty(zone: RegionZone, difficulty: Difficulty): number[] {
+  const all = zone.encounterDexNumbers
+  if (difficulty === 'dificil') return [...all]
+  const nonLeg = all.filter((n) => !LEGENDARY_DEX_NUMBERS.has(n))
+  const hasLeg = nonLeg.length < all.length
+  const minForUnlock = Math.floor(all.length / 2) + 1
+  const facilCount = Math.min(nonLeg.length, Math.max(3, minForUnlock))
+  if (difficulty === 'facil') {
+    return nonLeg.slice(0, facilCount)
+  }
+  // Medio: si la zona tiene Legendarios, habilita todos los no-legendarios;
+  // si no tiene Legendarios, deja el último (más raro, ej. Pikachu en Bosque Verde) para Difícil.
+  if (hasLeg) return nonLeg
+  const medioCount = Math.min(nonLeg.length, Math.max(facilCount + 1, nonLeg.length - 1))
+  return nonLeg.slice(0, medioCount)
+}
+
 /** Elige el Pokémon salvaje objetivo EXCLUSIVAMENTE del hábitat real de la zona
- * elegida (ej. en Bosque Verde solo Caterpie, Metapod, Butterfree, Weedle,
- * Kakuna, Beedrill, Pidgey y el raro Pikachu).
- * Prioriza especies no vistas/no atrapadas de esa zona y aplica rareza según dificultad. */
+ * según la dificultad elegida. Prioriza especies no vistas/no atrapadas de esa zona. */
 export function selectTargetPokemon(
   difficulty: Difficulty,
   pokedex: PokedexMap,
@@ -284,10 +305,11 @@ export function selectTargetPokemon(
   const byDex = new Map<number, WordEntry>()
   for (const p of allPokemon) byDex.set(pokemonDexNumber(p.id), p)
 
-  // Pool exacto del hábitat de la zona (nunca mezcla especies de otra región/zona).
+  // Pool exacto del hábitat de la zona filtrado por dificultad (coincide 100% con el popup de la tarjeta).
   let habitatPool: WordEntry[] = []
   if (zone && zone.encounterDexNumbers.length > 0) {
-    habitatPool = zone.encounterDexNumbers
+    const allowedDex = getZoneEncountersForDifficulty(zone, difficulty)
+    habitatPool = allowedDex
       .map((num) => byDex.get(num))
       .filter((e): e is WordEntry => Boolean(e))
   }

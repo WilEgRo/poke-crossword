@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { getFullWords, getShinySpriteUrl } from '../lib/words'
+import { ITEM_SPRITES } from '../lib/bag'
 import { pokemonDexNumber, type PokedexMap } from '../lib/pokedex'
 
 interface Props {
@@ -14,6 +15,12 @@ type FilterMode = 'all' | 'caught' | 'seen'
 export default function PokedexModal({ pokedex, buddyId, onSelectBuddy, onClose }: Props) {
   const [filter, setFilter] = useState<FilterMode>('all')
   const [genFilter, setGenFilter] = useState<number>(0)
+  /** Alterna vista Normal / ✨ Shiny en tarjetas donde el usuario ya tiene el Shiny. */
+  const [shinyViewMap, setShinyViewMap] = useState<Record<string, boolean>>({})
+
+  function toggleShinyView(id: string, currentlyShowingShiny: boolean) {
+    setShinyViewMap((prev) => ({ ...prev, [id]: !currentlyShowingShiny }))
+  }
 
   const allPokemon = useMemo(
     () =>
@@ -127,44 +134,69 @@ export default function PokedexModal({ pokedex, buddyId, onSelectBuddy, onClose 
                 const rec = pokedex[p.id]
                 const isCaught = !!rec?.caught
                 const isSeen = !!rec?.seen
+                const hasShiny = !!rec?.shinyCaught
+                const hasNormal = rec?.normalCaught ?? (isCaught && !hasShiny)
+                // Si tiene ambos, por defecto muestra Normal y al hacer clic pasa a Shiny (y viceversa).
+                // Si solo atrapó el Shiny, arranca mostrando el Shiny (y al hacer clic alterna).
+                const showingShiny = hasShiny
+                  ? shinyViewMap[p.id] ?? !hasNormal
+                  : false
                 const isBuddy = buddyId === p.id
                 const num = pokemonDexNumber(p.id)
                 return (
                   <div
                     key={p.id}
-                    className={`relative flex flex-col items-center rounded-xl border-2 p-2 text-center ${
+                    onClick={hasShiny ? () => toggleShinyView(p.id, showingShiny) : undefined}
+                    title={
+                      hasShiny
+                        ? showingShiny
+                          ? 'Viendo forma ✨ Shiny · Hacé clic para ver forma Normal'
+                          : 'Tenés este Pokémon en ✨ Shiny · Hacé clic para alternar'
+                        : undefined
+                    }
+                    className={`relative flex flex-col items-center rounded-xl border-2 p-2 text-center transition ${
+                      hasShiny ? 'cursor-pointer select-none' : ''
+                    } ${
                       isBuddy
                         ? 'border-[#2563EB] bg-[#EEF0FF] ring-2 ring-[#2563EB]'
-                        : isCaught
-                          ? 'border-[#111827] bg-white shadow-xs'
-                          : isSeen
-                            ? 'border-[#D1D5DB] bg-[#F3F4F6]'
-                            : 'border-[#E5E7EB] bg-[#F9FAFB]'
+                        : showingShiny
+                          ? 'border-[#F59E0B] bg-[#FFFBEB] shadow-sm'
+                          : isCaught
+                            ? 'border-[#111827] bg-white shadow-xs'
+                            : isSeen
+                              ? 'border-[#D1D5DB] bg-[#F3F4F6]'
+                              : 'border-[#E5E7EB] bg-[#F9FAFB]'
                     }`}
                   >
-                    <span className="self-start font-mono text-[9px] font-semibold text-[#6B7280]">
-                      #{String(num).padStart(3, '0')}
-                    </span>
-                    {isCaught && (
-                      <span
-                        title="Atrapado"
-                        className="absolute right-1.5 top-1.5 block h-3.5 w-3.5 overflow-hidden rounded-full border border-[#111827] bg-white"
-                      >
-                        <span className="absolute inset-x-0 top-0 h-1/2 bg-[#E30613]" />
-                        <span className="absolute inset-x-0 top-1/2 h-[1.5px] -translate-y-1/2 bg-[#111827]" />
-                        <span className="absolute left-1/2 top-1/2 h-1 w-1 -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#111827] bg-white" />
+                    <div className="flex w-full items-center justify-between">
+                      <span className="font-mono text-[9px] font-semibold text-[#6B7280]">
+                        #{String(num).padStart(3, '0')}
                       </span>
-                    )}
-                    {rec?.shinyCaught && (
-                      <span
-                        title="Atrapado Shiny"
-                        className="absolute left-1.5 top-5 text-[10px] leading-none"
-                      >
-                        ✨
-                      </span>
-                    )}
+                      <div className="flex items-center gap-0.5">
+                        {hasShiny && (
+                          <span
+                            title="Tenés la versión ✨ Shiny (clic para alternar)"
+                            className={`rounded-full px-1 py-0.2 font-display text-[9px] font-extrabold leading-tight ${
+                              showingShiny
+                                ? 'bg-[#F59E0B] text-[#111827]'
+                                : 'border border-[#F59E0B] bg-[#FFFBEB] text-[#B45309]'
+                            }`}
+                          >
+                            ✨
+                          </span>
+                        )}
+                        {isCaught && (
+                          <img
+                            src={ITEM_SPRITES.pokeBall}
+                            alt="Atrapado"
+                            title="Atrapado"
+                            className="h-4 w-4 object-contain [image-rendering:pixelated]"
+                          />
+                        )}
+                      </div>
+                    </div>
                     <img
-                      src={rec?.shinyCaught ? getShinySpriteUrl(p) : p.spriteUrl}
+                      src={showingShiny ? getShinySpriteUrl(p) : p.spriteUrl}
                       onError={(e) => {
                         const img = e.currentTarget
                         if (img.src !== p.spriteUrl) img.src = p.spriteUrl
@@ -180,10 +212,18 @@ export default function PokedexModal({ pokedex, buddyId, onSelectBuddy, onClose 
                     <span className="mt-0.5 max-w-full truncate font-display text-[11px] font-bold text-[#111827]">
                       {isSeen ? p.displayName : '???'}
                     </span>
+                    {hasShiny && (
+                      <span className="font-mono text-[8px] font-bold uppercase tracking-wide text-[#B45309]">
+                        {showingShiny ? '✨ Shiny · clic' : 'Normal · ✨'}
+                      </span>
+                    )}
                     {isCaught && (
                       <button
                         type="button"
-                        onClick={() => onSelectBuddy(p.id)}
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          onSelectBuddy(p.id)
+                        }}
                         className={`mt-1 w-full rounded-md px-1 py-0.5 font-display text-[9px] font-extrabold transition ${
                           isBuddy
                             ? 'bg-[#2563EB] text-white'

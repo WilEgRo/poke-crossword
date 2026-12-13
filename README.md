@@ -10,7 +10,7 @@ Autodefinido 100% del universo Pokémon con 3 regiones clásicas, 9 zonas por re
 
 ### 1. Regiones, 9 Zonas con hábitats reales, Gimnasios contrarreloj y Medallas oficiales
 - Podés recorrer **3 regiones clásicas** (**Kanto**, **Johto** y **Hoenn**), cada una dividida en **9 zonas progresivas** (**8 Gimnasios con sus Medallas oficiales de PokéAPI + Liga Pokémon**).
-- **Hábitats fieles por zona:** en cada zona solo aparecen los Pokémon propios de ese lugar (por ejemplo, en *Bosque Verde* solo encontrás Caterpie, Metapod, Butterfree, Weedle, Kakuna, Beedrill, Pidgey y el raro Pikachu; lo mismo para cada zona de Kanto, Johto y Hoenn).
+- **Hábitats fieles por zona y vista previa de tarjeta:** en cada zona solo aparecen los Pokémon propios de ese lugar (por ejemplo, en *Bosque Verde* solo encontrás Caterpie, Metapod, Butterfree, Weedle, Kakuna, Beedrill, Pidgey y el raro Pikachu; lo mismo para cada zona de Kanto, Johto y Hoenn). Al tocar una tarjeta desbloqueada se abre un **popup de zona** con los Pokémon disponibles según la dificultad elegida (`Fácil`, `Medio` o `Difícil`) —mostrados en **silueta** si aún no los encontraste— y los botones **Ingresar** y **Salir**.
 - **Desbloqueo por descubrimiento (>50% vistos):** cada tarjeta de zona muestra cuántos Pokémon viste y atrapaste ahí (`Vistos X/N · Atrap. Y/N`). La zona `01` está disponible desde el inicio; para desbloquear la siguiente zona necesitás **ver más del 50%** de los Pokémon de la zona anterior (con solo encontrarlos ya quedan registrados como vistos en tu Pokédex).
 - **Progreso de Pokédex por región:** el panel principal y el encabezado muestran tu avance según la región activa (**Kanto `/151`**, **Johto `/100`** o **Hoenn `/135`**).
 - **Batallas de Gimnasio contrarreloj:** el Gimnasio de cada zona se desbloquea recién cuando completás la exploración de ese bloque (**ver más del 50%** de sus Pokémon). Una vez desbloqueado podés desafiar al Líder (ej. Brock, Misty, Lt. Surge, Erika, Koga, Sabrina, Blaine, Giovanni y Lance en Kanto).
@@ -54,7 +54,7 @@ Autodefinido 100% del universo Pokémon con 3 regiones clásicas, 9 zonas por re
 Empezás tu aventura con un kit inicial (`2 Bayas Frambu` y `1 Cura Total`) y ganás más objetos completando crucigramas, venciendo Gimnasios y manteniendo rachas:
 - **🍓 Baya Frambu:** usala en la pantalla de captura para sumar **+15% de probabilidad** al lanzamiento actual. Se gana completando cualquier crucigrama (`+1`) o Gimnasio (`+2`).
 - **💊 Cura Total:** usala durante la batalla (botón en la barra de combate) para limpiar de inmediato cualquier ataque/estado activo en el tablero y **curar a tu Pokémon Compañero**. Se gana ganando en Medio/Difícil (`+1`), en Gimnasios (`+1`) o cada 3 de racha.
-- **🟣 Master Ball:** garantiza **100% de captura** sin fallar (ideal para Legendarios o **✨ Shiny**). Se gana al conquistar la **Liga Pokémon** de una región o al llegar a rachas de 5 (`5, 10, 15...`).
+- **🟣 Master Ball:** garantiza **100% de captura** sin fallar (ideal para Legendarios o **✨ Shiny**). Solo se gana al lograr **5 victorias seguidas en Gimnasios** (contrarreloj en modo Difícil); si perdés un Gimnasio por tiempo, la racha de Gimnasio se reinicia.
 
 ### 6. Encuentro salvaje, captura desafiante y Pokédex
 - En la **4ª esquina** (abajo a la derecha) aparece el **Pokémon salvaje objetivo** de esa zona, con 3 estados según tu Pokédex:
@@ -64,7 +64,7 @@ Empezás tu aventura con un kit inicial (`2 Bayas Frambu` y `1 Cura Total`) y ga
 - Al completar el crucigrama se abre el **encuentro de captura** con **3 intentos** (cómodo con un clic o toque):
   - **Tipo de Ball según precisión y tiempo:** **Ultra Ball** (+18%, máx. 1 error, 0 pistas y dentro del tiempo objetivo), **Super Ball** (+10%, máx. 4 errores) o **Poké Ball** (+0%).
   - **Probabilidad transparente:** `Base del Pokémon (38% común / 26% raro / 14% legendario) + Bono de Ball + Baya Frambu (+15%) + Bono/Penalización de tiempo − Errores (−4% c/u) − Pistas (−8% c/u)` (entre 10% y 90%, o 100% con Master Ball).
-- **✨ Pokémon Shiny (Variocolor):** cada encuentro tiene una probabilidad especial de aparecer en su versión **Shiny** (1 en 30 base; 1 en 12 durante Eventos o con Racha ≥ 3; +2% en Difícil), mostrando su artwork variocolor oficial y quedando marcado con `✨` en tu Pokédex.
+- **✨ Pokémon Shiny (Variocolor):** cada encuentro tiene una probabilidad especial de aparecer en su versión **Shiny** (1 en 30 base; 1 en 12 durante Eventos o con Racha ≥ 3; +2% en Difícil), mostrando su artwork variocolor oficial y quedando guardado junto a la versión normal en la **misma tarjeta de la Pokédex** (con insignia `✨` para alternar entre Normal y Shiny al hacer clic).
 - Los Pokémon vistos y atrapados se guardan en tu **Pokédex personal** (`localStorage`), junto con tu **Mochila**, tu **racha de partidas**, tus **Medallas de Gimnasio** y tu progreso por región.
 
 ---
@@ -109,6 +109,7 @@ npm run preview
   - `src/components/CrosswordBoard.tsx` — Tablero editorial monocromático con vista ampliada de pistas y 4ª esquina objetivo.
   - `src/components/CaptureModal.tsx` — Escena de captura con 3 intentos, uso de Baya Frambu / Master Ball y desglose visual de probabilidad.
   - `src/components/BagModal.tsx` — Visor de la Mochila de Entrenador con cantidades y cómo conseguir cada objeto.
+  - `src/components/ZoneDetailModal.tsx` — Popup de cada zona con los Pokémon disponibles según dificultad (siluetas si no vistos) y botones **Ingresar** / **Salir**.
   - `src/components/MedalCaseModal.tsx` — Estuche de Medallas oficiales por región.
   - `src/components/GymResultModal.tsx` — Resultado de batallas de Gimnasio contrarreloj.
   - `src/components/PokedexModal.tsx` — Visor de Pokédex con filtros por generación/estado y selección de Pokémon Compañero.

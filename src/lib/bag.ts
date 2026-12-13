@@ -66,11 +66,12 @@ export function consumeBagItem(bag: BagItems, key: BagItemKey): BagItems {
 
 export function rewardBagForWin(
   bag: BagItems,
-  opts: { isGym: boolean; isLeague: boolean; wrongCount: number; newStreak: number },
+  opts: { isGym: boolean; wrongCount: number; newGymStreak: number },
 ): { bag: BagItems; summary: string } {
-  let addRazz = opts.isGym ? 2 : 1
-  let addHeal = opts.isGym || opts.wrongCount <= 2 ? 1 : 0
-  let addMaster = opts.isLeague || (opts.newStreak > 0 && opts.newStreak % 5 === 0) ? 1 : 0
+  const addRazz = opts.isGym ? 2 : 1
+  const addHeal = opts.isGym || opts.wrongCount <= 2 ? 1 : 0
+  // La Master Ball SOLO se otorga cada 5 rachas seguidas en Gimnasios (modo contrarreloj Difícil).
+  const addMaster = opts.isGym && opts.newGymStreak > 0 && opts.newGymStreak % 5 === 0 ? 1 : 0
 
   const next: BagItems = {
     razzBerry: bag.razzBerry + addRazz,
