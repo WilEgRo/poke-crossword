@@ -1,5 +1,6 @@
 import { cellKey, type Clue, type Direction, type PhotoBlock, type Puzzle } from '../lib/crossword'
 import type { GameState } from '../lib/game'
+import type { TargetPokemon, TargetVisibility } from '../lib/pokedex'
 
 interface Props {
   game: GameState
@@ -8,6 +9,10 @@ interface Props {
   onSelectWord?: (id: number) => void
   /** Casilla que está debajo del puntero mientras se arrastra una carta. */
   dropTarget?: { row: number; col: number } | null
+  /** Pokémon salvaje objetivo de la 4ª esquina y su estado en la Pokédex. */
+  targetPokemon?: TargetPokemon
+  targetVisibility?: TargetVisibility
+  onClickTarget?: () => void
 }
 
 function ClueContent({ clue, direction, compact = false }: { clue: Clue; direction: Direction; compact?: boolean }) {
@@ -47,21 +52,107 @@ function ClueContent({ clue, direction, compact = false }: { clue: Clue; directi
   )
 }
 
+function PokeballBadge({ small = false }: { small?: boolean }) {
+  return (
+    <span
+      title="Ya atrapado en tu Pokédex"
+      aria-label="Ya atrapado"
+      className={`relative block overflow-hidden rounded-full border border-slate-900 bg-white shadow ${
+        small ? 'h-3.5 w-3.5' : 'h-4 w-4'
+      }`}
+    >
+      <span className="absolute inset-x-0 top-0 h-1/2 bg-[#e30613]" />
+      <span className="absolute inset-x-0 top-1/2 h-[1.5px] -translate-y-1/2 bg-slate-900" />
+      <span className="absolute left-1/2 top-1/2 h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full border border-slate-900 bg-white" />
+    </span>
+  )
+}
+
 function PhotoBlockCard({
   block,
   selected,
   onSelect,
   gridRow,
   gridColumn,
+  targetPokemon,
+  targetVisibility,
+  onClickTarget,
 }: {
   block: PhotoBlock
   selected: boolean
   onSelect: () => void
   gridRow: string
   gridColumn: string
+  targetPokemon?: TargetPokemon
+  targetVisibility?: TargetVisibility
+  onClickTarget?: () => void
 }) {
   if (block.decorative) {
     const isSmall = block.colSpan <= 2
+    if (targetPokemon) {
+      const visibility = targetVisibility ?? 'unseen'
+      const isSilhouette = visibility === 'unseen'
+      const isCaught = visibility === 'caught'
+      return (
+        <button
+          type="button"
+          onClick={onClickTarget}
+          style={{ gridRow, gridColumn }}
+          className={`group relative flex h-full w-full flex-col items-center justify-center overflow-hidden p-1.5 transition ${
+            isSilhouette
+              ? 'bg-gradient-to-br from-sky-200 via-blue-100 to-indigo-200 hover:brightness-95'
+              : 'bg-gradient-to-br from-emerald-900 via-slate-900 to-teal-950 hover:brightness-110'
+          }`}
+          aria-label={
+            isSilhouette
+              ? 'Pokémon salvaje desconocido: completá el crucigrama para intentar atraparlo'
+              : `Pokémon salvaje objetivo: ${targetPokemon.displayName}${isCaught ? ' (ya atrapado)' : ''}`
+          }
+          title={
+            isSilhouette
+              ? '¿Quién es ese Pokémon? Completá el crucigrama para atraparlo'
+              : `${targetPokemon.displayName}${isCaught ? ' · Ya atrapado' : ' · Aún sin atrapar'}`
+          }
+        >
+          <img
+            src={targetPokemon.artworkUrl}
+            onError={(e) => {
+              const img = e.currentTarget
+              if (img.src !== targetPokemon.spriteUrl) img.src = targetPokemon.spriteUrl
+            }}
+            alt={isSilhouette ? 'Silueta de Pokémon salvaje' : targetPokemon.displayName}
+            loading="lazy"
+            className={`h-full w-full object-contain transition-transform group-hover:scale-105 ${
+              isSilhouette
+                ? 'brightness-0 contrast-200 drop-shadow-[0_2px_4px_rgba(15,23,42,0.35)]'
+                : 'drop-shadow-[0_2px_6px_rgba(0,0,0,0.65)]'
+            }`}
+          />
+          {isSilhouette && (
+            <span
+              aria-hidden
+              className="pointer-events-none absolute right-1 top-0.5 rounded-full bg-slate-900/75 px-1 text-[9px] font-black text-amber-300"
+            >
+              ?
+            </span>
+          )}
+          {isCaught && (
+            <span className="pointer-events-none absolute right-1 top-1">
+              <PokeballBadge small={isSmall} />
+            </span>
+          )}
+          {!isSmall && (
+            <span
+              className={`pointer-events-none absolute bottom-0.5 rounded px-1 text-[7px] font-black uppercase tracking-wider ${
+                isSilhouette ? 'bg-slate-900/70 text-white' : 'bg-black/55 text-emerald-200'
+              }`}
+            >
+              {isSilhouette ? 'Atrapar' : targetPokemon.displayName}
+            </span>
+          )}
+        </button>
+      )
+    }
     return (
       <div
         style={{ gridRow, gridColumn }}
@@ -82,11 +173,6 @@ function PhotoBlockCard({
             }`}
           />
         </span>
-        {!isSmall && (
-          <span className="text-[8px] font-black uppercase tracking-widest text-amber-300 sm:text-[9px]">
-            Poké Cruci
-          </span>
-        )}
       </div>
     )
   }
@@ -136,7 +222,16 @@ function PhotoBlockCard({
   )
 }
 
-export default function CrosswordBoard({ game, puzzle, onSelectCell, onSelectWord, dropTarget }: Props) {
+export default function CrosswordBoard({
+  game,
+  puzzle,
+  onSelectCell,
+  onSelectWord,
+  dropTarget,
+  targetPokemon,
+  targetVisibility,
+  onClickTarget,
+}: Props) {
   const { minRow, maxRow, minCol, maxCol } = puzzle.bounds
   const rows: number[] = []
   for (let r = minRow; r <= maxRow; r++) rows.push(r)
@@ -171,7 +266,7 @@ export default function CrosswordBoard({ game, puzzle, onSelectCell, onSelectWor
       role="grid"
       aria-label="Tablero de Autodefinido Pokémon"
     >
-      {/* Bloques grandes de artwork oficial (3x3) */}
+      {/* Bloques grandes de artwork oficial (3x3 o 2x2) + 4ª esquina objetivo */}
       {photoBlocks.map((block) => (
         <PhotoBlockCard
           key={`photo-${block.id}`}
@@ -180,6 +275,9 @@ export default function CrosswordBoard({ game, puzzle, onSelectCell, onSelectWor
           onSelect={() => onSelectWord?.(block.wordId)}
           gridRow={`${block.row - minRow + 1} / span ${block.rowSpan}`}
           gridColumn={`${block.col - minCol + 1} / span ${block.colSpan}`}
+          targetPokemon={block.decorative ? targetPokemon : undefined}
+          targetVisibility={block.decorative ? targetVisibility : undefined}
+          onClickTarget={block.decorative ? onClickTarget : undefined}
         />
       ))}
 

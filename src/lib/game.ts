@@ -29,6 +29,7 @@ import {
   type PlacedWord,
   type Puzzle,
 } from './crossword'
+import type { TargetPokemon } from './pokedex'
 
 export interface HistoryEntry {
   id: string
@@ -69,9 +70,13 @@ export interface GameState {
   /** Dificultad con la que se generó el tablero (tamaño). Las
       partidas viejas no la tienen: se normalizan a 'medio'. */
   difficulty: Difficulty
+  /** Pokémon salvaje objetivo ubicado en la 4ª esquina del tablero. */
+  targetPokemon?: TargetPokemon
+  /** true cuando ya se jugó (o cerró) la escena de captura de esta partida. */
+  captureDone?: boolean
 }
 
-export const SAVE_KEY = 'poke-crossword:save:v12'
+export const SAVE_KEY = 'poke-crossword:save:v13'
 export const HISTORY_KEY = 'poke-crossword:history:v1'
 export const DECK_SIZE = 5
 
@@ -101,7 +106,12 @@ export function drawDeck(puzzle: Puzzle, filled: Record<string, string>): string
   return shuffle(remainingLetters(puzzle, filled)).slice(0, DECK_SIZE)
 }
 
-export function createGame(puzzle: Puzzle, generation: number, difficulty: Difficulty = 'medio'): GameState {
+export function createGame(
+  puzzle: Puzzle,
+  generation: number,
+  difficulty: Difficulty = 'medio',
+  targetPokemon?: TargetPokemon,
+): GameState {
   const filled: Record<string, string> = {}
   return {
     puzzle,
@@ -124,6 +134,7 @@ export function createGame(puzzle: Puzzle, generation: number, difficulty: Diffi
     startedAt: new Date().toISOString(),
     generation,
     difficulty,
+    ...(targetPokemon ? { targetPokemon, captureDone: false } : {}),
   }
 }
 

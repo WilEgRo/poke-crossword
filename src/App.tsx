@@ -3,6 +3,8 @@ import CrosswordBoard from './components/CrosswordBoard'
 import LetterDeck from './components/LetterDeck'
 import HistoryPanel from './components/HistoryPanel'
 import DifficultySelector from './components/DifficultySelector'
+import CaptureModal from './components/CaptureModal'
+import PokedexModal from './components/PokedexModal'
 import { getWordPoolForDifficulty } from './lib/words'
 import {
   DIFFICULTY_LABEL,
@@ -11,6 +13,16 @@ import {
   type Difficulty,
   type Puzzle,
 } from './lib/crossword'
+import {
+  chooseBallForGame,
+  getTargetVisibility,
+  loadPokedex,
+  markPokemonCaught,
+  markPokemonSeen,
+  selectTargetPokemon,
+  type BallType,
+  type PokedexMap,
+} from './lib/pokedex'
 import {
   addLetterToDeck,
   clearSave,
@@ -90,9 +102,12 @@ function BulbIcon() {
 export default function App() {
   const [game, setGame] = useState<GameState | null>(() => loadGame())
   const [history, setHistory] = useState<HistoryEntry[]>(() => loadHistory())
+  const [pokedex, setPokedex] = useState<PokedexMap>(() => loadPokedex())
   const [loading, setLoading] = useState(false)
   const [difficulty, setDifficulty] = useState<Difficulty>(() => loadGame()?.difficulty ?? 'facil')
   const [settingsOpen, setSettingsOpen] = useState(false)
+  const [pokedexOpen, setPokedexOpen] = useState(false)
+  const [captureOpen, setCaptureOpen] = useState(false)
   const [hasSave, setHasSave] = useState(() => loadGame() !== null)
   // Arrastre de cartas (puntero/táctil, no HTML5 drag): la carta que
   // se está arrastrando y dónde está el puntero.
@@ -159,16 +174,19 @@ export default function App() {
     setLoading(true)
     try {
       // Vocabulario filtrado por dificultad (Gen 1 en Fácil, Gen 1–3 en Medio,
-      // Gen 1–9 en Difícil), 100% local y palabras completas (~85% Pokémon).
+      // Gen 1–9 en Difícil), 100% local y palabras completas.
       const pool = shuffle(getWordPoolForDifficulty(diff))
       const puzzle: Puzzle = generatePuzzle(pool, diff, 10)
-      setGame(createGame(puzzle, DIFFICULTY_MAX_GEN[diff], diff))
+      const excludeIds = new Set(puzzle.words.map((w) => w.entry.id))
+      const target = selectTargetPokemon(diff, pokedex, excludeIds)
+      setGame(createGame(puzzle, DIFFICULTY_MAX_GEN[diff], diff, target))
       setSelectedDeckIndex(null)
       setDrag(null)
       setDropTarget(null)
       setDifficulty(diff)
       setHasSave(true)
       setSettingsOpen(false)
+      setCaptureOpen(false)
     } catch (err) {
       setGame((prev) =>
         prev ? { ...prev, message: 'No se pudo generar el crucigrama. Probá con Nueva partida.' } : prev,
@@ -242,9 +260,44 @@ export default function App() {
       setHistory(recordHistory(result.state))
       clearSave()
       setHasSave(false)
+      if (result.state.targetPokemon && !result.state.captureDone) {
+        setCaptureOpen(true)
+      }
     }
     setSelectedDeckIndex(null)
   }
+
+  function handleUseHint() {
+    if (!game) return
+    const next = useHint(game)
+    setGame(next)
+    if (next.finished && !game.finished) {
+      setHistory(recordHistory(next))
+      clearSave()
+      setHasSave(false)
+      if (next.targetPokemon && !next.captureDone) {
+        setCaptureOpen(true)
+      }
+    }
+  }
+
+  function handleClickTarget() {
+    if (!game?.targetPokemon) return
+    if (game.finished && !game.captureDone) {
+      setCaptureOpen(true)
+      return
+    }
+    const vis = getTargetVisibility(pokedex, game.targetPokemon.id)
+    const msg =
+      vis === 'unseen'
+        ? '¿Quién es ese Pokémon? Completá el crucigrama para recibir 3 Poké Balls e intentar atraparlo.'
+        : vis === 'caught'
+          ? `Objetivo salvaje: ${game.targetPokemon.displayName} (ya atrapado en tu Pokédex). Completá el crucigrama para intentar atraparlo de nuevo.`
+          : `Objetivo salvaje: ${game.targetPokemon.displayName} (todavía no lo atrapaste). Completá el crucigrama para intentar atraparlo.`
+    setGame({ ...game, message: msg })
+  }
+
+  const caughtTotal = Object.values(pokedex).filter((r) => r.caught).length
 
   function handleExit() {
     // Volver al inicio sin borrar el guardado: se puede continuar.
@@ -256,7 +309,7 @@ export default function App() {
   return (
     <div className="relative min-h-screen bg-white text-slate-800">
       <div className="mx-auto max-w-md px-3 pb-10 pt-2">
-        {/* Barra superior: atrás y ajustes. Sin monedas. */}
+        {/* Barra superior: atrás, Pokédex y ajustes. Sin monedas. */}
         <header className="flex items-center justify-between py-2">
           <button
             type="button"
@@ -266,14 +319,31 @@ export default function App() {
           >
             <BackIcon />
           </button>
-          <button
-            type="button"
-            onClick={() => setSettingsOpen((v) => !v)}
-            className="text-[#2a75bb] hover:text-blue-700"
-            aria-label="Ajustes"
-          >
-            <GearIcon />
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setPokedexOpen(true)}
+              className="flex items-center gap-1.5 rounded-full border border-slate-300 bg-white px-3 py-1 text-xs font-black text-slate-800 shadow-xs hover:bg-slate-50"
+              aria-label="Abrir Pokédex"
+            >
+              <span
+                aria-hidden
+                className="relative block h-3.5 w-3.5 overflow-hidden rounded-full border border-slate-900 bg-white"
+              >
+                <span className="absolute inset-x-0 top-0 h-1/2 bg-[#e30613]" />
+                <span className="absolute inset-x-0 top-1/2 h-[1.5px] -translate-y-1/2 bg-slate-900" />
+              </span>
+              Pokédex · {caughtTotal}
+            </button>
+            <button
+              type="button"
+              onClick={() => setSettingsOpen((v) => !v)}
+              className="text-[#2a75bb] hover:text-blue-700"
+              aria-label="Ajustes"
+            >
+              <GearIcon />
+            </button>
+          </div>
         </header>
 
         {settingsOpen && (
@@ -312,11 +382,11 @@ export default function App() {
             </p>
             <h1 className="text-3xl font-black">Poke-Crucigrama</h1>
             <p className="mx-auto max-w-xs text-sm text-slate-600">
-              Autodefinido Pokémon con palabras 100% completas (~85% Pokémon)
-              y bloques de artwork oficial. Elegí la dificultad según cuántas
-              generaciones querés mezclar (Gen 1 en Fácil, Gen 1–3 en Medio,
-              Gen 1–9 en Difícil). Arrastrá una carta del mazo de 5 a una
-              casilla y apretá <b>Validar</b>.
+              Autodefinido 100% Pokémon con palabras completas y encuentro de
+              captura al terminar cada tablero. Elegí la dificultad según las
+              generaciones (Gen 1 en Fácil, Gen 1–3 en Medio, Gen 1–9 en
+              Difícil) y atrapá al Pokémon salvaje de la 4ª esquina para
+              completar tu Pokédex.
             </p>
             <div className="mx-auto max-w-xs space-y-3 text-left">
               <DifficultySelector difficulty={difficulty} onSelect={setDifficulty} disabled={loading} />
@@ -385,6 +455,11 @@ export default function App() {
               onSelectCell={handleSelectCell}
               onSelectWord={(id) => setGame({ ...game, selectedWordId: id })}
               dropTarget={dropTarget}
+              targetPokemon={game.targetPokemon}
+              targetVisibility={
+                game.targetPokemon ? getTargetVisibility(pokedex, game.targetPokemon.id) : undefined
+              }
+              onClickTarget={handleClickTarget}
             />
 
             {/* Mazo de 5 cartas + botón +. */}
@@ -466,7 +541,7 @@ export default function App() {
 
               <button
                 type="button"
-                onClick={() => setGame((prev) => (prev ? useHint(prev) : prev))}
+                onClick={handleUseHint}
                 disabled={game.finished || (game.hintUses ?? 1) <= 0}
                 className="relative flex flex-col items-center gap-1 disabled:opacity-40"
                 aria-label="Pista: revelar una letra"
@@ -488,9 +563,20 @@ export default function App() {
                 su pista en el mensaje de arriba. */}
 
             {game.finished && (
-              <p className="rounded-xl bg-green-100 px-3 py-2 text-center font-bold text-green-800">
-                ¡Partida completa! {game.score} vs {game.opponentScore ?? 0}
-              </p>
+              <div className="space-y-2 rounded-xl bg-green-100 px-3 py-2.5 text-center">
+                <p className="font-bold text-green-800">
+                  ¡Partida completa! {game.score} vs {game.opponentScore ?? 0}
+                </p>
+                {game.targetPokemon && !game.captureDone && (
+                  <button
+                    type="button"
+                    onClick={() => setCaptureOpen(true)}
+                    className="rounded-lg bg-[#e30613] px-4 py-2 text-sm font-black text-white shadow hover:bg-red-600"
+                  >
+                    ¡Atrapar Pokémon salvaje!
+                  </button>
+                )}
+              </div>
             )}
 
             <div className="flex flex-wrap items-center gap-2 text-xs">
@@ -554,6 +640,48 @@ export default function App() {
           {drag.letter}
         </div>
       )}
+
+      {/* Modal de captura al terminar el crucigrama */}
+      {captureOpen && game?.targetPokemon && (
+        <CaptureModal
+          target={game.targetPokemon}
+          ball={chooseBallForGame(
+            game.score,
+            game.opponentScore ?? 0,
+            game.hintsUsed,
+            game.puzzle.words.length,
+          )}
+          score={game.score}
+          opponentScore={game.opponentScore ?? 0}
+          totalWords={game.puzzle.words.length}
+          alreadyCaught={!!pokedex[game.targetPokemon.id]?.caught}
+          onSeen={() => {
+            if (!game.targetPokemon) return
+            setPokedex((prev) => markPokemonSeen(prev, game.targetPokemon!))
+          }}
+          onCaught={(usedBall: BallType) => {
+            if (!game.targetPokemon) return
+            setPokedex((prev) => markPokemonCaught(prev, game.targetPokemon!, usedBall))
+            setGame((prev) => (prev ? { ...prev, captureDone: true } : prev))
+          }}
+          onClose={() => {
+            setCaptureOpen(false)
+            setGame((prev) => (prev ? { ...prev, captureDone: true } : prev))
+          }}
+          onNewGame={() => {
+            setCaptureOpen(false)
+            void newGame(difficulty)
+          }}
+          onOpenPokedex={() => {
+            setCaptureOpen(false)
+            setGame((prev) => (prev ? { ...prev, captureDone: true } : prev))
+            setPokedexOpen(true)
+          }}
+        />
+      )}
+
+      {/* Modal de Pokédex personal */}
+      {pokedexOpen && <PokedexModal pokedex={pokedex} onClose={() => setPokedexOpen(false)} />}
 
       <footer className="mx-auto max-w-md px-4 pb-8 pt-2 text-center text-xs text-slate-500">
         Poke-Crucigrama es un fangame no oficial, sin lucro y sin publicidad.
