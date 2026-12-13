@@ -12,7 +12,7 @@ Autodefinido 100% del universo Pokémon con 3 regiones clásicas, 9 zonas por re
 - Podés recorrer **3 regiones clásicas** (**Kanto**, **Johto** y **Hoenn**), cada una dividida en **9 zonas progresivas** (**8 Gimnasios con sus Medallas oficiales de PokéAPI + Liga Pokémon**).
 - **Hábitats fieles por zona y vista previa de tarjeta:** en cada zona solo aparecen los Pokémon propios de ese lugar (por ejemplo, en *Bosque Verde* solo encontrás Caterpie, Metapod, Butterfree, Weedle, Kakuna, Beedrill, Pidgey y el raro Pikachu; lo mismo para cada zona de Kanto, Johto y Hoenn). Al tocar una tarjeta desbloqueada se abre un **popup de zona** con los Pokémon disponibles según la dificultad elegida (`Fácil`, `Medio` o `Difícil`) —mostrados en **silueta** si aún no los encontraste— y los botones **Ingresar** y **Salir**.
 - **Desbloqueo por descubrimiento (>50% vistos):** cada tarjeta de zona muestra cuántos Pokémon viste y atrapaste ahí (`Vistos X/N · Atrap. Y/N`). La zona `01` está disponible desde el inicio; para desbloquear la siguiente zona necesitás **ver más del 50%** de los Pokémon de la zona anterior (con solo encontrarlos ya quedan registrados como vistos en tu Pokédex).
-- **Progreso de Pokédex por región:** el panel principal y el encabezado muestran tu avance según la región activa (**Kanto `/151`**, **Johto `/100`** o **Hoenn `/135`**).
+- **Progreso de Pokédex regional oficial:** el panel principal, el encabezado y el visor de Pokédex usan las **Pokédex regionales oficiales** (**Kanto `/151`**, **Johto `/251`** con todos los clásicos que habitan Johto, y **Hoenn `/202`** con los 135 nuevos + los 67 clásicos de Hoenn), además de la pestaña **Nacional** con las 1.024 especies.
 - **Batallas de Gimnasio contrarreloj:** el Gimnasio de cada zona se desbloquea recién cuando completás la exploración de ese bloque (**ver más del 50%** de sus Pokémon). Una vez desbloqueado podés desafiar al Líder (ej. Brock, Misty, Lt. Surge, Erika, Koga, Sabrina, Blaine, Giovanni y Lance en Kanto).
   - Los Gimnasios se juegan **siempre en tablero Difícil (13×13)**, sin pistas y con **cuenta regresiva de 06:00**. Si el reloj llega a `00:00`, perdés el Gimnasio.
   - Al completar palabras enteras (o hacer **Combo 5 Cartas**), tu Pokémon Compañero quema, paraliza, duerme, envenena o congela al Pokémon del Líder y **te suma segundos extra al reloj** (`+20 s` por palabra, `+35 s` por Combo 5).
@@ -20,7 +20,7 @@ Autodefinido 100% del universo Pokémon con 3 regiones clásicas, 9 zonas por re
 - **Evento Activo:** cada 2 días rota automáticamente un evento temático (100% local, sin servidor) que aumenta la aparición de Pokémon raros, legendarios y **✨ Shiny**.
 
 ### 2. Dificultades, rarezas y tiempos objetivo
-- **Fácil (tiempo objetivo 15:00):** vocabulario de 1ª generación (151 especies) en tableros de 11×11 y 12×12. En este nivel casi siempre aparecen Pokémon normales/comunes (95,5% normales, 4% épicos, 0,5% legendarios).
+- **Fácil (tiempo objetivo 15:00):** usa la **Pokédex regional completa de la región activa** (Kanto: 151 especies; Johto: 251 especies; Hoenn: 202 especies) en tableros de 11×11 y 12×12. En este nivel casi siempre aparecen Pokémon normales/comunes (95,5% normales, 4% épicos, 0,5% legendarios).
 - **Medio (tiempo objetivo 10:00):** vocabulario de 3 generaciones (Kanto, Johto y Hoenn, 385 especies) en tableros de 11×11 y 12×12, con mayor aparición de épicos (22%) y legendarios (4%).
 - **Difícil (tiempo objetivo 08:00):** vocabulario de las 9 generaciones (1.024 especies) siempre en el tablero más grande (**13×13 con esquinas 2×2**), con máxima aparición de épicos (35%) y legendarios (16%).
 
@@ -103,6 +103,7 @@ npm run preview
   - `src/lib/words.ts` — Vocabulario local, filtrado por dificultad/generación y términos del universo Pokémon.
   - `src/lib/battle.ts` — Sistema de combate, ataques interactivos por tipo, barra de PS y tiempos objetivo.
   - `src/lib/world.ts` — Regiones (Kanto, Johto, Hoenn), 9 zonas con hábitats reales, desbloqueo >50% vistos, Gimnasios y Medallas oficiales.
+  - `src/lib/regional-dex.ts` — Listas oficiales de Pokédex Regional (Kanto 151, Johto 251, Hoenn 202) en su orden canónico.
   - `src/lib/bag.ts` — Mochila de Entrenador (`Baya Frambu`, `Cura Total`, `Master Ball`) y recompensas por victoria.
   - `src/lib/pokedex.ts` — Pokédex personal (`localStorage`), selección por hábitat de zona, Shiny y cálculo de probabilidades de captura.
   - `src/lib/game.ts` — Estado de la partida, mazo de 5 cartas, puntuación, historial y autoguardado local.
@@ -112,7 +113,7 @@ npm run preview
   - `src/components/ZoneDetailModal.tsx` — Popup de cada zona con los Pokémon disponibles según dificultad (siluetas si no vistos) y botones **Ingresar** / **Salir**.
   - `src/components/MedalCaseModal.tsx` — Estuche de Medallas oficiales por región.
   - `src/components/GymResultModal.tsx` — Resultado de batallas de Gimnasio contrarreloj.
-  - `src/components/PokedexModal.tsx` — Visor de Pokédex con filtros por generación/estado y selección de Pokémon Compañero.
+  - `src/components/PokedexModal.tsx` — Visor de Pokédex por región (**Kanto**, **Johto**, **Hoenn** y **Nacional**) con alternancia Normal / ✨ Shiny y selección de Pokémon Compañero.
 
 ---
 

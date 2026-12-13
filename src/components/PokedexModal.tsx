@@ -1,20 +1,37 @@
 import { useMemo, useState } from 'react'
-import { getFullWords, getShinySpriteUrl } from '../lib/words'
+import { getFullWords, getShinySpriteUrl, type WordEntry } from '../lib/words'
 import { ITEM_SPRITES } from '../lib/bag'
 import { pokemonDexNumber, type PokedexMap } from '../lib/pokedex'
+import { REGIONAL_DEX_LIST, type RegionalDexId } from '../lib/regional-dex'
+
+type DexTab = RegionalDexId | 'nacional'
 
 interface Props {
   pokedex: PokedexMap
   buddyId: string
+  initialDex?: DexTab
   onSelectBuddy: (id: string) => void
   onClose: () => void
 }
 
 type FilterMode = 'all' | 'caught' | 'seen'
 
-export default function PokedexModal({ pokedex, buddyId, onSelectBuddy, onClose }: Props) {
+const DEX_TABS: ReadonlyArray<{ id: DexTab; label: string }> = [
+  { id: 'kanto', label: 'Kanto' },
+  { id: 'johto', label: 'Johto' },
+  { id: 'hoenn', label: 'Hoenn' },
+  { id: 'nacional', label: 'Nacional' },
+]
+
+export default function PokedexModal({
+  pokedex,
+  buddyId,
+  initialDex = 'kanto',
+  onSelectBuddy,
+  onClose,
+}: Props) {
   const [filter, setFilter] = useState<FilterMode>('all')
-  const [genFilter, setGenFilter] = useState<number>(0)
+  const [dexTab, setDexTab] = useState<DexTab>(initialDex)
   /** Alterna vista Normal / ✨ Shiny en tarjetas donde el usuario ya tiene el Shiny. */
   const [shinyViewMap, setShinyViewMap] = useState<Record<string, boolean>>({})
 
@@ -30,21 +47,50 @@ export default function PokedexModal({ pokedex, buddyId, onSelectBuddy, onClose 
     [],
   )
 
-  const byGen = useMemo(
-    () => (genFilter === 0 ? allPokemon : allPokemon.filter((p) => (p.generation ?? 1) === genFilter)),
-    [allPokemon, genFilter],
-  )
+  const byDexNum = useMemo(() => {
+    const map = new Map<number, WordEntry>()
+    for (const p of allPokemon) map.set(pokemonDexNumber(p.id), p)
+    return map
+  }, [allPokemon])
 
-  const caughtCount = useMemo(() => byGen.filter((p) => pokedex[p.id]?.caught).length, [byGen, pokedex])
-  const seenCount = useMemo(() => byGen.filter((p) => pokedex[p.id]?.seen).length, [byGen, pokedex])
-  const shinyCount = useMemo(() => byGen.filter((p) => pokedex[p.id]?.shinyCaught).length, [byGen, pokedex])
-  const pct = byGen.length > 0 ? Math.round((caughtCount / byGen.length) * 100) : 0
+  /** Lista ordenada según la Pokédex seleccionada (Regional con su orden oficial o Nacional). */
+  const dexEntries = useMemo(() => {
+    if (dexTab === 'nacional') {
+      return allPokemon.map((entry) => ({ entry, displayNumber: pokemonDexNumber(entry.id) }))
+    }
+    const order = REGIONAL_DEX_LIST[dexTab]
+    const list: Array<{ entry: WordEntry; displayNumber: number }> = []
+    order.forEach((natNum, idx) => {
+      const entry = byDexNum.get(natNum)
+      if (entry) list.push({ entry, displayNumber: idx + 1 })
+    })
+    return list
+  }, [allPokemon, byDexNum, dexTab])
+
+  const caughtCount = useMemo(
+    () => dexEntries.filter(({ entry }) => pokedex[entry.id]?.caught).length,
+    [dexEntries, pokedex],
+  )
+  const seenCount = useMemo(
+    () => dexEntries.filter(({ entry }) => pokedex[entry.id]?.seen).length,
+    [dexEntries, pokedex],
+  )
+  const shinyCount = useMemo(
+    () => dexEntries.filter(({ entry }) => pokedex[entry.id]?.shinyCaught).length,
+    [dexEntries, pokedex],
+  )
+  const pct = dexEntries.length > 0 ? Math.round((caughtCount / dexEntries.length) * 100) : 0
 
   const visible = useMemo(() => {
-    if (filter === 'caught') return byGen.filter((p) => pokedex[p.id]?.caught)
-    if (filter === 'seen') return byGen.filter((p) => pokedex[p.id]?.seen)
-    return byGen
-  }, [byGen, filter, pokedex])
+    if (filter === 'caught') return dexEntries.filter(({ entry }) => pokedex[entry.id]?.caught)
+    if (filter === 'seen') return dexEntries.filter(({ entry }) => pokedex[entry.id]?.seen)
+    return dexEntries
+  }, [dexEntries, filter, pokedex])
+
+  const dexTitle =
+    dexTab === 'nacional'
+      ? 'Pokédex Nacional'
+      : `Pokédex de ${DEX_TABS.find((t) => t.id === dexTab)?.label ?? 'Kanto'}`
 
   return (
     <div
@@ -57,9 +103,9 @@ export default function PokedexModal({ pokedex, buddyId, onSelectBuddy, onClose 
         {/* Encabezado negro editorial */}
         <div className="flex items-center justify-between bg-[#111827] px-5 py-3.5 text-white">
           <div>
-            <h2 className="font-display text-xl font-extrabold">Pokédex</h2>
+            <h2 className="font-display text-xl font-extrabold">{dexTitle}</h2>
             <p className="font-mono text-xs text-[#E5E7EB]">
-              Atrapados: <b>{caughtCount}</b> · Vistos: <b>{seenCount}</b> / {byGen.length} ({pct}%)
+              Atrapados: <b>{caughtCount}</b> · Vistos: <b>{seenCount}</b> / {dexEntries.length} ({pct}%)
               {shinyCount > 0 ? ` · ✨ ${shinyCount}` : ''}
             </p>
           </div>
@@ -97,26 +143,19 @@ export default function PokedexModal({ pokedex, buddyId, onSelectBuddy, onClose 
               </button>
             ))}
           </div>
-          <div className="flex flex-wrap gap-1">
-            <button
-              type="button"
-              onClick={() => setGenFilter(0)}
-              className={`rounded-full border border-[#111827] px-2.5 py-0.5 font-mono text-[11px] font-bold ${
-                genFilter === 0 ? 'bg-[#2563EB] text-white border-[#2563EB]' : 'bg-white text-[#111827]'
-              }`}
-            >
-              Todas
-            </button>
-            {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((g) => (
+          <div className="flex flex-wrap gap-1.5">
+            {DEX_TABS.map((tab) => (
               <button
-                key={g}
+                key={tab.id}
                 type="button"
-                onClick={() => setGenFilter(g)}
-                className={`rounded-full border border-[#111827] px-2.5 py-0.5 font-mono text-[11px] font-bold ${
-                  genFilter === g ? 'bg-[#2563EB] text-white border-[#2563EB]' : 'bg-white text-[#111827]'
+                onClick={() => setDexTab(tab.id)}
+                className={`flex-1 rounded-full border-2 px-3 py-1 font-display text-xs font-extrabold transition ${
+                  dexTab === tab.id
+                    ? 'border-[#2563EB] bg-[#2563EB] text-white'
+                    : 'border-[#111827] bg-white text-[#111827] hover:bg-[#E5E7EB]'
                 }`}
               >
-                G{g}
+                {tab.label}
               </button>
             ))}
           </div>
@@ -130,7 +169,7 @@ export default function PokedexModal({ pokedex, buddyId, onSelectBuddy, onClose 
             </p>
           ) : (
             <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-5">
-              {visible.map((p) => {
+              {visible.map(({ entry: p, displayNumber: num }) => {
                 const rec = pokedex[p.id]
                 const isCaught = !!rec?.caught
                 const isSeen = !!rec?.seen
@@ -142,7 +181,6 @@ export default function PokedexModal({ pokedex, buddyId, onSelectBuddy, onClose 
                   ? shinyViewMap[p.id] ?? !hasNormal
                   : false
                 const isBuddy = buddyId === p.id
-                const num = pokemonDexNumber(p.id)
                 return (
                   <div
                     key={p.id}

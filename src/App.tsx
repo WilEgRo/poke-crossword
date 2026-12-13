@@ -10,6 +10,7 @@ import GymResultModal from './components/GymResultModal'
 import BagModal from './components/BagModal'
 import ZoneDetailModal from './components/ZoneDetailModal'
 import { ITEM_SPRITES, consumeBagItem, loadBag, rewardBagForWin, type BagItems } from './lib/bag'
+import { REGIONAL_DEX_SET } from './lib/regional-dex'
 import {
   ATTACK_SPECS,
   BUDDY_STATUS_LABEL,
@@ -291,15 +292,16 @@ export default function App() {
     [allPokemonEntries, buddyId],
   )
 
-  // Pokédex regional (según la REGIÓN elegida: Kanto 151, Johto 100, Hoenn 135)
-  const regionDexGen = activeRegion.dexGeneration
+  // Pokédex regional completa según la REGIÓN elegida (Kanto 151, Johto 251, Hoenn 202)
+  const regionDexSet = REGIONAL_DEX_SET[activeRegion.id]
   const dexTotalForRegion = useMemo(
-    () => allPokemonEntries.filter((p) => (p.generation ?? 1) === regionDexGen).length,
-    [allPokemonEntries, regionDexGen],
+    () => allPokemonEntries.filter((p) => regionDexSet.has(pokemonDexNumber(p.id))).length,
+    [allPokemonEntries, regionDexSet],
   )
   const caughtForRegion = useMemo(
-    () => allPokemonEntries.filter((p) => (p.generation ?? 1) === regionDexGen && pokedex[p.id]?.caught).length,
-    [allPokemonEntries, regionDexGen, pokedex],
+    () =>
+      allPokemonEntries.filter((p) => regionDexSet.has(pokemonDexNumber(p.id)) && pokedex[p.id]?.caught).length,
+    [allPokemonEntries, regionDexSet, pokedex],
   )
   const caughtTotal = useMemo(() => Object.values(pokedex).filter((r) => r.caught).length, [pokedex])
   const dexPct = dexTotalForRegion > 0 ? Math.round((caughtForRegion / dexTotalForRegion) * 100) : 0
@@ -491,8 +493,10 @@ export default function App() {
       const effectiveDiff: Difficulty = gymMode ? 'dificil' : diff
       const region = getRegionById(regionId)
       const zone = getZoneById(region.id, zoneId)
-      // La dificultad SIEMPRE define las generaciones del crucigrama (Gen 1 / Gen 1–3 / Gen 1–9).
-      const pool = shuffle(getWordPoolForDifficulty(effectiveDiff))
+      // En Fácil usamos la Pokédex regional completa de la región activa (Kanto 151 / Johto 251 / Hoenn 202);
+      // Medio (Gen 1–3) y Difícil (Gen 1–9) se mantienen iguales en todas las regiones.
+      const regionalDexForFacil = effectiveDiff === 'facil' ? REGIONAL_DEX_SET[region.id] : null
+      const pool = shuffle(getWordPoolForDifficulty(effectiveDiff, regionalDexForFacil))
       const puzzle: Puzzle = generatePuzzle(pool, effectiveDiff, 10)
       const excludeIds = new Set(puzzle.words.map((w) => w.entry.id))
 
@@ -1607,6 +1611,7 @@ export default function App() {
         <PokedexModal
           pokedex={pokedex}
           buddyId={buddyId}
+          initialDex={selectedRegionId}
           onSelectBuddy={(id) => {
             setBuddyId(id)
             saveBuddyId(id)

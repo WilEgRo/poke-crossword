@@ -311,22 +311,26 @@ export function getWordPool(): WordEntry[] {
 }
 
 /** Vocabulario completo (sin abreviaturas) filtrado por dificultad:
- * los Pokémon se filtran hasta la generación máxima de la dificultad
- * (Gen 1 en Fácil, Gen 1–3 en Medio, Gen 1–9 en Difícil) y se incluyen
- * las demás categorías (ataques, ciudades, líderes, objetos, tipos)
- * para el ~15% de variedad. */
+ * - Fácil: si se pasa una Pokédex regional (Kanto 151, Johto 251, Hoenn 202),
+ *   usa exactamente los Pokémon de esa Pokédex regional (incluidos los clásicos
+ *   que habitan esa región); si no, usa Gen 1.
+ * - Medio: siempre Gen 1–3 en todas las regiones.
+ * - Difícil: siempre Gen 1–9 en todas las regiones.
+ * Además incluye las demás categorías del universo Pokémon (ataques, ciudades, líderes, objetos, tipos). */
 export function getWordPoolForDifficulty(
   difficulty: Difficulty,
-  allowedGenerations?: number[] | null,
+  regionalDexSet?: ReadonlySet<number> | null,
 ): WordEntry[] {
   const maxGen = DIFFICULTY_MAX_GEN[difficulty]
   return ALL.filter((w) => {
     if (w.isAbbrev) return false
     if (w.category === 'pokemon') {
-      const gen = w.generation ?? 1
-      if (allowedGenerations && allowedGenerations.length > 0) {
-        return allowedGenerations.includes(gen)
+      if (difficulty === 'facil' && regionalDexSet && regionalDexSet.size > 0) {
+        const m = /^pokemon-(\d+)$/.exec(w.id)
+        const num = m ? Number(m[1]) : 0
+        return regionalDexSet.has(num)
       }
+      const gen = w.generation ?? 1
       return gen <= maxGen
     }
     return true
