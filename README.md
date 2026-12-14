@@ -66,7 +66,7 @@ Empezás tu aventura con un kit inicial (`2 Bayas Frambu` y `1 Cura Total`) y ga
   - **Probabilidad transparente:** `Base del Pokémon (38% común / 26% raro / 14% legendario) + Bono de Ball + Baya Frambu (+15%) + Bono/Penalización de tiempo − Errores (−4% c/u) − Pistas (−8% c/u)` (entre 10% y 90%, o 100% con Master Ball).
 - **✨ Pokémon Shiny (Variocolor):** cada encuentro tiene una probabilidad especial de aparecer en su versión **Shiny** (1 en 30 base; 1 en 12 durante Eventos o con Racha ≥ 3; +2% en Difícil), mostrando su artwork variocolor oficial y quedando guardado junto a la versión normal en la **misma tarjeta de la Pokédex** (con insignia `✨` para alternar entre Normal y Shiny al hacer clic).
 - Los Pokémon vistos y atrapados se guardan en tu **Pokédex personal** (`localStorage`), junto con tu **Mochila**, tu **racha de partidas**, tus **Medallas de Gimnasio** y tu progreso por región.
-- **Respaldo para cambiar de dispositivo:** sin necesidad de cuenta ni base de datos, podés usar **Descargar progreso** (exporta un archivo `pokegrama-progreso-YYYY-MM-DD.json` con tu Pokédex, Medallas, Mochila, Compañero, rachas e historial) y **Cargar partida** en cualquier otro teléfono o PC.
+- **Respaldo para cambiar de dispositivo:** sin necesidad de cuenta ni base de datos, desde **Ajustes (⚙️)** podés usar **Descargar progreso** (exporta un archivo `pokegrama-progreso-YYYY-MM-DD.json` con tu Pokédex, Medallas, Mochila, Compañero, rachas e historial) y **Cargar partida** en cualquier otro teléfono o PC.
 
 ---
 

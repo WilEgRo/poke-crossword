@@ -1187,34 +1187,6 @@ export default function App() {
             </div>
           </section>
 
-          {/* Respaldo local para cambiar de dispositivo (sin base de datos) */}
-          <section className="flex flex-col items-stretch justify-between gap-3 rounded-2xl border-2 border-[#111827] bg-white/95 p-3.5 shadow-sm sm:flex-row sm:items-center">
-            <div>
-              <p className="font-display text-xs font-extrabold uppercase tracking-wider text-[#111827]">
-                Respaldo de progreso
-              </p>
-              <p className="text-xs text-[#4B5563]">
-                Guardá tu Pokédex, Medallas y Mochila en un archivo para jugar en otro dispositivo.
-              </p>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              <button
-                type="button"
-                onClick={handleDownloadProgress}
-                className="rounded-xl border-2 border-b-4 border-[#111827] bg-[#111827] px-4 py-2 font-display text-xs font-extrabold text-white transition hover:bg-[#1F2937] active:translate-y-0.5 active:border-b-2"
-              >
-                Descargar progreso
-              </button>
-              <button
-                type="button"
-                onClick={() => backupFileInputRef.current?.click()}
-                className="rounded-xl border-2 border-b-4 border-[#111827] bg-white px-4 py-2 font-display text-xs font-extrabold text-[#111827] transition hover:bg-[#F3F4F6] active:translate-y-0.5 active:border-b-2"
-              >
-                Cargar partida
-              </button>
-            </div>
-          </section>
-
           {backupNotice && (
             <div
               role="status"
